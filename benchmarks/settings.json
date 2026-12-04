@@ -1,0 +1,16 @@
+{
+  "trials": 3,
+  "solverSeconds": 1.5,
+  "seeds": [1729, 52487],
+  "sizes": [
+    {"members": 10, "shifts": 20},
+    {"members": 30, "shifts": 60},
+    {"members": 100, "shifts": 200}
+  ],
+  "examples": [
+    "../examples/event.json",
+    "../examples/greedy-trap.json",
+    "../examples/short-staffed.json",
+    "../examples/overlap.json"
+  ]
+}

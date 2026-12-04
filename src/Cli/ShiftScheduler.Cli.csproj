@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Scheduling/ShiftScheduler.Scheduling.csproj" />
+    <ProjectReference Include="../Optimization/ShiftScheduler.Optimization.csproj" />
+  </ItemGroup>
+</Project>

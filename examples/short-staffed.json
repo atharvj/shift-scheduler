@@ -1,0 +1,22 @@
+{
+  "members": [
+    {
+      "id": "alex",
+      "roles": ["safety"],
+      "availability": [{"start": "2027-02-06T08:00:00-06:00", "end": "2027-02-06T12:00:00-06:00"}]
+    },
+    {
+      "id": "blair",
+      "roles": ["safety"],
+      "availability": [{"start": "2027-02-06T09:15:00-06:00", "end": "2027-02-06T12:00:00-06:00"}]
+    }
+  ],
+  "shifts": [
+    {
+      "id": "morning-safety",
+      "start": "2027-02-06T09:00:00-06:00",
+      "end": "2027-02-06T10:00:00-06:00",
+      "requirements": [{"role": "safety", "count": 2}]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  {"memberId": "alex", "shiftId": "open", "role": "check-in"},
+  {"memberId": "alex", "shiftId": "open", "role": "setup"},
+  {"memberId": "casey", "shiftId": "close", "role": "check-in"}
+]

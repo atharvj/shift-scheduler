@@ -1,0 +1,7 @@
+.tooling/
+.local/
+**/bin/
+**/obj/
+TestResults/
+*.user
+.DS_Store

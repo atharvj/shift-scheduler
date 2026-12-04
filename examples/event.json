@@ -1,0 +1,36 @@
+{
+  "members": [
+    {
+      "id": "alex",
+      "roles": ["check-in", "setup"],
+      "availability": [{"start": "2027-02-06T08:00:00-06:00", "end": "2027-02-06T11:00:00-06:00"}],
+      "preferences": {"open": 3}
+    },
+    {
+      "id": "blair",
+      "roles": ["check-in"],
+      "availability": [{"start": "2027-02-06T08:00:00-06:00", "end": "2027-02-06T11:00:00-06:00"}],
+      "preferences": {"open": 2, "close": 3}
+    },
+    {
+      "id": "casey",
+      "roles": ["setup"],
+      "availability": [{"start": "2027-02-06T08:00:00-06:00", "end": "2027-02-06T11:00:00-06:00"}],
+      "preferences": {"open": 3}
+    }
+  ],
+  "shifts": [
+    {
+      "id": "open",
+      "start": "2027-02-06T08:00:00-06:00",
+      "end": "2027-02-06T09:00:00-06:00",
+      "requirements": [{"role": "setup", "count": 1}, {"role": "check-in", "count": 1}]
+    },
+    {
+      "id": "close",
+      "start": "2027-02-06T10:00:00-06:00",
+      "end": "2027-02-06T11:00:00-06:00",
+      "requirements": [{"role": "check-in", "count": 1}]
+    }
+  ]
+}

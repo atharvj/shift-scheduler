@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cli/ShiftScheduler.Cli.csproj" />
+    <Project Path="src/Optimization/ShiftScheduler.Optimization.csproj" />
+    <Project Path="src/Scheduling/ShiftScheduler.Scheduling.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Scheduling.Tests/ShiftScheduler.Scheduling.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/ShiftScheduler.Benchmarks.csproj" />
+  </Folder>
+</Solution>

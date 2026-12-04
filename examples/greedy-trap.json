@@ -1,0 +1,27 @@
+{
+  "members": [
+    {
+      "id": "alex",
+      "roles": ["admissions", "check-in", "equipment"],
+      "availability": [{"start": "2027-02-06T08:00:00-06:00", "end": "2027-02-06T09:00:00-06:00"}]
+    },
+    {
+      "id": "blair",
+      "roles": ["admissions"],
+      "availability": [{"start": "2027-02-06T08:00:00-06:00", "end": "2027-02-06T09:00:00-06:00"}]
+    },
+    {
+      "id": "casey",
+      "roles": ["check-in", "equipment"],
+      "availability": [{"start": "2027-02-06T08:00:00-06:00", "end": "2027-02-06T09:00:00-06:00"}]
+    }
+  ],
+  "shifts": [
+    {
+      "id": "open",
+      "start": "2027-02-06T08:00:00-06:00",
+      "end": "2027-02-06T09:00:00-06:00",
+      "requirements": [{"role": "admissions", "count": 1}, {"role": "check-in", "count": 1}, {"role": "equipment", "count": 1}]
+    }
+  ]
+}
