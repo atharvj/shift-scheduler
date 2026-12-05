@@ -23,6 +23,9 @@
         <h3>{{ shift.name }}</h3>
         <div class="action-group">
           @if (editable()) { <button class="btn btn-small" type="button" (click)="editShift.emit(shift)">Edit shift</button> }
+          @if (assignmentsEditable()) {
+            <button class="btn btn-small" type="button" (click)="editAssignments.emit(shift.id)">Edit people &amp; locks</button>
+          }
           <button class="btn btn-small" type="button" (click)="close()">Close details</button>
         </div>
       </div>

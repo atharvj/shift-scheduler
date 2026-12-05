@@ -196,7 +196,8 @@ public static class CpSatScheduler
         var shortages = demands.Where(demand => demand.Candidates.Count < demand.Requirement.Count)
             .Select(demand => new SchedulingIssue("qualified_staff_shortage",
                 $"Shift '{demand.Shift.Id}' at {demand.Shift.Start:yyyy-MM-dd HH:mm zzz} needs {demand.Requirement.Count} " +
-                $"for '{demand.Requirement.Role}'. Only {demand.Candidates.Count} qualified members are available for the entire shift. " +
+                $"for '{demand.Requirement.Role}'. Only {demand.Candidates.Count} qualified " +
+                (demand.Candidates.Count == 1 ? "person is" : "people are") + " available for the entire shift. " +
                 "Ask for additional qualified availability or revise staffing."))
             .ToArray();
         if (shortages.Length > 0)

@@ -97,13 +97,15 @@ internal static class PeriodEndpoints
         }
 
         var details = await LoadPeriodDetailsAsync(db, period, token);
+        var responded = await db.PeriodMembers.Where(row => row.OrganizationId == organizationId && row.PeriodId == periodId)
+            .Select(row => row.MemberId).ToArrayAsync(token);
         if (!await db.AtRevision(organizationId, periodId, period.Revision).AnyAsync(token))
         {
             return Results.Problem(statusCode: 409, title: "Scheduling inputs changed during this read", detail: "Fetch the period again.");
         }
 
         ApiInput.SetRevision(response, period.Revision);
-        return Results.Ok(details);
+        return Results.Ok(details with { RespondedMemberIds = responded });
     }
 
     internal static async Task<PeriodDetails> LoadPeriodDetailsAsync(SchedulingDbContext db, SchedulingPeriod period, CancellationToken token)
@@ -288,8 +290,11 @@ internal static class PeriodEndpoints
         var windows = await AvailabilityRows(db, period.OrganizationId, period.Id, memberId).OrderBy(row => row.StartMinute).ToArrayAsync(token);
         var preferences = await PreferenceRows(db, period.OrganizationId, period.Id, memberId)
             .Select(row => new PreferenceInput(row.ShiftId, row.Points)).ToArrayAsync(token);
+        var submitted = windows.Length > 0 || preferences.Length > 0 ||
+            await db.PeriodMembers.AnyAsync(row => row.OrganizationId == period.OrganizationId && row.PeriodId == period.Id &&
+                row.MemberId == memberId, token);
         return new(memberId, windows.Select(row => new TimeWindow(ApiInput.FromMinute(row.StartMinute),
-            ApiInput.FromMinute(row.EndMinute))).ToArray(), preferences, period.Revision);
+            ApiInput.FromMinute(row.EndMinute))).ToArray(), preferences, period.Revision, submitted);
     }
 
     private static async Task<IResult> SubmitAvailability(Guid organizationId, Guid periodId, Guid memberId, SubmitAvailabilityRequest request,
@@ -356,7 +361,7 @@ internal static class PeriodEndpoints
         await db.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
         ApiInput.SetRevision(http.Response, revision);
-        return Results.Ok(new AvailabilityResponse(memberId, request.Windows, preferences, revision));
+        return Results.Ok(new AvailabilityResponse(memberId, request.Windows, preferences, revision, Submitted: true));
     }
 
     private static async Task ReplaceAvailability(SchedulingDbContext db, Guid organizationId, Guid periodId, Guid memberId,

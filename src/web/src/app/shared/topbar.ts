@@ -13,7 +13,7 @@ import { problem, Session } from '../api';
       </a>
       @if (context()) { <span class="topbar-context">{{ context() }}</span> }
       <nav class="account-nav" aria-label="Account">
-        @if (!session.account()?.isGuest) { <a routerLink="/my-schedule">My schedule</a> }
+        @if (!memberPage() && !session.account()?.isGuest) { <a routerLink="/my-schedule">My schedule</a> }
         <button class="btn btn-ghost btn-small" type="button" (click)="signOut()">{{ session.account()?.isGuest ? 'Exit demo' : 'Sign out' }}</button>
       </nav>
     </header>
@@ -23,6 +23,7 @@ import { problem, Session } from '../api';
 export class Topbar {
   readonly session = inject(Session);
   readonly context = input('');
+  readonly memberPage = input(false);
   readonly error = signal('');
   async signOut() {
     try { await this.session.logout(); }

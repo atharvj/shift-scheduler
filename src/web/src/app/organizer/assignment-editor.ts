@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { afterNextRender, Component, computed, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Assignment, AssignmentEdit, Member, Shift } from '../types';
 
@@ -20,15 +20,15 @@ interface ShiftPositions {
   selector: 'app-assignment-editor',
   imports: [DatePipe, ReactiveFormsModule],
   template: `
-    <section class="panel edit-assignment-panel" aria-labelledby="assignments-title">
+    <section #editor tabindex="-1" class="panel edit-assignment-panel" aria-labelledby="assignments-title">
       <div class="section-heading">
-        <h2 id="assignments-title">Edit assignments</h2>
+        <h2 id="assignments-title">{{ shiftId() ? 'Edit this shift’s assignments' : 'Edit assignments' }}</h2>
         <button type="button" class="btn btn-small" [disabled]="busy()" (click)="cancelled.emit()">Cancel editing</button>
       </div>
       <p class="muted">Assign a member to every position. Locked assignments carry into the next generated draft.</p>
       @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
       <form class="form-stack" (submit)="save($event)">
-        @for (group of groups(); track group.shift.id) {
+        @for (group of visibleGroups(); track group.shift.id) {
           <fieldset class="assignment-group">
             <legend>{{ group.shift.name }}</legend>
             <small class="muted">{{ group.shift.start | date:'EEE, MMM d, h:mm a' }} – {{ group.shift.end | date:'shortTime' }}</small>
@@ -57,6 +57,8 @@ interface ShiftPositions {
 export class AssignmentEditor {
   private readonly fb = inject(FormBuilder).nonNullable;
   readonly shifts = input.required<Shift[]>();
+  readonly shiftId = input<string | null>(null);
+  private readonly editor = viewChild<ElementRef<HTMLElement>>('editor');
   readonly members = input.required<Member[]>();
   readonly original = input.required<Assignment[]>();
   readonly locks = input.required<Assignment[]>();
@@ -65,8 +67,10 @@ export class AssignmentEditor {
   readonly cancelled = output<void>();
   readonly error = signal('');
   readonly groups = signal<ShiftPositions[]>([]);
+  readonly visibleGroups = computed(() => this.groups().filter(group => !this.shiftId() || group.shift.id === this.shiftId()));
 
   constructor() {
+    afterNextRender(() => this.editor()?.nativeElement.focus());
     effect(() => {
       const locks = this.locks();
       const source = this.original();

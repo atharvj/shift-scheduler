@@ -30,6 +30,7 @@ export interface Period {
 }
 export interface PeriodDetails extends Period {
   shifts: Shift[];
+  respondedMemberIds?: string[] | null;
 }
 export interface Window {
   start: string;
@@ -46,6 +47,7 @@ export interface AvailabilityInput {
 export interface Availability extends AvailabilityInput {
   memberId: string;
   revision: string;
+  submitted: boolean;
 }
 export interface JobReceipt {
   id: string;

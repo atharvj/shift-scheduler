@@ -46,9 +46,18 @@ public sealed class InvitationTests
         using var memberPeriod = await volunteer.GetAsync(memberPath, token);
         var view = await Read<MemberPeriodResponse>(memberPeriod);
         Assert.Equal(workflow.MemberId, view.Availability.MemberId);
+        Assert.True(view.Availability.Submitted);
+        Assert.Null(view.Period.RespondedMemberIds);
         using var changed = await AccountTests.SendVerifiedAsync(volunteer, HttpMethod.Put, $"{memberPath}/availability",
             new SubmitAvailabilityRequest([Window], [new(workflow.ShiftId, 2)]), ETag(memberPeriod));
         Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+        using var empty = await AccountTests.SendVerifiedAsync(volunteer, HttpMethod.Put, $"{memberPath}/availability",
+            new SubmitAvailabilityRequest([]), ETag(changed));
+        Assert.True((await Read<AvailabilityResponse>(empty)).Submitted);
+        using var refreshed = await volunteer.GetAsync(memberPath, token);
+        Assert.True((await Read<MemberPeriodResponse>(refreshed)).Availability.Submitted);
+        using var organizerView = await owner.GetAsync(workflow.Path, token);
+        Assert.Equal(workflow.MemberId, Assert.Single((await Read<PeriodDetails>(organizerView)).RespondedMemberIds!));
         using var organizerOnly = await volunteer.GetAsync(workflow.Path, token);
         Assert.Equal(HttpStatusCode.NotFound, organizerOnly.StatusCode);
         using var wrongPeriod = await volunteer.GetAsync($"/api/member/organizations/{workflow.OrganizationId}/periods/{foreign.PeriodId}", token);

@@ -41,7 +41,7 @@
             <div class="schedule-actions">
               <div class="schedule-state">
                 @if (!preview()) {
-                  <span class="schedule-status" [class.live]="viewingPublication()" [class.draft]="!viewingPublication() && !!published()">
+                  <span class="schedule-status" [class.live]="viewingPublication()" [class.draft]="!viewingPublication() && (!!published() || !!currentDraft())">
                     @if (viewingPublication()) { Published }
                     @else if (currentDraft()) { Unpublished draft }
                     @else if (published()) { Unpublished changes }
@@ -79,7 +79,7 @@
               </div>
             }
             @if (editing()) {
-              <app-assignment-editor [shifts]="current.shifts" [members]="members()"
+              <app-assignment-editor [shifts]="current.shifts" [members]="members()" [shiftId]="editingShift()"
                 [original]="currentDraft()?.assignments ?? []" [locks]="locks()" [busy]="busy()"
                 (saved)="saveDraft($event)" (cancelled)="editing.set(false)" />
             }
@@ -92,7 +92,8 @@
             <div class="schedule-layout">
               <app-weekly-calendar [periodId]="current.id" [shifts]="visibleShifts()" [assignments]="selectedAssignments()" [names]="names()"
                 [locks]="preview() || showPublished() ? [] : locks()" [editable]="!preview() && !showPublished() && !editing()"
-                (addShift)="openShiftEditor(null, $event)" (editShift)="openShiftEditor($event)" />
+                [assignmentsEditable]="!!currentDraft() && !preview() && !showPublished() && !editing() && !isRunning()"
+                (addShift)="openShiftEditor(null, $event)" (editShift)="openShiftEditor($event)" (editAssignments)="beginEditing($event)" />
               <aside class="review-column" aria-label="Schedule review">
                 <section class="panel review-panel" aria-labelledby="draft-review-title">
                   <div class="section-heading"><h2 id="draft-review-title">Draft review</h2>
@@ -140,7 +141,7 @@
                       <p class="muted">Add members and collect availability before generating a schedule.</p>
                       <button class="text-link" type="button" (click)="selectSection('members')">Add members →</button>
                     } @else {
-                      <p class="muted">Generate a draft when your members have submitted availability.</p>
+                      <p class="muted">{{ availabilityResponses().size }} of {{ members().length }} members responded.</p>
                       <button class="text-link" type="button" (click)="selectSection('availability')">Review availability →</button>
                     }
                   }
@@ -298,13 +299,16 @@
             <h2>Member availability</h2>
             @if (period(); as current) {
               @if (members().length) {
+                <p class="muted">{{ availabilityResponses().size }} of {{ members().length }} members responded. Members can submit their own availability from an invitation.</p>
                 <label class="member-picker">Member
                   <select [value]="availabilityMember()" (change)="selectAvailability($any($event.target).value)" [disabled]="busy()">
-                    @for (member of members(); track member.id) { <option [value]="member.id">{{ member.name }}</option> }
+                    @for (member of members(); track member.id) { <option [value]="member.id">{{ member.name }}{{ availabilityResponses().has(member.id) ? ' — responded' : ' — waiting' }}</option> }
                   </select>
                 </label>
                 @if (availability(); as data) {
                   <app-availability-editor [availability]="data" [shifts]="current.shifts" [busy]="busy()" (saved)="saveAvailability($event)" />
+                } @else {
+                  <p role="status">Loading availability…</p>
                 }
               } @else { <p class="muted">Add members to collect their availability.</p> }
             } @else { <p class="muted">Create a scheduling period first.</p> }

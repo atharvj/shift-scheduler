@@ -41,6 +41,7 @@ export class Organizer {
   readonly job = signal<Job | null>(null);
   readonly draft = signal<Draft | null>(null);
   readonly editing = signal(false);
+  readonly editingShift = signal<string | null>(null);
   readonly showPublished = signal(false);
   readonly shiftBeingEdited = signal<Shift | null>(null);
   readonly shiftError = signal('');
@@ -100,6 +101,7 @@ export class Organizer {
     ...this.members().flatMap(member => member.roles),
     ...(this.period()?.shifts.flatMap(shift => shift.requirements.map(requirement => requirement.role)) ?? []),
   ])].sort());
+  readonly availabilityResponses = computed(() => new Set(this.period()?.respondedMemberIds ?? []));
   readonly sortedWorkload = computed(() => [...this.workload()].sort((a, b) => b.assignedMinutes - a.assignedMinutes || a.name.localeCompare(b.name)));
   readonly invitationUrl = computed(() => {
     const invitation = this.invitation();
@@ -324,7 +326,7 @@ export class Organizer {
     try {
       const data = await ifFound(this.api.availability(this.id, period.id, member));
       if (request === this.availabilityRequest && period.id === this.periodId()) {
-        this.availability.set(data ?? { memberId: member, windows: [], preferences: [], revision: period.revision });
+        this.availability.set(data ?? { memberId: member, windows: [], preferences: [], submitted: false, revision: period.revision });
       }
     } catch (error) { this.error.set(problem(error)); }
   }
@@ -340,7 +342,8 @@ export class Organizer {
     });
   }
 
-  beginEditing() {
+  beginEditing(shiftId: string | null = null) {
+    this.editingShift.set(shiftId);
     this.preview.set(null);
     this.showPublished.set(false);
     this.error.set('');

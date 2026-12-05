@@ -85,14 +85,21 @@ test('organizer plans and publishes a schedule after an invited member submits m
     await member.goto(link);
     await register(member, 'volunteer');
     await member.getByRole('button', { name: 'Accept invitation' }).click();
-    await expect(member.getByRole('heading', { name: 'Schedule pending' })).toBeVisible();
-    await member.getByRole('button', { name: 'Submit availability' }).click();
+    await expect(member.getByRole('heading', { name: 'My availability' })).toBeVisible();
+    const available = member.getByRole('checkbox', { name: /Available for Front desk/ });
+    await available.check();
+    await available.uncheck();
+    await available.check();
+    await member.locator('summary').filter({ hasText: 'Custom hours' }).click();
     await member.getByRole('button', { name: 'Add time window' }).click();
-    await member.getByLabel('Start time').fill(availabilityStart);
-    await member.getByLabel('End time').fill(availabilityEnd);
+    await expect(member.getByLabel('Start time')).toHaveCount(2);
+    await member.getByLabel('Start time').last().fill(availabilityStart);
+    await member.getByLabel('End time').last().fill(availabilityEnd);
+    await member.locator('summary').filter({ hasText: 'Custom hours' }).click();
     await member.getByRole('combobox', { name: 'Preference for Front desk' }).selectOption({ label: 'Strongly prefer' });
     await member.getByRole('button', { name: 'Save availability' }).click();
     await expect(member.getByText('Availability saved.')).toBeVisible();
+    await expect(member.getByText('Submitted', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Schedule', exact: true }).click();
     await page.getByRole('button', { name: 'Generate schedule' }).click();
@@ -129,7 +136,7 @@ test('infeasible staffing provides an actionable explanation and no publish acti
   await page.getByRole('button', { name: 'Generate schedule' }).click();
   await expect(page.getByText('Infeasible', { exact: true })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Scheduling explanations' }))
-    .toContainText(/Intake desk.*Only 1 qualified members are available/i);
+    .toContainText(/Intake desk.*Only 1 qualified person is available/i);
   await expect(page.getByRole('button', { name: 'Publish schedule' })).toHaveCount(0);
 });
 
@@ -174,8 +181,11 @@ test('synthetic demo opens a completed schedule in desktop calendar and mobile l
   await page.getByRole('button', { name: 'Generate schedule' }).click();
   await expect(page.getByRole('button', { name: 'Publish schedule' })).toBeEnabled();
   await expect(page.getByRole('region', { name: 'Weekly calendar grid' })).toBeVisible();
-  await page.getByRole('button', { name: 'Edit assignments' }).click();
-  await page.getByRole('checkbox', { name: /Lock Morning intake/ }).first().check();
+  await page.getByRole('button', { name: /Morning intake/ }).first().click();
+  await page.getByRole('button', { name: 'Edit people & locks' }).click();
+  const editor = page.getByRole('region', { name: 'Edit this shift’s assignments' });
+  await expect(editor.locator('fieldset')).toHaveCount(1);
+  await editor.getByRole('checkbox', { name: /Lock Morning intake/ }).first().check();
   await page.getByRole('button', { name: 'Save draft revision' }).click();
   await expect(page.getByRole('region', { name: 'Draft review' }).getByText('Manual draft', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Publish schedule' }).click();
@@ -185,6 +195,8 @@ test('synthetic demo opens a completed schedule in desktop calendar and mobile l
   await expect(page.getByText(/Viewing revision from/)).toBeVisible();
   await page.getByRole('button', { name: 'Back to current schedule' }).click();
   await page.getByText('Revision history', { exact: true }).click();
+  const closeDetails = page.getByRole('button', { name: 'Close details' });
+  if (await closeDetails.isVisible()) await closeDetails.click();
   const screenshotDirectory = process.env['SHIFT_SCHEDULER_SCREENSHOTS'];
   if (screenshotDirectory) {
     await mkdir(screenshotDirectory, { recursive: true });

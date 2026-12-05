@@ -13,8 +13,9 @@ public sealed record OrganizationResponse(Guid Id, string Name, bool IsDemo = fa
 public sealed record MemberResponse(Guid Id, string Name, IReadOnlyList<string> Roles);
 public sealed record PeriodResponse(Guid Id, string Name, Guid Revision);
 public sealed record ShiftResponse(Guid Id, string Name, DateTimeOffset Start, DateTimeOffset End, IReadOnlyList<RoleRequirement> Requirements);
-public sealed record PeriodDetails(Guid Id, string Name, Guid Revision, IReadOnlyList<ShiftResponse> Shifts);
-public sealed record AvailabilityResponse(Guid MemberId, IReadOnlyList<TimeWindow> Windows, IReadOnlyList<PreferenceInput> Preferences, Guid Revision);
+public sealed record PeriodDetails(Guid Id, string Name, Guid Revision, IReadOnlyList<ShiftResponse> Shifts,
+    IReadOnlyList<Guid>? RespondedMemberIds = null);
+public sealed record AvailabilityResponse(Guid MemberId, IReadOnlyList<TimeWindow> Windows, IReadOnlyList<PreferenceInput> Preferences, Guid Revision, bool Submitted = false);
 
 internal static class ApiInput
 {

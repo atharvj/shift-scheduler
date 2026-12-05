@@ -351,10 +351,6 @@ input:read-only:not([type='datetime-local']) { background: #f6f8fc; }
 .availability-panel { max-width: 850px; }
 .member-picker { max-width: 400px; margin-top: 13px; }
 .availability-form { margin-top: 17px; }
-.availability-form .muted { margin-top: -8px; }
-.preference-row { grid-template-columns: minmax(0, 1fr) minmax(140px, 220px); align-items: center; padding: 8px 0; border-top: 1px solid var(--line); gap: 8px; }
-.preference-row strong, .preference-row small { display: block; }
-.member-page { max-width: 1040px; }
 .member-selectors { display: grid; grid-template-columns: repeat(2, minmax(0, 280px)); gap: 12px; margin-bottom: 17px; }
 .member-tabs { margin-bottom: 14px; }
 .empty-state .btn { margin-top: 12px; }
@@ -400,7 +396,6 @@ input:read-only:not([type='datetime-local']) { background: #f6f8fc; }
   .member-selectors, .form-row { grid-template-columns: minmax(0, 1fr); }
   .time-editor { grid-template-columns: minmax(0, 1fr); padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
   .time-editor button { justify-self: start; }
-  .preference-row { grid-template-columns: minmax(0, 1fr) minmax(115px, 42%); }
   .demo-callout, .org-picker { flex-wrap: wrap; }
   .panel { padding: 15px; }
   .calendar-panel { padding: 0; }
@@ -457,4 +452,27 @@ input:read-only:not([type='datetime-local']) { background: #f6f8fc; }
 @media (max-width: 450px) {
   .shift-dialog .role-editor { grid-template-columns: minmax(0, 1fr) minmax(80px, .6fr); }
   .shift-dialog .role-editor button { grid-column: 1 / -1; justify-self: start; }
+}
+
+.member-page { max-width: 820px; }
+.member-heading { margin-bottom: 16px; }
+.member-heading p:first-child { margin: 0 0 5px; font-size: .85rem; font-weight: 650; }
+.member-publication { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; font-size: .84rem; }
+.availability-panel > .section-heading + app-availability-editor { display: block; margin-top: 12px; }
+.availability-slots { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.availability-slots li { border-bottom: 1px solid var(--line); }
+.availability-slot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px; min-height: 57px; padding: 7px 2px; cursor: pointer; }
+.availability-slot input { width: 20px; min-height: 20px; margin: 0; padding: 0; accent-color: var(--accent); }
+.availability-slot strong, .availability-slot small { display: block; }
+.availability-slot small { margin-top: 3px; }
+.slot-preference { display: flex; align-items: center; gap: 8px; padding: 0 2px 10px 33px; color: var(--muted); }
+.slot-preference select { width: auto; flex: 1; max-width: 210px; }
+.availability-hours summary { cursor: pointer; font-weight: 650; }
+.availability-hours .form-stack { margin-top: 9px; }
+.availability-hours .form-stack > button { justify-self: start; }
+@media (max-width: 490px) {
+  .member-tabs button { min-height: 40px; }
+  .member-page .form-actions > button { width: 100%; min-height: 45px; }
+  .availability-slot { grid-template-columns: auto minmax(0, 1fr); }
+  .availability-slot .pill { grid-column: 2; margin-top: -5px; }
 }

@@ -15,8 +15,10 @@ export class WeeklyCalendar {
   readonly names = input<Record<string, string>>({});
   readonly personal = input(false);
   readonly editable = input(false);
+  readonly assignmentsEditable = input(false);
   readonly locks = input<Assignment[]>([]);
   readonly editShift = output<Shift>();
+  readonly editAssignments = output<string>();
   readonly addShift = output<Date>();
 
   readonly view = signal<'calendar' | 'list'>(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches ? 'list' : 'calendar');
@@ -85,12 +87,12 @@ export class WeeklyCalendar {
   isLocked(assignment: Assignment) {
     return this.locks().some(row => row.shiftId === assignment.shiftId && row.memberId === assignment.memberId && row.role === assignment.role);
   }
-  tone(shift: Shift) {
-    const role = shift.requirements[0]?.role ?? '';
-    let hash = 0;
-    for (const letter of role) hash = (hash * 31 + letter.charCodeAt(0)) >>> 0;
-    return ['blue', 'mint', 'lavender', 'sand'][hash % 4];
-  }
+  private readonly colors = computed(() => {
+    const roles = [...new Set(this.shifts().flatMap(shift => shift.requirements.map(row => row.role)))].sort();
+    const palette = ['blue', 'lavender', 'mint', 'sand'];
+    return new Map(roles.map((role, index) => [role, palette[index % palette.length]]));
+  });
+  tone(shift: Shift) { return this.colors().get(shift.requirements[0]?.role) ?? 'blue'; }
   hourLabel(hour: number) {
     return `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
   }
