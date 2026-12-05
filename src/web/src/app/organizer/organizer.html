@@ -1,33 +1,29 @@
 <app-topbar [context]="organization()?.name ?? ''" />
 @if (organization(); as workspace) {
   <div class="workspace-layout">
-    <aside class="sidebar">
-      <div class="side-workspace">
-        <span class="org-icon" aria-hidden="true">{{ workspace.name.slice(0, 2).toUpperCase() }}</span>
-        <div><strong>{{ workspace.name }}</strong>@if (workspace.isDemo) { <small>Synthetic demo</small> }</div>
-      </div>
+    <div class="workspace-navigation">
+      <a class="workspace-back" routerLink="/workspaces">← Workspaces</a>
       <nav aria-label="Workspace" class="workspace-nav">
         @for (mode of modes; track mode.id) {
-          <button type="button" [attr.aria-current]="section() === mode.id ? 'page' : null" (click)="selectSection(mode.id)">
-            <span aria-hidden="true">{{ mode.icon }}</span>{{ mode.label }}
-          </button>
+          <button type="button" [attr.aria-current]="section() === mode.id ? 'page' : null" (click)="selectSection(mode.id)">{{ mode.label }}</button>
         }
       </nav>
-      <a class="all-workspaces" routerLink="/workspaces"><span aria-hidden="true">←</span> All workspaces</a>
-    </aside>
+    </div>
 
     <main id="main" tabindex="-1" class="organizer-main">
       <div class="organizer-header">
         <div>
-          <div class="breadcrumb"><a routerLink="/workspaces">Workspaces</a><span aria-hidden="true">/</span>{{ workspace.name }}</div>
+          <div class="workspace-context">{{ workspace.name }}
+            @if (workspace.isDemo) { <small>Synthetic demo</small> }
+          </div>
           @switch (section()) {
-            @case ('schedule') { <h1>{{ period()?.name ?? 'Schedule' }}</h1><p>Review coverage and publish the schedule for your team.</p> }
-            @case ('planning') { <h1>Periods &amp; shifts</h1><p>Define when your team works and which positions each shift needs.</p> }
+            @case ('schedule') { <h1>{{ period()?.name ?? 'Schedule' }}</h1> }
+            @case ('planning') { <h1>Scheduling periods</h1><p>Group shifts for a week or event under one schedule.</p> }
             @case ('members') { <h1>Members</h1><p>Manage the roster, qualifications, and invitations.</p> }
             @case ('availability') { <h1>Availability</h1><p>Record when members can work and which shifts they prefer.</p> }
           }
         </div>
-        @if (periods().length && section() !== 'members') {
+        @if (periods().length > 1 && section() !== 'members') {
           <label class="period-select">Scheduling period
             <select [value]="periodId()" (change)="selectPeriod($any($event.target).value)" [disabled]="busy()">
               @for (item of periods(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
@@ -42,12 +38,46 @@
       @switch (section()) {
         @case ('schedule') {
           @if (period(); as current) {
-            <div class="stats-strip">
-              <div><span>Shifts</span><strong>{{ visibleShifts().length }}</strong></div>
-              <div><span>Positions filled</span><strong>{{ (preview() ?? currentDraft())?.quality?.filledPositions ?? '—' }} <small>/ {{ preview()?.quality?.requiredPositions ?? staffing() }}</small></strong></div>
-              <div><span>Roster</span><strong>{{ members().length }} <small>members</small></strong></div>
-              <div><span>Published</span><strong>{{ published() ? (published()!.publishedAt | date:'MMM d') : '—' }}</strong></div>
+            <div class="schedule-actions">
+              <div class="schedule-state">
+                @if (!preview()) {
+                  <span class="schedule-status" [class.live]="viewingPublication()" [class.draft]="!viewingPublication() && !!published()">
+                    @if (viewingPublication()) { Published }
+                    @else if (currentDraft()) { Unpublished draft }
+                    @else if (published()) { Unpublished changes }
+                    @else { Planning }
+                  </span>
+                  @if (selectedCoverage().required) {
+                    <span class="coverage">{{ selectedCoverage().filled }} of {{ selectedCoverage().required }} positions filled</span>
+                  }
+                }
+              </div>
+              @if (!preview()) {
+                <div class="action-group">
+                  @if (!showPublished()) {
+                    <button class="btn" type="button" (click)="openShiftEditor()" [disabled]="busy() || editing()">Add shift</button>
+                    @if (!isRunning()) {
+                      @if (currentDraft() && !publicationIsCurrent()) {
+                        <button class="btn btn-primary" type="button" (click)="publish()" [disabled]="busy() || editing()">Publish schedule</button>
+                      } @else {
+                        <button class="btn btn-primary" type="button" (click)="generate()" [disabled]="busy() || !current.shifts.length || editing()">
+                          {{ currentDraft() ? 'Generate new draft' : 'Generate schedule' }}
+                        </button>
+                      }
+                    }
+                  }
+                </div>
+              }
             </div>
+            @if (published() && !publicationIsCurrent() && !preview()) {
+              <div class="schedule-versions">
+                <div class="segmented" aria-label="Schedule version">
+                  <button type="button" [attr.aria-pressed]="!showPublished()" [disabled]="editing()" (click)="showPublished.set(false)">Working schedule</button>
+                  <button type="button" [attr.aria-pressed]="showPublished()" [disabled]="editing()" (click)="showPublished.set(true)">Published schedule</button>
+                </div>
+                <small>Members see the version published {{ published()!.publishedAt | date:'MMM d' }}.</small>
+              </div>
+            }
             @if (editing()) {
               <app-assignment-editor [shifts]="current.shifts" [members]="members()"
                 [original]="currentDraft()?.assignments ?? []" [locks]="locks()" [busy]="busy()"
@@ -60,7 +90,9 @@
               </div>
             }
             <div class="schedule-layout">
-              <app-weekly-calendar [periodId]="current.id" [shifts]="visibleShifts()" [assignments]="selectedAssignments()" [names]="names()" />
+              <app-weekly-calendar [periodId]="current.id" [shifts]="visibleShifts()" [assignments]="selectedAssignments()" [names]="names()"
+                [locks]="preview() || showPublished() ? [] : locks()" [editable]="!preview() && !showPublished() && !editing()"
+                (addShift)="openShiftEditor(null, $event)" (editShift)="openShiftEditor($event)" />
               <aside class="review-column" aria-label="Schedule review">
                 <section class="panel review-panel" aria-labelledby="draft-review-title">
                   <div class="section-heading"><h2 id="draft-review-title">Draft review</h2>
@@ -68,51 +100,54 @@
                       {{ resultLabel(jobForPeriod() ?? (isRunning() ? job() : null)) }}
                     </span>
                   </div>
-                  @if (preview()) {
-                    <p class="muted">This revision is available for review.</p>
+                  @if (preview() || showPublished()) {
+                    <p class="muted">These assignments are read-only here.</p>
                   } @else if (isRunning()) {
                     <p class="muted" role="status">{{ job()?.state === 'queued' ? 'Waiting for the scheduling worker.' : 'Checking staffing and optimizing assignments.' }}</p>
                     <button class="btn" type="button" (click)="cancelJob()" [disabled]="busy()">Cancel job</button>
                   } @else {
-                    <button class="btn btn-primary full-width" type="button" (click)="generate()" [disabled]="busy() || !current.shifts.length">
-                      {{ currentDraft() ? 'Generate new draft' : 'Generate schedule' }}
-                    </button>
-                    <button class="btn full-width secondary-review-action" type="button" (click)="beginEditing()"
-                      [disabled]="busy() || editing() || !current.shifts.length">Edit assignments</button>
+                    @if (currentDraft() && !publicationIsCurrent()) {
+                      <button class="btn full-width" type="button" (click)="generate()" [disabled]="busy() || editing()">Generate new draft</button>
+                    }
+                    @if (current.shifts.length) {
+                      <button class="btn full-width secondary-review-action" type="button" (click)="beginEditing()"
+                        [disabled]="busy() || editing()">Edit assignments</button>
+                    }
+                    <details class="search-settings">
+                      <summary>Generation settings</summary>
+                      <label>Search time in milliseconds<input type="number" [formControl]="solverBudget" min="10" max="30000"></label>
+                    </details>
                   }
-                  <details class="search-settings">
-                    <summary>Search settings</summary>
-                    <label>Scheduling budget (ms)<input type="number" [formControl]="solverBudget" min="10" max="30000"></label>
-                  </details>
                   @if (job(); as result) {
                     @if (result.state === 'failed' || result.inputRevision === current.revision) {
-                      @if (result.diagnostics.length) {
+                      @if (result.diagnostics.length && !preview() && !showPublished()) {
                         <ul class="diagnostics" aria-label="Scheduling explanations">
                           @for (item of result.diagnostics; track $index) { <li>{{ diagnosis(item.message) }}</li> }
                         </ul>
+                        @if (result.resultStatus === 'infeasible') {
+                          <button class="text-link shortfall-action" type="button" (click)="selectSection('availability')">Review member availability →</button>
+                        }
                       }
-                      @if (result.resultStatus === 'feasible' && result.source !== 'manual' && result.inputRevision === current.revision) {
+                      @if (!showPublished() && !preview() && result.resultStatus === 'feasible' && result.source !== 'manual' && result.inputRevision === current.revision) {
                         <p class="muted">{{ result.source === 'greedy' ? (result.solverStatus === 'unknown' ? 'The solver reached its limit. Used the validated fallback schedule.' : 'Used the validated fallback schedule.') : 'Found a validated schedule.' }} Optimality is unproven.</p>
                       }
                     }
                   }
-                  @if (published()) { <a class="btn full-width" [href]="calendarUrl" download>Export organization calendar</a> }
-                  @if (currentDraft(); as ready) {
-                    <div class="panel-divider"></div>
-                    <dl class="review-metrics">
-                      <div><dt>Preference points</dt><dd>{{ ready.quality.preferencePoints }} <small>/ {{ ready.quality.requiredPositions * 3 }}</small></dd></div>
-                      <div><dt>Workload range</dt><dd>{{ ready.quality.workloadRangeMinutes }} <small>min</small></dd></div>
-                    </dl>
-                    @if (published()?.jobId === ready.jobId) {
-                      <p class="published-chip">✓ This draft is published</p>
+                  @if (!preview() && !showPublished() && !currentDraft() && !job()) {
+                    @if (!current.shifts.length) {
+                      <p class="muted">Add the first shift to start planning.</p>
+                    } @else if (!members().length) {
+                      <p class="muted">Add members and collect availability before generating a schedule.</p>
+                      <button class="text-link" type="button" (click)="selectSection('members')">Add members →</button>
                     } @else {
-                      <button class="btn full-width" type="button" (click)="publish()" [disabled]="busy() || isRunning() || editing() || !!preview()">Publish schedule</button>
+                      <p class="muted">Generate a draft when your members have submitted availability.</p>
+                      <button class="text-link" type="button" (click)="selectSection('availability')">Review availability →</button>
                     }
-                  } @else if (published()) {
-                    <p class="muted">Showing the latest published assignments. Generate a draft to publish new changes.</p>
-                  } @else if (!job()) {
-                    <p class="muted">Add shifts and member availability, then generate a draft.</p>
                   }
+                  @if (publicationIsCurrent() && !preview()) {
+                    <p class="published-chip">This draft is published</p>
+                  }
+                  @if (published()) { <a class="text-link export-link" [href]="calendarUrl" download>Export organization calendar</a> }
                 </section>
                 @if (locks().length) {
                   <section class="panel workload-panel">
@@ -122,9 +157,9 @@
                         @for (assignment of locks(); track assignment.shiftId + assignment.memberId) {
                           <li>
                             <span><strong>{{ names()[assignment.memberId] ?? 'Member' }}</strong><small>
-                              {{ diagnosis(assignment.shiftId) }}
+                              {{ diagnosis(assignment.shiftId) }} · {{ assignment.role }}
                             </small></span>
-                            <button class="btn btn-small" type="button" (click)="releaseLock(assignment)" [attr.aria-label]="'Unlock ' + diagnosis(assignment.shiftId) + ' for ' + (names()[assignment.memberId] ?? 'member')" [disabled]="busy() || editing() || !!preview()">Unlock</button>
+                            <button class="btn btn-small" type="button" (click)="releaseLock(assignment)" [attr.aria-label]="'Unlock ' + diagnosis(assignment.shiftId) + ' for ' + (names()[assignment.memberId] ?? 'member')" [disabled]="busy() || editing() || !!preview() || showPublished()">Unlock</button>
                           </li>
                         }
                       </ul>
@@ -151,17 +186,23 @@
                     </details>
                   </section>
                 }
-                @if (workload().length && !preview()) {
+                @if (workload().length && !preview() && !showPublished()) {
                   <section class="panel workload-panel" aria-label="Workload distribution">
                     <h2>Workload distribution</h2>
+                    @if (currentDraft()?.quality; as quality) {
+                      <p class="workload-caption">{{ quality.workloadRangeMinutes / 60 | number:'1.0-1' }} h between highest and lowest workload</p>
+                    }
                     <ul class="workload">
-                      @for (row of workload(); track row.memberId) {
+                      @for (row of sortedWorkload(); track row.memberId) {
                         <li>
                           <div><span>{{ row.name }}</span><strong>{{ row.assignedMinutes / 60 | number:'1.0-1' }}h</strong></div>
                           <span class="workload-bar" aria-hidden="true"><i [style.width.%]="row.assignedMinutes / shares() * 100"></i></span>
                         </li>
                       }
                     </ul>
+                    @if (currentDraft()?.quality; as quality) {
+                      <p class="workload-caption">{{ quality.preferencePoints }} / {{ quality.requiredPositions * 3 }} preference points</p>
+                    }
                   </section>
                 }
               </aside>
@@ -187,40 +228,13 @@
                 <h2>{{ current.name }}</h2>
                 <ul class="configured-shifts plain-list">
                   @for (shift of current.shifts; track shift.id) {
-                    <li><strong>{{ shift.name }}</strong><small>{{ shift.start | date:'EEE, MMM d, h:mm a' }} – {{ shift.end | date:'EEE, MMM d, h:mm a' }}</small>
+                    <li><button class="text-link" type="button" (click)="openShiftEditor(shift)">{{ shift.name }}</button><small>{{ shift.start | date:'EEE, MMM d, h:mm a' }} – {{ shift.end | date:'EEE, MMM d, h:mm a' }}</small>
                       @for (row of shift.requirements; track row.role) { <span class="pill">{{ row.count }} {{ row.role }}</span> }
                     </li>
                   } @empty { <li class="muted">No shifts in this period yet.</li> }
                 </ul>
               }
             </section>
-            @if (period()) {
-              <section class="panel">
-                <h2>Define a shift</h2>
-                <form class="form-stack" [formGroup]="shiftForm" (ngSubmit)="addShift()">
-                  <label>Shift name<input formControlName="name" required maxlength="120" placeholder="e.g. Morning check-in"></label>
-                  <div class="form-row">
-                    <label>Shift start<input type="datetime-local" formControlName="start" required></label>
-                    <label>Shift end<input type="datetime-local" formControlName="end" required></label>
-                  </div>
-                  <div class="section-heading"><h3>Staffing requirements</h3>
-                    <button type="button" class="btn btn-small" (click)="addRequirement()" [disabled]="requirements.length >= 12">Add role</button>
-                  </div>
-                  <div formArrayName="requirements" class="form-stack">
-                    @for (requirement of requirements.controls; track requirement; let i = $index) {
-                      <div class="role-editor" [formGroupName]="i">
-                        <label>Required role<input formControlName="role" placeholder="check-in" maxlength="48" required></label>
-                        <label>Headcount<input type="number" formControlName="count" min="1" max="250" required></label>
-                        @if (requirements.length > 1) {
-                          <button type="button" class="btn btn-small" [attr.aria-label]="'Remove role ' + (i + 1)" (click)="requirements.removeAt(i)">Remove</button>
-                        }
-                      </div>
-                    }
-                  </div>
-                  <button class="btn btn-primary" type="submit" [disabled]="busy() || shiftForm.invalid">Add shift</button>
-                </form>
-              </section>
-            }
           </div>
         }
         @case ('members') {
@@ -297,6 +311,39 @@
           </section>
         }
       }
+      <dialog #shiftDialog class="shift-dialog panel" aria-labelledby="shift-dialog-title" (cancel)="busy() && $event.preventDefault()">
+        <div class="section-heading">
+          <h2 id="shift-dialog-title">{{ shiftBeingEdited() ? 'Edit shift' : 'Add a shift' }}</h2>
+          <button class="btn btn-small" type="button" (click)="closeShiftEditor()" [disabled]="busy()">Cancel</button>
+        </div>
+        @if (shiftError()) { <p class="alert error" role="alert">{{ shiftError() }}</p> }
+        <form class="form-stack" [formGroup]="shiftForm" (ngSubmit)="saveShift()">
+          <label>Shift name<input formControlName="name" required maxlength="120" placeholder="e.g. Morning check-in" autofocus></label>
+          <div class="form-row">
+            <label>Shift start<input type="datetime-local" formControlName="start" required></label>
+            <label>Shift end<input type="datetime-local" formControlName="end" required></label>
+          </div>
+          <div class="section-heading">
+            <h3>Staffing</h3>
+            <button type="button" class="btn btn-small" (click)="addRequirement()" [disabled]="requirements.length >= 12">Add role</button>
+          </div>
+          <datalist id="shift-roles">@for (role of roleSuggestions(); track role) { <option [value]="role"></option> }</datalist>
+          <div formArrayName="requirements" class="form-stack">
+            @for (requirement of requirements.controls; track requirement; let i = $index) {
+              <div class="role-editor" [formGroupName]="i">
+                <label>Required role<input formControlName="role" list="shift-roles" placeholder="e.g. check-in" maxlength="48" required></label>
+                <label>Headcount<input type="number" formControlName="count" min="1" max="250" required></label>
+                @if (requirements.length > 1) {
+                  <button type="button" class="btn btn-small" [attr.aria-label]="'Remove role ' + (i + 1)" (click)="requirements.removeAt(i)">Remove</button>
+                }
+              </div>
+            }
+          </div>
+          <button class="btn btn-primary" type="submit" [disabled]="busy() || shiftForm.invalid">
+            {{ shiftBeingEdited() ? 'Save shift changes' : 'Add shift' }}
+          </button>
+        </form>
+      </dialog>
     </main>
   </div>
 } @else {

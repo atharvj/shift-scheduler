@@ -79,6 +79,7 @@ export interface Draft {
   createdAt: string;
   assignments: Assignment[];
   quality: ScheduleQuality;
+  shifts: Shift[];
 }
 export interface Workload {
   memberId: string;
@@ -107,6 +108,7 @@ export interface Published {
   inputRevision: string;
   publishedAt: string;
   assignments: Assignment[];
+  shifts: Shift[];
 }
 export interface MemberOrganization {
   id: string;

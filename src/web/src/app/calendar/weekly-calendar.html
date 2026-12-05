@@ -19,28 +19,51 @@
 
   @if (selected(); as shift) {
     <section #shiftDetail tabindex="-1" class="shift-detail" aria-label="Shift details">
-      <div class="section-heading"><h3>{{ shift.name }}</h3><button class="btn btn-small" type="button" (click)="close()">Close details</button></div>
+      <div class="section-heading">
+        <h3>{{ shift.name }}</h3>
+        <div class="action-group">
+          @if (editable()) { <button class="btn btn-small" type="button" (click)="editShift.emit(shift)">Edit shift</button> }
+          <button class="btn btn-small" type="button" (click)="close()">Close details</button>
+        </div>
+      </div>
       <p>{{ shift.start | date:'EEE, MMM d, h:mm a' }} – {{ shift.end | date:'EEE, MMM d, h:mm a' }}</p>
       @if (!personal()) {
         <p class="muted">{{ assigned(shift.id).length }} of {{ required(shift) }} positions filled</p>
-        <ul class="plain-list">@for (role of shift.requirements; track role.role) { <li>{{ role.role }} · {{ role.count }} needed</li> }</ul>
+        <ul class="shift-coverage plain-list">
+          @for (role of shift.requirements; track role.role) {
+            <li><span>{{ role.role }}</span>
+              <span [class.coverage-gap]="openPositions(shift, role.role, role.count)">{{ openPositions(shift, role.role, role.count) }} open / {{ role.count }}</span>
+            </li>
+          }
+        </ul>
       }
       @if (assigned(shift.id).length) {
         <ul class="plain-list">@for (assignment of assigned(shift.id); track assignment.memberId + ':' + assignment.role) {
-          <li>{{ personal() ? 'Your role' : (names()[assignment.memberId] ?? 'Member') }} · {{ assignment.role }}</li>
+          <li>{{ personal() ? 'Your role' : (names()[assignment.memberId] ?? 'Member') }} · {{ assignment.role }}
+            @if (isLocked(assignment)) { <span class="pill">Locked</span> }
+          </li>
         }</ul>
       }
     </section>
   }
 
   @if (!visibleEvents().length) {
-    <p class="calendar-empty muted" role="status">No shifts this week.</p>
+    <div class="calendar-empty">
+      <p class="muted" role="status">No shifts this week.</p>
+      @if (editable()) {
+        <button type="button" class="text-link" (click)="addShift.emit(start())">Add a shift this week</button>
+      }
+    </div>
   } @else if (view() === 'calendar') {
     <div class="calendar-scroll" tabindex="0" role="region" aria-label="Weekly calendar grid">
       <div class="calendar-grid">
         <div class="time-head"></div>
         @for (entry of days(); track entry.day.valueOf()) {
-          <div class="day-head"><span>{{ entry.day | date:'EEE' }}</span><strong>{{ entry.day | date:'d' }}</strong></div>
+          <div class="day-head"><span>{{ entry.day | date:'EEE' }}</span><strong>{{ entry.day | date:'d' }}</strong>
+            @if (editable()) {
+              <button type="button" class="day-add" [attr.aria-label]="'Add shift on ' + (entry.day | date:'EEEE, MMM d')" (click)="addShift.emit(entry.day)">+</button>
+            }
+          </div>
         }
         <div class="time-gutter" aria-hidden="true">
           @for (hour of hours(); track hour) { <div>{{ hourLabel(hour) }}</div> }
@@ -52,10 +75,10 @@
                 [style.top.px]="eventTop(event)" [style.height.px]="eventHeight(event)"
                 [style.left.%]="event.lane * 100 / event.laneCount"
                 [style.width.%]="100 / event.laneCount"
-                [attr.aria-label]="event.shift.name + ', ' + (event.shift.start | date:'shortTime')"
+                [attr.aria-label]="event.shift.name + ', ' + (event.shift.start | date:'shortTime') + (!personal() && openPositions(event.shift) ? ', ' + openPositions(event.shift) + ' open' : '')"
                 (click)="open(event.shift, $event)">
                 <strong>{{ event.shift.name }}</strong>
-                <small>{{ event.shift.start | date:'h:mm a' }} · {{ personal() ? 'Assigned' : assigned(event.shift.id).length + '/' + required(event.shift) + ' filled' }}</small>
+                <small>{{ event.shift.start | date:'h:mm a' }} · {{ personal() ? (assigned(event.shift.id)[0]?.role ?? 'Assigned') : openPositions(event.shift) ? openPositions(event.shift) + ' open' : 'Filled' }}</small>
               </button>
             }
           </div>
@@ -73,7 +96,7 @@
                 <button class="agenda-event" type="button" (click)="open(event.shift, $event)">
                   <i aria-hidden="true" [attr.data-tone]="tone(event.shift)"></i>
                   <span><strong>{{ event.shift.name }}</strong><small>{{ event.shift.start | date:'shortTime' }} – {{ event.shift.end | date:'shortTime' }}</small></span>
-                  <span class="pill">{{ personal() ? (assigned(event.shift.id)[0]?.role ?? 'Assigned') : assigned(event.shift.id).length + '/' + required(event.shift) + ' filled' }}</span>
+                  <span class="pill" [class.warning]="!personal() && openPositions(event.shift)">{{ personal() ? (assigned(event.shift.id)[0]?.role ?? 'Assigned') : openPositions(event.shift) ? openPositions(event.shift) + ' open' : 'Filled' }}</span>
                 </button>
               </li>
             }

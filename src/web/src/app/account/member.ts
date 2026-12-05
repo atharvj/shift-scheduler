@@ -45,7 +45,7 @@ import { AvailabilityInput, MemberOrganization, MemberPeriod, Period } from '../
             @if (view.published; as published) {
               <div class="member-tabs"><a class="btn" [href]="'/api/member/organizations/' + organizationId() + '/calendar.ics'" download>Export my calendar</a></div>
               @if (published.assignments.length) {
-                <app-weekly-calendar [periodId]="view.period.id" [shifts]="memberShifts(view)"
+                <app-weekly-calendar [periodId]="view.period.id" [shifts]="published.shifts"
                   [assignments]="published.assignments" [personal]="true" />
               } @else {
                 <section class="panel empty-state"><h2>No shifts assigned</h2><p>The organizer published this period on {{ published.publishedAt | date:'MMM d' }}.</p></section>
@@ -123,11 +123,6 @@ export class MemberSchedule {
       const data = await this.api.memberPeriod(org, id);
       if (request === this.request) this.data.set(data);
     } catch (error) { this.error.set(problem(error)); }
-  }
-
-  memberShifts(view: MemberPeriod) {
-    const assigned = new Set(view.published?.assignments.map(assignment => assignment.shiftId));
-    return view.period.shifts.filter(shift => assigned.has(shift.id));
   }
 
   async save(input: AvailabilityInput) {

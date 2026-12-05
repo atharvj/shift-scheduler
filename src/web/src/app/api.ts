@@ -52,6 +52,9 @@ export class Api {
   addShift(id: string, period: string, shift: Omit<Shift, 'id'>, revision: string) {
     return this.post<Shift>(`${this.periodPath(id, period)}/shifts`, shift, revision);
   }
+  updateShift(id: string, period: string, shiftId: string, shift: Omit<Shift, 'id'>, revision: string) {
+    return this.put<Shift>(`${this.periodPath(id, period)}/shifts/${shiftId}`, shift, revision);
+  }
   availability(id: string, period: string, member: string) {
     return this.get<Availability>(`${this.periodPath(id, period)}/members/${member}/availability`);
   }

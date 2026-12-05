@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { Assignment, Shift } from '../types';
 import { CalendarEvent, eventsForDay, localWeekStart, plusDays } from './calendar-model';
 
@@ -14,10 +14,24 @@ export class WeeklyCalendar {
   readonly assignments = input<Assignment[]>([]);
   readonly names = input<Record<string, string>>({});
   readonly personal = input(false);
+  readonly editable = input(false);
+  readonly locks = input<Assignment[]>([]);
+  readonly editShift = output<Shift>();
+  readonly addShift = output<Date>();
 
   readonly view = signal<'calendar' | 'list'>(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches ? 'list' : 'calendar');
   readonly start = signal(localWeekStart(new Date()));
-  readonly selected = signal<Shift | null>(null);
+  private readonly selectedId = signal<string | null>(null);
+  readonly selected = computed(() => this.shifts().find(shift => shift.id === this.selectedId()) ?? null);
+  private readonly assignmentsByShift = computed(() => {
+    const grouped = new Map<string, Assignment[]>();
+    for (const row of this.assignments()) {
+      const assignments = grouped.get(row.shiftId) ?? [];
+      assignments.push(row);
+      grouped.set(row.shiftId, assignments);
+    }
+    return grouped;
+  });
   readonly days = computed(() => Array.from({ length: 7 }, (_, i) => {
     const day = plusDays(this.start(), i);
     return { day, events: eventsForDay(day, this.shifts()) };
@@ -41,29 +55,41 @@ export class WeeklyCalendar {
       if (periodId !== this.previousPeriod || (!this.hadShifts && shifts.length > 0)) {
         const firstShift = [...shifts].sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
         this.start.set(localWeekStart(firstShift ? new Date(firstShift.start) : new Date()));
-        this.selected.set(null);
+        this.selectedId.set(null);
       }
       this.previousPeriod = periodId;
       this.hadShifts = shifts.length > 0;
     });
   }
 
-  shiftWeek(weeks: number) { this.start.update(start => plusDays(start, weeks * 7)); this.selected.set(null); }
-  currentWeek() { this.start.set(localWeekStart(new Date())); this.selected.set(null); }
+  shiftWeek(weeks: number) { this.start.update(start => plusDays(start, weeks * 7)); this.selectedId.set(null); }
+  showDate(date: string | Date) {
+    this.start.set(localWeekStart(new Date(date)));
+    this.selectedId.set(null);
+  }
+  currentWeek() { this.showDate(new Date()); }
   open(shift: Shift, event: MouseEvent) {
     this.trigger = event.currentTarget as HTMLElement;
-    this.selected.set(shift);
+    this.selectedId.set(shift.id);
     afterNextRender(() => this.detail()?.nativeElement.focus(), { injector: this.injector });
   }
   close() {
-    this.selected.set(null);
+    this.selectedId.set(null);
     this.trigger?.focus();
   }
-  assigned(shiftId: string) { return this.assignments().filter(row => row.shiftId === shiftId); }
+  assigned(shiftId: string) { return this.assignmentsByShift().get(shiftId) ?? []; }
   required(shift: Shift) { return shift.requirements.reduce((total, row) => total + row.count, 0); }
+  openPositions(shift: Shift, role?: string, needed = this.required(shift)) {
+    return Math.max(0, needed - this.assigned(shift.id).filter(row => !role || row.role === role).length);
+  }
+  isLocked(assignment: Assignment) {
+    return this.locks().some(row => row.shiftId === assignment.shiftId && row.memberId === assignment.memberId && row.role === assignment.role);
+  }
   tone(shift: Shift) {
     const role = shift.requirements[0]?.role ?? '';
-    return role === 'lead' ? 'lavender' : role === 'check-in' ? 'blue' : role === 'sort' ? 'mint' : 'sand';
+    let hash = 0;
+    for (const letter of role) hash = (hash * 31 + letter.charCodeAt(0)) >>> 0;
+    return ['blue', 'mint', 'lavender', 'sand'][hash % 4];
   }
   hourLabel(hour: number) {
     return `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;

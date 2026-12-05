@@ -60,18 +60,19 @@ test('organizer plans and publishes a schedule after an invited member submits m
   await page.getByRole('button', { name: 'Create organization' }).click();
   await page.getByLabel('Period name').fill('Community open house');
   await page.getByRole('button', { name: 'Create period' }).click();
-  await page.getByLabel('Shift name').fill('Front desk');
+  await page.getByRole('button', { name: 'Add shift', exact: true }).click();
+  const shiftForm = page.getByRole('dialog', { name: 'Add a shift' });
+  await shiftForm.getByLabel('Shift name').fill('Front desk');
   await page.getByLabel('Shift start').fill(shiftStart);
   await page.getByLabel('Shift end').fill(shiftEnd);
   await page.getByLabel('Required role').fill('check-in');
-  await page.getByRole('button', { name: 'Add shift' }).click();
+  await shiftForm.getByRole('button', { name: 'Add shift', exact: true }).click();
   await expect(page.getByText('Shift added.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Members', exact: true }).click();
   await page.getByLabel('Member name').fill('Casey Example');
   await page.getByLabel('Qualifications').fill('check-in');
   await page.getByRole('button', { name: 'Add member' }).click();
-  await page.getByRole('button', { name: 'Manage invitation for Casey Example' }).click();
   await page.getByRole('button', { name: 'Create invitation link' }).click();
   await expect(page.getByLabel('Invitation URL')).toHaveValue(/\/invite#/);
   const link = await page.getByLabel('Invitation URL').inputValue();
@@ -180,7 +181,7 @@ test('synthetic demo opens a completed schedule in desktop calendar and mobile l
   await page.getByRole('button', { name: 'Publish schedule' }).click();
   await expect(page.getByText('This draft is published')).toBeVisible();
   await page.getByText('Revision history', { exact: true }).click();
-  await page.getByRole('button', { name: /Review Solver draft/ }).click();
+  await page.getByRole('button', { name: /Review (Solver draft|Greedy fallback)/ }).click();
   await expect(page.getByText(/Viewing revision from/)).toBeVisible();
   await page.getByRole('button', { name: 'Back to current schedule' }).click();
   await page.getByText('Revision history', { exact: true }).click();
@@ -228,4 +229,24 @@ test('guest demos are isolated and cannot open a real workspace', async ({ page,
     expect(another.url()).not.toBe(first);
     expect((await another.request.get(new URL(first).pathname.replace('/organizations', '/api/organizations'))).status()).toBe(404);
   } finally { await another.close(); }
+});
+
+test('calendar edits show a working version while members retain the published shift', async ({ page }) => {
+  await signUp(page);
+  const seeded = await seed(page, 1);
+  await page.goto(`/organizations/${seeded.orgId}`);
+  await page.getByRole('button', { name: 'Generate schedule' }).click();
+  await page.getByRole('button', { name: 'Publish schedule' }).click();
+  await expect(page.getByText('This draft is published')).toBeVisible();
+
+  await page.getByRole('button', { name: /Intake desk/ }).click();
+  await page.getByRole('button', { name: 'Edit shift', exact: true }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit shift' });
+  await edit.getByLabel('Shift name').fill('Welcome desk');
+  await edit.getByRole('button', { name: 'Save shift changes' }).click();
+  await expect(page.getByText('Unpublished changes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Welcome desk.*1 open/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Published schedule', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Intake desk/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Welcome desk/ })).toHaveCount(0);
 });

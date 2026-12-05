@@ -1,18 +1,18 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { exhaustMap, Subscription, takeWhile, timer } from 'rxjs';
 import { Api, httpStatus, ifFound, problem } from '../api';
-import { toInstant } from '../calendar/calendar-model';
+import { localWeekStart, toInstant, toLocalInput } from '../calendar/calendar-model';
 import { WeeklyCalendar } from '../calendar/weekly-calendar';
 import { AssignmentEditor } from './assignment-editor';
 import { AvailabilityEditor } from '../shared/availability-editor';
 import { Topbar } from '../shared/topbar';
 import {
   Assignment, AssignmentEdit, Availability, AvailabilityInput, Draft, InvitationLink, Job, Member, MemberAccess, Organization,
-  Period, PeriodDetails, Published, ScheduleRevision, Workload,
+  Period, PeriodDetails, Published, ScheduleRevision, Shift, Workload,
 } from '../types';
 
 type Section = 'schedule' | 'planning' | 'members' | 'availability';
@@ -41,6 +41,11 @@ export class Organizer {
   readonly job = signal<Job | null>(null);
   readonly draft = signal<Draft | null>(null);
   readonly editing = signal(false);
+  readonly showPublished = signal(false);
+  readonly shiftBeingEdited = signal<Shift | null>(null);
+  readonly shiftError = signal('');
+  private readonly shiftDialog = viewChild<ElementRef<HTMLDialogElement>>('shiftDialog');
+  private readonly calendar = viewChild(WeeklyCalendar);
   readonly locks = signal<Assignment[]>([]);
   readonly revisions = signal<ScheduleRevision[]>([]);
   readonly moreRevisions = signal(false);
@@ -57,11 +62,11 @@ export class Organizer {
   readonly invitation = signal<InvitationLink | null>(null);
   readonly availabilityMember = signal('');
   readonly availability = signal<Availability | null>(null);
-  readonly modes: { id: Section; label: string; icon: string }[] = [
-    { id: 'schedule', label: 'Schedule', icon: '▦' },
-    { id: 'planning', label: 'Periods & shifts', icon: '⊞' },
-    { id: 'members', label: 'Members', icon: '♙' },
-    { id: 'availability', label: 'Availability', icon: '◷' },
+  readonly modes: { id: Section; label: string }[] = [
+    { id: 'schedule', label: 'Schedule' },
+    { id: 'planning', label: 'Periods' },
+    { id: 'members', label: 'Members' },
+    { id: 'availability', label: 'Availability' },
   ];
 
   readonly periodForm = this.fb.group({ name: ['', Validators.required] });
@@ -74,23 +79,28 @@ export class Organizer {
   readonly solverBudget = this.fb.control(1500, [Validators.min(10), Validators.max(30000)]);
   readonly names = computed(() => Object.fromEntries(this.members().map(member => [member.id, member.name])));
   readonly shares = computed(() => Math.max(1, ...this.workload().map(row => row.assignedMinutes)));
-  readonly staffing = computed(() => this.period()?.shifts
-    .flatMap(shift => shift.requirements).reduce((total, requirement) => total + requirement.count, 0) ?? 0);
   readonly currentDraft = computed(() => {
     const draft = this.draft();
     return draft?.inputRevision === this.period()?.revision ? draft : null;
   });
   readonly isRunning = computed(() => { const job = this.job(); return !!job && activeJob(job); });
   readonly jobForPeriod = computed(() => this.job()?.inputRevision === this.period()?.revision ? this.job() : null);
-  readonly selectedAssignments = computed(() =>
-    this.preview()?.assignments ?? this.currentDraft()?.assignments ?? this.published()?.assignments ?? []);
-  readonly visibleShifts = computed(() => {
-    const shifts = this.period()?.shifts ?? [];
-    const preview = this.preview();
-    if (!preview) return shifts;
-    const assigned = new Set(preview.assignments.map(row => row.shiftId));
-    return shifts.filter(shift => assigned.has(shift.id));
-  });
+  readonly publicationIsCurrent = computed(() => !!this.published() &&
+    this.currentDraft()?.jobId === this.published()?.jobId);
+  readonly viewingPublication = computed(() => !this.preview() && (this.showPublished() || this.publicationIsCurrent()));
+  readonly selectedAssignments = computed(() => this.preview()?.assignments ??
+    (this.viewingPublication() ? this.published()?.assignments : this.currentDraft()?.assignments) ?? []);
+  readonly visibleShifts = computed(() => this.preview()?.shifts ??
+    (this.viewingPublication() ? this.published()?.shifts : this.period()?.shifts) ?? []);
+  readonly selectedCoverage = computed(() => ({
+    filled: this.selectedAssignments().length,
+    required: this.visibleShifts().reduce((total, shift) => total + shift.requirements.reduce((sum, item) => sum + item.count, 0), 0),
+  }));
+  readonly roleSuggestions = computed(() => [...new Set([
+    ...this.members().flatMap(member => member.roles),
+    ...(this.period()?.shifts.flatMap(shift => shift.requirements.map(requirement => requirement.role)) ?? []),
+  ])].sort());
+  readonly sortedWorkload = computed(() => [...this.workload()].sort((a, b) => b.assignedMinutes - a.assignedMinutes || a.name.localeCompare(b.name)));
   readonly invitationUrl = computed(() => {
     const invitation = this.invitation();
     return invitation ? new URL(invitation.path, window.location.origin).href : '';
@@ -131,6 +141,7 @@ export class Organizer {
     this.draft.set(null);
     this.editing.set(false);
     this.preview.set(null);
+    this.showPublished.set(false);
     this.locks.set([]);
     this.revisions.set([]);
     this.moreRevisions.set(false);
@@ -177,35 +188,67 @@ export class Organizer {
       this.periods.update(periods => [...periods, period]);
       this.periodForm.reset();
       await this.selectPeriod(period.id);
-      this.notice.set('Scheduling period created.');
+      this.section.set('schedule');
+      this.notice.set('Period created. Add the first shift to get started.');
     });
   }
 
-  private requirement() {
-    return this.fb.group({ role: ['', Validators.required], count: [1, [Validators.min(1), Validators.max(250)]] });
+  private requirement(role = '', count = 1) {
+    return this.fb.group({ role: [role, Validators.required], count: [count, [Validators.min(1), Validators.max(250)]] });
   }
   addRequirement() { this.requirements.push(this.requirement()); }
 
-  async addShift() {
+  openShiftEditor(shift: Shift | null = null, day = localWeekStart(new Date())) {
+    const dialog = this.shiftDialog()?.nativeElement;
+    if (!dialog || !this.period() || this.busy()) return;
+    this.shiftBeingEdited.set(shift);
+    this.shiftError.set('');
+    const start = new Date(day);
+    start.setHours(9, 0, 0, 0);
+    const end = new Date(start);
+    end.setHours(10);
+    this.requirements.clear();
+    this.shiftForm.reset({ name: shift?.name ?? '', start: toLocalInput(shift?.start ?? start), end: toLocalInput(shift?.end ?? end) });
+    const initialRole = this.roleSuggestions().length === 1 ? this.roleSuggestions()[0] : '';
+    for (const item of shift?.requirements ?? [{ role: initialRole, count: 1 }]) {
+      this.requirements.push(this.requirement(item.role, item.count));
+    }
+    dialog.showModal();
+  }
+
+  closeShiftEditor() { this.shiftDialog()?.nativeElement.close(); }
+
+  async saveShift() {
     const period = this.period();
-    if (!period || this.shiftForm.invalid) return;
+    if (!period || this.shiftForm.invalid || this.busy()) return;
+    const shift = this.shiftBeingEdited();
     const input = this.shiftForm.getRawValue();
     const start = toInstant(input.start);
     const end = toInstant(input.end);
     if (!start || !end || start >= end) {
-      this.error.set('Use a valid start time and a later end time.');
+      this.shiftError.set('Choose a valid end time after the start time.');
       return;
     }
-    await this.action(async () => {
-      await this.api.addShift(this.id, period.id, {
-        name: input.name.trim(), start, end, requirements: input.requirements.map(row => ({ ...row, role: row.role.trim().toLowerCase() })),
-      }, period.revision);
-      this.shiftForm.reset();
-      this.requirements.clear();
-      this.addRequirement();
+    const values = {
+      name: input.name.trim(), start, end, requirements: input.requirements.map(row => ({ ...row, role: row.role.trim().toLowerCase() })),
+    };
+    this.busy.set(true);
+    this.notice.set('');
+    this.shiftError.set('');
+    try {
+      const saved = shift ? await this.api.updateShift(this.id, period.id, shift.id, values, period.revision) :
+        await this.api.addShift(this.id, period.id, values, period.revision);
+      this.closeShiftEditor();
+      this.showPublished.set(false);
+      this.preview.set(null);
+      this.notice.set(shift ? 'Shift updated. Generate a draft to share the changes.' : 'Shift added.');
       await this.refreshPeriod();
-      this.notice.set('Shift added.');
-    });
+      this.calendar()?.showDate(saved.start);
+    } catch (error) {
+      if (this.shiftDialog()?.nativeElement.open) this.shiftError.set(problem(error));
+      else this.error.set(problem(error));
+      if (httpStatus(error) === 412) await this.refreshPeriod().catch(() => undefined);
+    } finally { this.busy.set(false); }
   }
 
   async registerMember() {
@@ -216,7 +259,10 @@ export class Organizer {
       const member = await this.api.registerMember(this.id, values.name.trim(), roles);
       this.members.update(members => [...members, member]);
       this.memberForm.reset();
-      this.notice.set(`${member.name} added to the roster.`);
+      this.invitedMember.set(member);
+      this.access.set({ hasAccess: false, invitations: [] });
+      this.invitation.set(null);
+      this.notice.set(`${member.name} added. Create a link to invite them.`);
     });
   }
 
@@ -296,6 +342,7 @@ export class Organizer {
 
   beginEditing() {
     this.preview.set(null);
+    this.showPublished.set(false);
     this.error.set('');
     this.notice.set('');
     this.editing.set(true);
@@ -352,6 +399,7 @@ export class Organizer {
     const period = this.period();
     if (!period || this.solverBudget.invalid || this.isRunning()) return;
     await this.action(async () => {
+      this.showPublished.set(false);
       const job = await this.api.enqueue(this.id, period.id, period.revision, this.solverBudget.value);
       this.notice.set('Scheduling job queued.');
       this.watch(job.id, true);
