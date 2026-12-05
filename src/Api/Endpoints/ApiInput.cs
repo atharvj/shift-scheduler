@@ -9,7 +9,7 @@ public sealed record DefineShiftRequest(string Name, DateTimeOffset Start, DateT
 public sealed record SubmitAvailabilityRequest(IReadOnlyList<TimeWindow> Windows, IReadOnlyList<PreferenceInput>? Preferences = null);
 public sealed record PreferenceInput(Guid ShiftId, int Points);
 public sealed record ScheduleJobRequest(int BudgetMilliseconds = 1500);
-public sealed record OrganizationResponse(Guid Id, string Name);
+public sealed record OrganizationResponse(Guid Id, string Name, bool IsDemo = false);
 public sealed record MemberResponse(Guid Id, string Name, IReadOnlyList<string> Roles);
 public sealed record PeriodResponse(Guid Id, string Name, Guid Revision);
 public sealed record ShiftResponse(Guid Id, string Name, DateTimeOffset Start, DateTimeOffset End, IReadOnlyList<RoleRequirement> Requirements);

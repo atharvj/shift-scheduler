@@ -11,8 +11,8 @@ public sealed record InvitationRequest(string Token);
 public sealed record InvitationLink(Guid Id, DateTimeOffset ExpiresAt, string Path);
 public sealed record InvitationStatus(Guid Id, DateTimeOffset ExpiresAt, DateTimeOffset? RedeemedAt, DateTimeOffset? RevokedAt);
 public sealed record MemberAccessResponse(bool HasAccess, IReadOnlyList<InvitationStatus> Invitations);
-public sealed record MemberOrganization(Guid Id, string Name, Guid MemberId, string MemberName);
-public sealed record MemberPeriodResponse(PeriodDetails Period, AvailabilityResponse Availability);
+public sealed record MemberOrganization(Guid Id, string Name, Guid MemberId, string MemberName, bool IsDemo = false);
+public sealed record MemberPeriodResponse(PeriodDetails Period, AvailabilityResponse Availability, PublicationResponse? Published = null);
 
 internal static class MemberEndpoints
 {
@@ -195,7 +195,8 @@ internal static class MemberEndpoints
         }
 
         ApiInput.SetRevision(response, period.Revision);
-        return Results.Ok(new MemberPeriodResponse(details, availability));
+        var published = await PublicationEndpoints.ReadLatestAsync(db, organizationId, periodId, access.MemberId, token);
+        return Results.Ok(new MemberPeriodResponse(details, availability, published));
     }
 
     private static async Task<IResult> UpdateAvailability(Guid organizationId, Guid periodId, SubmitAvailabilityRequest request,
@@ -221,7 +222,7 @@ internal static class MemberEndpoints
         join org in db.Organizations on grant.OrganizationId equals org.Id
         join member in db.Members on new { grant.OrganizationId, Id = grant.MemberId } equals new { member.OrganizationId, member.Id }
         orderby org.Name, org.Id
-        select new MemberOrganization(org.Id, org.Name, member.Id, member.Name);
+        select new MemberOrganization(org.Id, org.Name, member.Id, member.Name, org.IsDemo);
 
     private static async Task<bool> OwnsMember(SchedulingDbContext db, ClaimsPrincipal user, Guid org, Guid member, CancellationToken token) =>
         await db.OwnsOrganization(user, org, token) &&

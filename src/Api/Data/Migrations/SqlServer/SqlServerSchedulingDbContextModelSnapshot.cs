@@ -299,6 +299,9 @@ namespace ShiftScheduler.Api.Data.Migrations.SqlServer
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -313,6 +316,10 @@ namespace ShiftScheduler.Api.Data.Migrations.SqlServer
                     b.HasKey("Id");
 
                     b.HasIndex("OwnerKey", "Id");
+
+                    b.HasIndex("OwnerKey", "IsDemo")
+                        .IsUnique()
+                        .HasFilter("[IsDemo] = 1");
 
                     b.ToTable("Organizations");
                 });
@@ -333,6 +340,34 @@ namespace ShiftScheduler.Api.Data.Migrations.SqlServer
                     b.HasIndex("OrganizationId", "MemberId");
 
                     b.ToTable("PeriodMembers");
+                });
+
+            modelBuilder.Entity("ShiftScheduler.Api.Data.PublishedSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PeriodId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("PublishedAt")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId", "PeriodId", "JobId")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "PeriodId", "PublishedAt", "Id");
+
+                    b.ToTable("Publications");
                 });
 
             modelBuilder.Entity("ShiftScheduler.Api.Data.RosterMember", b =>
@@ -683,6 +718,16 @@ namespace ShiftScheduler.Api.Data.Migrations.SqlServer
                         .WithMany()
                         .HasForeignKey("OrganizationId", "PeriodId")
                         .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ShiftScheduler.Api.Data.PublishedSchedule", b =>
+                {
+                    b.HasOne("ShiftScheduler.Api.Data.ScheduleDraft", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "PeriodId", "JobId")
+                        .HasPrincipalKey("OrganizationId", "PeriodId", "JobId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

@@ -7,6 +7,7 @@ public sealed class Organization
 {
     public Guid Id { get; init; }
     public required string OwnerKey { get; init; }
+    public bool IsDemo { get; init; }
     public required string Name { get; init; }
 }
 
@@ -147,4 +148,13 @@ public sealed class MemberInvitation
     public long ExpiresAt { get; init; }
     public long? RedeemedAt { get; set; }
     public long? RevokedAt { get; set; }
+}
+
+public sealed class PublishedSchedule
+{
+    public Guid Id { get; init; }
+    public Guid OrganizationId { get; init; }
+    public Guid PeriodId { get; init; }
+    public Guid JobId { get; init; }
+    public long PublishedAt { get; init; }
 }

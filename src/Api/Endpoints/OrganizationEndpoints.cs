@@ -10,6 +10,7 @@ internal static class OrganizationEndpoints
     {
         var organizations = api.MapGroup("/organizations").WithTags("Organizations");
         organizations.MapPost("", CreateOrganization).Produces<OrganizationResponse>(201).ProducesValidationProblem();
+        organizations.MapPost("/demo", DemoWorkspace.CreateAsync).Produces<OrganizationResponse>(201);
         organizations.MapGet("", ListOrganizations).Produces<OrganizationResponse[]>();
         organizations.MapGet("/{organizationId:guid}", ReadOrganization).Produces<OrganizationResponse>().ProducesProblem(404);
         organizations.MapPost("/{organizationId:guid}/members", RegisterMember)
@@ -50,13 +51,13 @@ internal static class OrganizationEndpoints
         }
 
         return Results.Ok(await db.OwnedOrganizations(user).OrderBy(row => row.Id).Skip(offset).Take(limit)
-            .Select(row => new OrganizationResponse(row.Id, row.Name)).ToArrayAsync(token));
+            .Select(row => new OrganizationResponse(row.Id, row.Name, row.IsDemo)).ToArrayAsync(token));
     }
 
     private static async Task<IResult> ReadOrganization(Guid organizationId, ClaimsPrincipal user, SchedulingDbContext db, CancellationToken token)
     {
         var organization = await db.OwnedOrganizations(user).Where(row => row.Id == organizationId)
-            .Select(row => new OrganizationResponse(row.Id, row.Name)).SingleOrDefaultAsync(token);
+            .Select(row => new OrganizationResponse(row.Id, row.Name, row.IsDemo)).SingleOrDefaultAsync(token);
         return organization is null ? Results.NotFound() : Results.Ok(organization);
     }
 

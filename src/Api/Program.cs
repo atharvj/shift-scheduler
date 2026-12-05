@@ -42,6 +42,12 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
 }
+var serveWeb = app.Environment.WebRootPath is { } webRoot && File.Exists(Path.Combine(webRoot, "index.html"));
+if (serveWeb)
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
 app.UseStatusCodePages();
 app.UseAuthentication();
 app.Use(OrganizerIdentity.ProtectMutationAsync);
@@ -59,6 +65,12 @@ api.MapOrganizationEndpoints();
 api.MapPeriodEndpoints();
 api.MapJobEndpoints();
 api.MapMemberEndpoints();
+api.MapPublicationEndpoints();
+if (serveWeb)
+{
+    app.MapFallback("/api/{**path}", () => Results.NotFound());
+    app.MapFallbackToFile("index.html");
+}
 
 if (app.Configuration.GetValue("Database:AutoMigrate", app.Environment.IsDevelopment()))
 {

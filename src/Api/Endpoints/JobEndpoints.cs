@@ -15,7 +15,7 @@ public sealed record JobResponse(Guid Id, JobState State, Guid InputRevision, st
     int SolverWorkers, DateTimeOffset QueuedAt, DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt, ScheduleStatus? ResultStatus,
     ScheduleStatus? SolverStatus, SolutionSource Source, bool ProvenOptimal, IReadOnlyList<SchedulingIssue> Diagnostics,
     SolverStatistics? SolverStatistics, string? DraftUrl);
-public sealed record DraftResponse(Guid JobId, Guid InputRevision, DateTimeOffset CreatedAt, IReadOnlyList<DraftAssignmentResponse> Assignments);
+public sealed record DraftResponse(Guid JobId, Guid InputRevision, DateTimeOffset CreatedAt, IReadOnlyList<DraftAssignmentResponse> Assignments, ScheduleQuality? Quality = null);
 public sealed record DraftAssignmentResponse(Guid MemberId, Guid ShiftId, string Role);
 public sealed record WorkloadRow(Guid MemberId, string Name, long AssignmentCount, long AssignedMinutes);
 
@@ -30,6 +30,7 @@ internal static class JobEndpoints
             .WithDescription("Requires the latest period ETag in the If-Match header. Poll the status URL in Location.")
             .Produces<JobReceipt>(202).ProducesValidationProblem()
             .ProducesProblem(404).ProducesProblem(409).ProducesProblem(412).ProducesProblem(428);
+        period.MapGet("/jobs", ListJobs).Produces<JobReceipt[]>().ProducesProblem(404);
         period.MapGet("/jobs/{jobId:guid}", ReadJob).Produces<JobResponse>().ProducesProblem(404);
         period.MapPost("/jobs/{jobId:guid}/cancel", CancelJob).Produces(204).ProducesProblem(404).ProducesProblem(409);
         period.MapGet("/draft", ReadLatestDraft).WithTags("Draft schedules").Produces<DraftResponse>().ProducesProblem(404);
@@ -117,6 +118,24 @@ internal static class JobEndpoints
         return Results.Accepted(JobUrl(organizationId, periodId, job.Id), new JobReceipt(job.Id, job.State, job.InputRevision));
     }
 
+    private static async Task<IResult> ListJobs(Guid organizationId, Guid periodId, ClaimsPrincipal user,
+        SchedulingDbContext db, CancellationToken token, int limit = 20)
+    {
+        if (await db.OwnedPeriod(user, organizationId, periodId, token) is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (limit is < 1 or > 100)
+        {
+            return ApiInput.Invalid("limit", "Use a job limit between 1 and 100.");
+        }
+
+        return Results.Ok(await PeriodJobs(db, organizationId, periodId).OrderByDescending(row => row.QueuedAt)
+            .ThenByDescending(row => row.Id).Take(limit)
+            .Select(row => new JobReceipt(row.Id, row.State, row.InputRevision)).ToArrayAsync(token));
+    }
+
     private static async Task<IResult> ReadJob(Guid organizationId, Guid periodId, Guid jobId,
         ClaimsPrincipal user, SchedulingDbContext db, CancellationToken token)
     {
@@ -190,11 +209,32 @@ internal static class JobEndpoints
         {
             return Results.NotFound();
         }
-        var assignments = await db.Assignments.Where(row => row.OrganizationId == organizationId && row.PeriodId == periodId && row.JobId == draft.JobId)
+        var assignments = await ReadAssignmentsAsync(db, draft, null, token);
+        var validation = await ValidateDraftAsync(db, draft, assignments, token);
+        if (!validation.IsValid)
+        {
+            return Results.Problem(statusCode: 409, title: "Stored assignments no longer pass validation");
+        }
+
+        return Results.Ok(new DraftResponse(draft.JobId, draft.InputRevision, DateTimeOffset.FromUnixTimeMilliseconds(draft.CreatedAt),
+            assignments, validation.Quality));
+    }
+
+    internal static Task<DraftAssignmentResponse[]> ReadAssignmentsAsync(SchedulingDbContext db, ScheduleDraft draft,
+        Guid? member, CancellationToken token) =>
+        db.Assignments.Where(row => row.OrganizationId == draft.OrganizationId && row.PeriodId == draft.PeriodId &&
+            row.JobId == draft.JobId && (member == null || row.MemberId == member))
             .OrderBy(row => row.ShiftId).ThenBy(row => row.Role).ThenBy(row => row.MemberId)
             .Select(row => new DraftAssignmentResponse(row.MemberId, row.ShiftId, row.Role)).ToArrayAsync(token);
 
-        return Results.Ok(new DraftResponse(draft.JobId, draft.InputRevision, DateTimeOffset.FromUnixTimeMilliseconds(draft.CreatedAt), assignments));
+    internal static async Task<ScheduleValidation> ValidateDraftAsync(SchedulingDbContext db, ScheduleDraft draft,
+        IReadOnlyList<DraftAssignmentResponse> assignments, CancellationToken token)
+    {
+        var snapshot = await PeriodJobs(db, draft.OrganizationId, draft.PeriodId).Where(row => row.Id == draft.JobId)
+            .Select(row => row.InputJson).SingleAsync(token);
+        var problem = JsonSerializer.Deserialize<SchedulingProblem>(snapshot, ScheduleJson.Options);
+        return ScheduleValidator.Validate(problem, assignments.Select(row =>
+            new Assignment(row.MemberId.ToString("D"), row.ShiftId.ToString("D"), row.Role)).ToArray());
     }
 
     private static async Task<IResult> ReadWorkload(Guid organizationId, Guid periodId, ClaimsPrincipal user,
@@ -231,7 +271,7 @@ internal static class JobEndpoints
         return Results.Ok(report);
     }
 
-    private static Task<ScheduleDraft?> FindDraftAsync(SchedulingDbContext db, Guid org, Guid period, Guid? jobId, CancellationToken token)
+    internal static Task<ScheduleDraft?> FindDraftAsync(SchedulingDbContext db, Guid org, Guid period, Guid? jobId, CancellationToken token)
     {
         var drafts = CurrentDrafts(db, org, period);
         if (jobId is Guid id)

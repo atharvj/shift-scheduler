@@ -20,6 +20,7 @@ public abstract class SchedulingDbContext(DbContextOptions options) : IdentityUs
     public DbSet<SchedulingJob> Jobs => Set<SchedulingJob>();
     public DbSet<ScheduleDraft> Drafts => Set<ScheduleDraft>();
     public DbSet<DraftAssignment> Assignments => Set<DraftAssignment>();
+    public DbSet<PublishedSchedule> Publications => Set<PublishedSchedule>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -29,6 +30,7 @@ public abstract class SchedulingDbContext(DbContextOptions options) : IdentityUs
             table.Property(row => row.Name).HasMaxLength(120);
             table.Property(row => row.OwnerKey).HasMaxLength(64).IsUnicode(false);
             table.HasIndex(row => new { row.OwnerKey, row.Id });
+            table.HasIndex(row => new { row.OwnerKey, row.IsDemo }).HasFilter("[IsDemo] = 1").IsUnique();
         });
         model.Entity<RosterMember>(table =>
         {
@@ -131,6 +133,13 @@ public abstract class SchedulingDbContext(DbContextOptions options) : IdentityUs
             table.HasOne<SchedulingJob>().WithMany()
                 .HasForeignKey(row => new { row.OrganizationId, row.PeriodId, row.JobId, row.InputRevision })
                 .HasPrincipalKey(row => new { row.OrganizationId, row.PeriodId, row.Id, row.InputRevision }).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<PublishedSchedule>(table =>
+        {
+            table.HasIndex(row => new { row.OrganizationId, row.PeriodId, row.PublishedAt, row.Id });
+            table.HasIndex(row => new { row.OrganizationId, row.PeriodId, row.JobId }).IsUnique();
+            table.HasOne<ScheduleDraft>().WithMany().HasForeignKey(row => new { row.OrganizationId, row.PeriodId, row.JobId })
+                .HasPrincipalKey(row => new { row.OrganizationId, row.PeriodId, row.JobId }).OnDelete(DeleteBehavior.NoAction);
         });
         model.Entity<DraftAssignment>(table =>
         {
