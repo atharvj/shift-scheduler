@@ -34,7 +34,7 @@ Paths below start with `/api`. Organization-scoped endpoints only return data ow
 | GET | `…/periods/{periodId}/jobs/{jobId}/draft` | Read that job's draft while its input revision is current. |
 | GET | `…/periods/{periodId}/draft/workload` | Report per-member assigned minutes and shift counts, including members with zero assignments. |
 
-A completed job can have a validated draft, a proof of infeasibility, or an unknown outcome at the deadline. Poll the status URL returned in `Location`. Follow `draftUrl` when the job supplies one. The worker publishes neither partial assignments nor results from a superseded input revision. This milestone covers organizer-entered availability and initial role and shift definitions.
+A completed job can have a validated draft, a proof of infeasibility, or an unknown outcome at the deadline. Poll the status URL returned in `Location`. Follow `draftUrl` when the job supplies one. The worker publishes neither partial assignments nor results from a superseded input revision. For member invitations, self-service availability and publication through the browser, see the [web application guide](web.md).
 
 ## Complete synthetic example
 

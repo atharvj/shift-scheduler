@@ -1,0 +1,179 @@
+import { expect, test, type Page } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+
+const password = `test-${randomUUID()}`;
+const shiftStart = '2030-02-11T09:00';
+const shiftEnd = '2030-02-11T10:00';
+const availabilityStart = '2030-02-11T08:00';
+const availabilityEnd = '2030-02-11T11:00';
+const window = { start: '2030-02-11T08:00:00-06:00', end: '2030-02-11T11:00:00-06:00' };
+
+async function register(page: Page, prefix: string) {
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Username').fill(`${prefix}-${randomUUID().slice(0, 8)}`);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+}
+
+async function signUp(page: Page, prefix = 'organizer') {
+  await page.goto('/signin');
+  await register(page, prefix);
+  await expect(page.getByRole('heading', { name: 'Workspaces', exact: true })).toBeVisible();
+}
+
+async function write(page: Page, method: 'POST' | 'PUT', url: string, data: unknown, revision?: string) {
+  const csrf = await page.request.get('/api/auth/csrf');
+  expect(csrf.ok()).toBeTruthy();
+  const headers: Record<string, string> = { 'X-XSRF-TOKEN': (await csrf.json()).token };
+  if (revision) headers['If-Match'] = revision;
+  return page.request.fetch(url, { method, data, headers });
+}
+
+async function seed(page: Page, headcount: number) {
+  const org = await write(page, 'POST', '/api/organizations', { name: 'Synthetic coverage team' });
+  expect(org.status()).toBe(201);
+  const organization = await org.json();
+  const root = `/api/organizations/${organization.id}`;
+  const member = await write(page, 'POST', `${root}/members`, { name: 'Morgan Example', roles: ['check-in'] });
+  expect(member.status()).toBe(201);
+  const person = await member.json();
+  const created = await write(page, 'POST', `${root}/periods`, { name: 'Synthetic schedule' });
+  expect(created.status()).toBe(201);
+  const period = await created.json();
+  const path = `${root}/periods/${period.id}`;
+  const shift = await write(page, 'POST', `${path}/shifts`, {
+    name: 'Intake desk', start: '2030-02-11T09:00:00-06:00', end: '2030-02-11T10:00:00-06:00',
+    requirements: [{ role: 'check-in', count: headcount }],
+  }, created.headers()['etag']);
+  expect(shift.status()).toBe(201);
+  const availabilityPath = `${path}/members/${person.id}/availability`;
+  const available = await write(page, 'PUT', availabilityPath, { windows: [window] }, shift.headers()['etag']);
+  expect(available.status()).toBe(200);
+  return { orgId: organization.id as string, path, availabilityPath, revision: available.headers()['etag'] };
+}
+
+test('organizer plans and publishes a schedule after an invited member submits mobile availability', async ({ page, browser, baseURL }) => {
+  await signUp(page);
+  await page.getByLabel('Organization name').fill('Riverbend crew');
+  await page.getByRole('button', { name: 'Create organization' }).click();
+  await page.getByLabel('Period name').fill('Community open house');
+  await page.getByRole('button', { name: 'Create period' }).click();
+  await page.getByLabel('Shift name').fill('Front desk');
+  await page.getByLabel('Shift start').fill(shiftStart);
+  await page.getByLabel('Shift end').fill(shiftEnd);
+  await page.getByLabel('Required role').fill('check-in');
+  await page.getByRole('button', { name: 'Add shift' }).click();
+  await expect(page.getByText('Shift added.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Members', exact: true }).click();
+  await page.getByLabel('Member name').fill('Casey Example');
+  await page.getByLabel('Qualifications').fill('check-in');
+  await page.getByRole('button', { name: 'Add member' }).click();
+  await page.getByRole('button', { name: 'Manage invitation for Casey Example' }).click();
+  await page.getByRole('button', { name: 'Create invitation link' }).click();
+  await expect(page.getByLabel('Invitation URL')).toHaveValue(/\/invite#/);
+  const link = await page.getByLabel('Invitation URL').inputValue();
+
+  const mobile = await browser.newContext({
+    baseURL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, timezoneId: 'America/Chicago',
+  });
+  try {
+    const member = await mobile.newPage();
+    await member.goto(link);
+    await register(member, 'volunteer');
+    await member.getByRole('button', { name: 'Accept invitation' }).click();
+    await expect(member.getByRole('heading', { name: 'Schedule pending' })).toBeVisible();
+    await member.getByRole('button', { name: 'Submit availability' }).click();
+    await member.getByRole('button', { name: 'Add time window' }).click();
+    await member.getByLabel('Start time').fill(availabilityStart);
+    await member.getByLabel('End time').fill(availabilityEnd);
+    await member.getByRole('combobox', { name: 'Preference for Front desk' }).selectOption({ label: 'Strongly prefer' });
+    await member.getByRole('button', { name: 'Save availability' }).click();
+    await expect(member.getByText('Availability saved.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Schedule', exact: true }).click();
+    await page.getByRole('button', { name: 'Generate schedule' }).click();
+    await expect(page.getByText('Optimal', { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Workload distribution' }).getByText('Casey Example')).toBeVisible();
+    await page.getByRole('button', { name: 'Publish schedule' }).click();
+    await expect(page.getByText('Schedule published.', { exact: false })).toBeVisible();
+    await member.reload();
+
+    await expect(member.getByRole('heading', { name: 'My published shifts' })).toBeVisible();
+    await expect(member.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(member.getByRole('button', { name: /Front desk/ })).toBeVisible();
+    expect(await member.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally {
+    await mobile.close();
+  }
+});
+
+test('infeasible staffing provides an actionable explanation and no publish action', async ({ page }) => {
+  await signUp(page);
+  const seeded = await seed(page, 2);
+  await page.goto(`/organizations/${seeded.orgId}`);
+  await page.getByRole('button', { name: 'Generate schedule' }).click();
+  await expect(page.getByText('Infeasible', { exact: true })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Scheduling explanations' }))
+    .toContainText(/Intake desk.*Only 1 qualified members are available/i);
+  await expect(page.getByRole('button', { name: 'Publish schedule' })).toHaveCount(0);
+});
+
+test('a concurrent edit prevents an organizer from publishing a stale draft', async ({ page }) => {
+  await signUp(page);
+  const seeded = await seed(page, 1);
+  await page.goto(`/organizations/${seeded.orgId}`);
+  await page.getByRole('button', { name: 'Generate schedule' }).click();
+  await expect(page.getByRole('button', { name: 'Publish schedule' })).toBeEnabled();
+  const changed = await write(page, 'PUT', seeded.availabilityPath, { windows: [window] }, seeded.revision);
+  expect(changed.status()).toBe(200);
+  await page.getByRole('button', { name: 'Publish schedule' }).click();
+  await expect(page.getByRole('alert')).toContainText(/current period|inputs have changed/i);
+  await expect(page.getByRole('button', { name: 'Publish schedule' })).toHaveCount(0);
+  expect((await page.request.get(`${seeded.path}/published`)).status()).toBe(404);
+});
+
+test('anonymous and other signed-in accounts cannot access an organizer workspace', async ({ page, browser, baseURL }) => {
+  await signUp(page, 'owner');
+  const seeded = await seed(page, 1);
+  const outside = await browser.newContext({ baseURL });
+  try {
+    const guest = await outside.newPage();
+    await guest.goto(`/organizations/${seeded.orgId}`);
+    await expect(guest.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    expect((await guest.request.get(seeded.path)).status()).toBe(401);
+    await register(guest, 'outsider');
+    await expect(guest.getByRole('heading', { name: 'Workspaces', exact: true })).toBeVisible();
+    expect((await guest.request.get(seeded.path)).status()).toBe(404);
+    await guest.goto(`/organizations/${seeded.orgId}`);
+    await expect(guest.getByRole('alert')).toBeVisible();
+  } finally {
+    await outside.close();
+  }
+});
+
+test('synthetic demo opens a completed schedule in desktop calendar and mobile list', async ({ page }) => {
+  await signUp(page, 'demo-organizer');
+  await page.getByRole('button', { name: 'Open demo' }).click();
+  await expect(page.getByText('Synthetic demo')).toBeVisible();
+  await page.getByRole('button', { name: 'Generate schedule' }).click();
+  await expect(page.getByRole('button', { name: 'Publish schedule' })).toBeEnabled();
+  await expect(page.getByRole('region', { name: 'Weekly calendar grid' })).toBeVisible();
+  const screenshotDirectory = process.env['SHIFT_SCHEDULER_SCREENSHOTS'];
+  if (screenshotDirectory) {
+    await mkdir(screenshotDirectory, { recursive: true });
+    await page.screenshot({ path: join(screenshotDirectory, 'desktop.png'), fullPage: true });
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'Weekly schedule' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  if (screenshotDirectory) {
+    await page.getByRole('region', { name: 'Weekly schedule' }).evaluate(element => element.scrollIntoView({ block: 'start' }));
+    await page.screenshot({ path: join(screenshotDirectory, 'mobile.png') });
+  }
+});

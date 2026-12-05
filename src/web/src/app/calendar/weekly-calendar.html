@@ -1,0 +1,87 @@
+<section class="panel calendar-panel" aria-labelledby="weekly-calendar-title">
+  <div class="calendar-toolbar">
+    <div>
+      <h2 id="weekly-calendar-title">{{ personal() ? 'My published shifts' : 'Weekly schedule' }}</h2>
+      <span class="calendar-date">{{ start() | date:'MMM d' }} – {{ end() | date:'MMM d, yyyy' }} <span aria-hidden="true">·</span> {{ timeZone }}</span>
+    </div>
+    <div class="calendar-controls">
+      <div class="calendar-arrows" aria-label="Week navigation">
+        <button type="button" class="btn btn-icon" (click)="shiftWeek(-1)" aria-label="Previous week">‹</button>
+        <button type="button" class="btn btn-small" (click)="currentWeek()">Today</button>
+        <button type="button" class="btn btn-icon" (click)="shiftWeek(1)" aria-label="Next week">›</button>
+      </div>
+      <div class="segmented" aria-label="Schedule view">
+        <button type="button" [attr.aria-pressed]="view() === 'calendar'" (click)="view.set('calendar')">Calendar</button>
+        <button type="button" [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">List</button>
+      </div>
+    </div>
+  </div>
+
+  @if (selected(); as shift) {
+    <section #shiftDetail tabindex="-1" class="shift-detail" aria-label="Shift details">
+      <div class="section-heading"><h3>{{ shift.name }}</h3><button class="btn btn-small" type="button" (click)="close()">Close details</button></div>
+      <p>{{ shift.start | date:'EEE, MMM d, h:mm a' }} – {{ shift.end | date:'EEE, MMM d, h:mm a' }}</p>
+      @if (!personal()) {
+        <p class="muted">{{ assigned(shift.id).length }} of {{ required(shift) }} positions filled</p>
+        <ul class="plain-list">@for (role of shift.requirements; track role.role) { <li>{{ role.role }} · {{ role.count }} needed</li> }</ul>
+      }
+      @if (assigned(shift.id).length) {
+        <ul class="plain-list">@for (assignment of assigned(shift.id); track assignment.memberId + ':' + assignment.role) {
+          <li>{{ personal() ? 'Your role' : (names()[assignment.memberId] ?? 'Member') }} · {{ assignment.role }}</li>
+        }</ul>
+      }
+    </section>
+  }
+
+  @if (!visibleEvents().length) {
+    <p class="calendar-empty muted" role="status">No shifts this week.</p>
+  } @else if (view() === 'calendar') {
+    <div class="calendar-scroll" tabindex="0" role="region" aria-label="Weekly calendar grid">
+      <div class="calendar-grid">
+        <div class="time-head"></div>
+        @for (entry of days(); track entry.day.valueOf()) {
+          <div class="day-head"><span>{{ entry.day | date:'EEE' }}</span><strong>{{ entry.day | date:'d' }}</strong></div>
+        }
+        <div class="time-gutter" aria-hidden="true">
+          @for (hour of hours(); track hour) { <div>{{ hourLabel(hour) }}</div> }
+        </div>
+        @for (entry of days(); track entry.day.valueOf()) {
+          <div class="day-column" [style.height.px]="hours().length * 48" [attr.aria-label]="entry.day | date:'EEEE, MMMM d'">
+            @for (event of entry.events; track event.shift.id) {
+              <button type="button" class="calendar-event" [attr.data-tone]="tone(event.shift)"
+                [style.top.px]="eventTop(event)" [style.height.px]="eventHeight(event)"
+                [style.left.%]="event.lane * 100 / event.laneCount"
+                [style.width.%]="100 / event.laneCount"
+                [attr.aria-label]="event.shift.name + ', ' + (event.shift.start | date:'shortTime')"
+                (click)="open(event.shift, $event)">
+                <strong>{{ event.shift.name }}</strong>
+                <small>{{ event.shift.start | date:'h:mm a' }} · {{ personal() ? 'Assigned' : assigned(event.shift.id).length + '/' + required(event.shift) + ' filled' }}</small>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="agenda">
+      @for (entry of days(); track entry.day.valueOf()) {
+        @if (entry.events.length) {
+          <h3>{{ entry.day | date:'EEEE, MMM d' }}</h3>
+          <ul>
+            @for (event of entry.events; track event.shift.id) {
+              <li>
+                <button class="agenda-event" type="button" (click)="open(event.shift, $event)">
+                  <i aria-hidden="true" [attr.data-tone]="tone(event.shift)"></i>
+                  <span><strong>{{ event.shift.name }}</strong><small>{{ event.shift.start | date:'shortTime' }} – {{ event.shift.end | date:'shortTime' }}</small></span>
+                  <span class="pill">{{ personal() ? (assigned(event.shift.id)[0]?.role ?? 'Assigned') : assigned(event.shift.id).length + '/' + required(event.shift) + ' filled' }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </div>
+  }
+
+
+</section>

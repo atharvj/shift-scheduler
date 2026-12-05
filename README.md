@@ -2,7 +2,7 @@
 
 Turn member availability into staffed shifts for student organizations, volunteer groups, and small teams. Shift Scheduler balances workloads, prevents double-booking, and explains staffing shortfalls.
 
-The project currently offers a scheduling CLI and an organizer API. The browser interface is planned.
+Use the Angular web app to plan and publish schedules, or run a scheduling problem from the CLI.
 
 ## Quick start
 
@@ -15,6 +15,7 @@ dotnet run --project src/Cli -c Release --no-restore -- solve examples/event.jso
 
 ## Documentation
 
+- [Run the web application](docs/web.md)
 - [CLI examples and input format](docs/cli.md)
 - [Run and test the organizer API](docs/backend.md)
 - [Architecture and scheduling model](docs/architecture.md)

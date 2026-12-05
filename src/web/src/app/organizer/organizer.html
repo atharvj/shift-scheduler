@@ -1,0 +1,252 @@
+<app-topbar [context]="organization()?.name ?? ''" />
+@if (organization(); as workspace) {
+  <div class="workspace-layout">
+    <aside class="sidebar">
+      <div class="side-workspace">
+        <span class="org-icon" aria-hidden="true">{{ workspace.name.slice(0, 2).toUpperCase() }}</span>
+        <div><strong>{{ workspace.name }}</strong>@if (workspace.isDemo) { <small>Synthetic demo</small> }</div>
+      </div>
+      <nav aria-label="Workspace" class="workspace-nav">
+        @for (mode of modes; track mode.id) {
+          <button type="button" [attr.aria-current]="section() === mode.id ? 'page' : null" (click)="selectSection(mode.id)">
+            <span aria-hidden="true">{{ mode.icon }}</span>{{ mode.label }}
+          </button>
+        }
+      </nav>
+      <a class="all-workspaces" routerLink="/workspaces"><span aria-hidden="true">←</span> All workspaces</a>
+    </aside>
+
+    <main id="main" class="organizer-main">
+      <div class="organizer-header">
+        <div>
+          <div class="breadcrumb"><a routerLink="/workspaces">Workspaces</a><span aria-hidden="true">/</span>{{ workspace.name }}</div>
+          @switch (section()) {
+            @case ('schedule') { <h1>{{ period()?.name ?? 'Schedule' }}</h1><p>Review coverage and publish the schedule for your team.</p> }
+            @case ('planning') { <h1>Periods &amp; shifts</h1><p>Define when your team works and which positions each shift needs.</p> }
+            @case ('members') { <h1>Members</h1><p>Manage the roster, qualifications, and invitations.</p> }
+            @case ('availability') { <h1>Availability</h1><p>Record when members can work and which shifts they prefer.</p> }
+          }
+        </div>
+        @if (periods().length && section() !== 'members') {
+          <label class="period-select">Scheduling period
+            <select [value]="periodId()" (change)="selectPeriod($any($event.target).value)" [disabled]="busy()">
+              @for (item of periods(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+            </select>
+          </label>
+        }
+      </div>
+
+      @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+      @if (notice()) { <p class="alert success" role="status">{{ notice() }}</p> }
+
+      @switch (section()) {
+        @case ('schedule') {
+          @if (period(); as current) {
+            <div class="stats-strip">
+              <div><span>Shifts</span><strong>{{ current.shifts.length }}</strong></div>
+              <div><span>Positions filled</span><strong>{{ currentDraft()?.quality?.filledPositions ?? '—' }} <small>/ {{ staffing() }}</small></strong></div>
+              <div><span>Roster</span><strong>{{ members().length }} <small>members</small></strong></div>
+              <div><span>Published</span><strong>{{ published() ? (published()!.publishedAt | date:'MMM d') : '—' }}</strong></div>
+            </div>
+            <div class="schedule-layout">
+              <app-weekly-calendar [periodId]="current.id" [shifts]="current.shifts" [assignments]="selectedAssignments()" [names]="names()" />
+              <aside class="review-column" aria-label="Schedule review">
+                <section class="panel review-panel">
+                  <div class="section-heading"><h2>Draft review</h2>
+                    <span class="pill" [class.good]="!!currentDraft()" [class.warning]="jobForPeriod()?.resultStatus === 'infeasible' || jobForPeriod()?.resultStatus === 'unknown'">
+                      {{ resultLabel(jobForPeriod() ?? (isRunning() ? job() : null)) }}
+                    </span>
+                  </div>
+                  @if (isRunning()) {
+                    <p class="muted" role="status">{{ job()?.state === 'queued' ? 'Waiting for the scheduling worker.' : 'Checking staffing and optimizing assignments.' }}</p>
+                    <button class="btn" type="button" (click)="cancelJob()" [disabled]="busy()">Cancel job</button>
+                  } @else {
+                    <button class="btn btn-primary full-width" type="button" (click)="generate()" [disabled]="busy() || !current.shifts.length">
+                      {{ currentDraft() ? 'Generate new draft' : 'Generate schedule' }}
+                    </button>
+                  }
+                  <details class="search-settings">
+                    <summary>Search settings</summary>
+                    <label>Scheduling budget (ms)<input type="number" [formControl]="solverBudget" min="10" max="30000"></label>
+                  </details>
+                  @if (job(); as result) {
+                    @if (result.state === 'failed' || result.inputRevision === current.revision) {
+                      @if (result.diagnostics.length) {
+                        <ul class="diagnostics" aria-label="Scheduling explanations">
+                          @for (item of result.diagnostics; track $index) { <li>{{ diagnosis(item.message) }}</li> }
+                        </ul>
+                      }
+                      @if (result.resultStatus === 'feasible' && result.inputRevision === current.revision) {
+                        <p class="muted">{{ result.source === 'greedy' ? (result.solverStatus === 'unknown' ? 'The solver reached its limit. Used the validated fallback schedule.' : 'Used the validated fallback schedule.') : 'Found a validated schedule.' }} Optimality is unproven.</p>
+                      }
+                    }
+                  }
+                  @if (currentDraft(); as ready) {
+                    <div class="panel-divider"></div>
+                    <dl class="review-metrics">
+                      <div><dt>Preference points</dt><dd>{{ ready.quality.preferencePoints }} <small>/ {{ ready.quality.requiredPositions * 3 }}</small></dd></div>
+                      <div><dt>Workload range</dt><dd>{{ ready.quality.workloadRangeMinutes }} <small>min</small></dd></div>
+                    </dl>
+                    @if (published()?.jobId === ready.jobId) {
+                      <p class="published-chip">✓ This draft is published</p>
+                    } @else {
+                      <button class="btn full-width" type="button" (click)="publish()" [disabled]="busy() || isRunning()">Publish schedule</button>
+                    }
+                  } @else if (published()) {
+                    <p class="muted">Showing the latest published assignments. Generate a draft to publish new changes.</p>
+                  } @else if (!job()) {
+                    <p class="muted">Add shifts and member availability, then generate a draft.</p>
+                  }
+                </section>
+                @if (workload().length) {
+                  <section class="panel workload-panel" aria-label="Workload distribution">
+                    <h2>Workload distribution</h2>
+                    <ul class="workload">
+                      @for (row of workload(); track row.memberId) {
+                        <li>
+                          <div><span>{{ row.name }}</span><strong>{{ row.assignedMinutes / 60 | number:'1.0-1' }}h</strong></div>
+                          <span class="workload-bar" aria-hidden="true"><i [style.width.%]="row.assignedMinutes / shares() * 100"></i></span>
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
+              </aside>
+            </div>
+          } @else if (!loading()) {
+            <section class="panel empty-state"><h2>Create a scheduling period</h2><p>Start with the dates or event you want to staff.</p>
+              <button class="btn btn-primary" type="button" (click)="selectSection('planning')">Set up a period</button>
+            </section>
+          }
+        }
+        @case ('planning') {
+          <div class="edit-grid">
+            <section class="panel">
+              <h2>Create scheduling period</h2>
+              <form class="form-stack" [formGroup]="periodForm" (ngSubmit)="createPeriod()">
+                <label>Period name<input formControlName="name" required maxlength="120" placeholder="e.g. Open house week"></label>
+                <button class="btn btn-primary" type="submit" [disabled]="busy() || periodForm.invalid">Create period</button>
+              </form>
+              @if (period(); as current) {
+                <div class="panel-divider"></div>
+                <h2>{{ current.name }}</h2>
+                <ul class="configured-shifts plain-list">
+                  @for (shift of current.shifts; track shift.id) {
+                    <li><strong>{{ shift.name }}</strong><small>{{ shift.start | date:'EEE, MMM d, h:mm a' }} – {{ shift.end | date:'EEE, MMM d, h:mm a' }}</small>
+                      @for (row of shift.requirements; track row.role) { <span class="pill">{{ row.count }} {{ row.role }}</span> }
+                    </li>
+                  } @empty { <li class="muted">No shifts in this period yet.</li> }
+                </ul>
+              }
+            </section>
+            @if (period()) {
+              <section class="panel">
+                <h2>Define a shift</h2>
+                <form class="form-stack" [formGroup]="shiftForm" (ngSubmit)="addShift()">
+                  <label>Shift name<input formControlName="name" required maxlength="120" placeholder="e.g. Morning check-in"></label>
+                  <div class="form-row">
+                    <label>Shift start<input type="datetime-local" formControlName="start" required></label>
+                    <label>Shift end<input type="datetime-local" formControlName="end" required></label>
+                  </div>
+                  <div class="section-heading"><h3>Staffing requirements</h3>
+                    <button type="button" class="btn btn-small" (click)="addRequirement()" [disabled]="requirements.length >= 12">Add role</button>
+                  </div>
+                  <div formArrayName="requirements" class="form-stack">
+                    @for (requirement of requirements.controls; track requirement; let i = $index) {
+                      <div class="role-editor" [formGroupName]="i">
+                        <label>Required role<input formControlName="role" placeholder="check-in" maxlength="48" required></label>
+                        <label>Headcount<input type="number" formControlName="count" min="1" max="250" required></label>
+                        @if (requirements.length > 1) {
+                          <button type="button" class="btn btn-small" [attr.aria-label]="'Remove role ' + (i + 1)" (click)="requirements.removeAt(i)">Remove</button>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <button class="btn btn-primary" type="submit" [disabled]="busy() || shiftForm.invalid">Add shift</button>
+                </form>
+              </section>
+            }
+          </div>
+        }
+        @case ('members') {
+          <div class="edit-grid">
+            <section class="panel">
+              <h2>Roster</h2>
+              <div class="roster-list">
+                @for (member of members(); track member.id) {
+                  <div class="roster-row">
+                    <span class="avatar" aria-hidden="true">{{ member.name.slice(0, 2).toUpperCase() }}</span>
+                    <div><strong>{{ member.name }}</strong><small>{{ member.roles.join(', ') || 'No qualifications' }}</small></div>
+                    <button class="btn btn-small" type="button" (click)="manageInvite(member)" [disabled]="busy()"
+                      [attr.aria-label]="'Manage invitation for ' + member.name">Manage invitation</button>
+                  </div>
+                } @empty { <p class="muted">Add a member to build your roster.</p> }
+              </div>
+            </section>
+            <div class="stack">
+              <section class="panel">
+                <h2>Add a member</h2>
+                <form class="form-stack" [formGroup]="memberForm" (ngSubmit)="registerMember()">
+                  <label>Member name<input formControlName="name" required maxlength="120" placeholder="e.g. Sam Rivera"></label>
+                  <label>Qualifications<input formControlName="roles" placeholder="check-in, equipment"><small>Separate role names with commas.</small></label>
+                  <button class="btn btn-primary" type="submit" [disabled]="busy() || memberForm.invalid">Add member</button>
+                </form>
+              </section>
+              @if (invitedMember(); as person) {
+                <section class="panel" aria-label="Member invitation">
+                  <div class="section-heading"><h2>Invite {{ person.name }}</h2>
+                    <button type="button" class="btn btn-small" (click)="invitedMember.set(null)">Close</button>
+                  </div>
+                  @if (access(); as state) {
+                    @if (state.hasAccess) {
+                      <p class="muted">This member has workspace access.</p>
+                      <button class="btn btn-danger" type="button" (click)="revokeAccess()" [disabled]="busy()">Revoke workspace access</button>
+                    } @else {
+                      <p class="muted">A link can be used once and expires after three days. Share it privately with this member.</p>
+                      <button class="btn btn-primary" type="button" (click)="issueInvitation()" [disabled]="busy()">Create invitation link</button>
+                    }
+                    @if (invitationUrl()) {
+                      <div class="form-stack invitation-box">
+                        <label>Invitation URL<input [value]="invitationUrl()" readonly></label>
+                        <button class="btn btn-small" type="button" (click)="copyInvite()" [disabled]="busy()">Copy link</button>
+                      </div>
+                    }
+                    @for (item of state.invitations; track item.id) {
+                      @if (!item.revokedAt && !item.redeemedAt) {
+                        <div class="invite-history"><small>Expires {{ item.expiresAt | date:'MMM d, h:mm a' }}</small>
+                          <button type="button" class="btn btn-small" (click)="revokeInvite(item.id)" [disabled]="busy()">Revoke link</button>
+                        </div>
+                      }
+                    }
+                  } @else { <p role="status">Loading access…</p> }
+                </section>
+              }
+            </div>
+          </div>
+        }
+        @case ('availability') {
+          <section class="panel availability-panel">
+            <h2>Member availability</h2>
+            @if (period(); as current) {
+              @if (members().length) {
+                <label class="member-picker">Member
+                  <select [value]="availabilityMember()" (change)="selectAvailability($any($event.target).value)" [disabled]="busy()">
+                    @for (member of members(); track member.id) { <option [value]="member.id">{{ member.name }}</option> }
+                  </select>
+                </label>
+                @if (availability(); as data) {
+                  <app-availability-editor [availability]="data" [shifts]="current.shifts" [busy]="busy()" (saved)="saveAvailability($event)" />
+                }
+              } @else { <p class="muted">Add members to collect their availability.</p> }
+            } @else { <p class="muted">Create a scheduling period first.</p> }
+          </section>
+        }
+      }
+    </main>
+  </div>
+} @else {
+  <main class="page" id="main">
+    @if (loading()) { <p role="status">Loading workspace…</p> }
+    @if (error()) { <p class="alert error" role="alert">{{ error() }}</p><a routerLink="/workspaces">Back to workspaces</a> }
+  </main>
+}
