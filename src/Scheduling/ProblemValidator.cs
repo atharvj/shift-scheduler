@@ -74,6 +74,19 @@ public static class ProblemValidator
             }
         }
 
+        if (problem.LockedAssignments is { } locks)
+        {
+            var distinct = new HashSet<Assignment>();
+            foreach (var assignment in locks)
+            {
+                if (assignment is null || !memberIds.Contains(assignment.MemberId) || !shiftIds.Contains(assignment.ShiftId) ||
+                    !IsIdentifier(assignment.Role) || !distinct.Add(assignment))
+                {
+                    issues.Add(new("invalid_lock", "Each locked assignment needs a known member and shift, a role, and must appear once."));
+                }
+            }
+        }
+
         return issues;
     }
 

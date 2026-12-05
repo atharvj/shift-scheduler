@@ -36,6 +36,15 @@ public static class CpSatScheduler
                 [new("solve_limit", $"Use a positive solver limit of at most {MaximumSolveTime.TotalSeconds} seconds.")]);
         }
 
+        var lockIssues = ScheduleValidator.ValidateLocks(problem);
+        if (lockIssues.Count > 0)
+        {
+            return new(ScheduleStatus.Infeasible, [],
+                lockIssues.Select(issue => new SchedulingIssue("locked_conflict",
+                    $"{issue.Message} Unlock the conflicting assignment or update the member's availability.")).ToArray());
+        }
+
+        var locked = problem.LockedAssignments?.ToHashSet();
         var model = new CpModel();
         var demands = StaffingDemand.FromProblem(problem, cancellationToken);
         var hinted = hint?.ToHashSet();
@@ -55,6 +64,10 @@ public static class CpSatScheduler
                 var variable = model.NewBoolVar($"assign_{model.Model.Variables.Count}");
                 choicesByMember[member.Id].Add(new(assignment, demand.Shift, variable, member.PreferenceFor(demand.Shift.Id)));
                 variables.Add(variable);
+                if (locked?.Contains(assignment) == true)
+                {
+                    model.Add(variable == 1);
+                }
                 if (hinted is not null)
                 {
                     model.AddHint(variable, hinted.Contains(assignment) ? 1 : 0);
@@ -120,7 +133,7 @@ public static class CpSatScheduler
         {
             CpSolverStatus.Optimal or CpSolverStatus.Feasible =>
                 ReadSchedule(problem, choicesByMember.Values.SelectMany(choices => choices), solver, status),
-            CpSolverStatus.Infeasible => new(ScheduleStatus.Infeasible, [], ExplainInfeasible(demands),
+            CpSolverStatus.Infeasible => new(ScheduleStatus.Infeasible, [], ExplainInfeasible(demands, locked is { Count: > 0 }),
                 Solver: Statistics(solver, hasSolution: false)),
             CpSolverStatus.Unknown => new(ScheduleStatus.Unknown, [],
                 [new("no_solution_within_limit", "CP-SAT returned no schedule or feasibility proof within the configured search limit.")],
@@ -178,7 +191,7 @@ public static class CpSatScheduler
         new(solver.WallTime() * 1000, solver.NumBranches(),
             hasSolution ? solver.ObjectiveValue : null, hasSolution ? solver.BestObjectiveBound : null);
 
-    private static IReadOnlyList<SchedulingIssue> ExplainInfeasible(StaffingDemand[] demands)
+    private static IReadOnlyList<SchedulingIssue> ExplainInfeasible(StaffingDemand[] demands, bool hasLocks)
     {
         var shortages = demands.Where(demand => demand.Candidates.Count < demand.Requirement.Count)
             .Select(demand => new SchedulingIssue("qualified_staff_shortage",
@@ -203,6 +216,12 @@ public static class CpSatScheduler
                     $"At {start:yyyy-MM-dd HH:mm zzz}, {shiftIds} require {required} people simultaneously, " +
                     $"with only {available} distinct qualified and available members. Stagger the work or recruit more qualified members.")];
             }
+        }
+
+        if (hasLocks)
+        {
+            return [new("combined_constraints",
+                "There is no complete schedule under the current assignment locks and staffing rules. Review locks on overlapping shifts, release a lock, or add qualified availability.")];
         }
 
         return [new("combined_constraints",

@@ -2,7 +2,15 @@ namespace ShiftScheduler.Scheduling;
 
 public static class ScheduleValidator
 {
-    public static ScheduleValidation Validate(SchedulingProblem? problem, IReadOnlyList<Assignment>? assignments)
+    public static ScheduleValidation Validate(SchedulingProblem? problem, IReadOnlyList<Assignment>? assignments) =>
+        ValidateCore(problem, assignments, requireCoverage: true);
+
+    public static IReadOnlyList<SchedulingIssue> ValidateLocks(SchedulingProblem problem) =>
+        problem.LockedAssignments is { Count: > 0 } locks
+            ? ValidateCore(problem, locks, requireCoverage: false).Issues
+            : [];
+
+    private static ScheduleValidation ValidateCore(SchedulingProblem? problem, IReadOnlyList<Assignment>? assignments, bool requireCoverage)
     {
         var inputIssues = ProblemValidator.Validate(problem);
         if (inputIssues.Count > 0)
@@ -71,6 +79,17 @@ public static class ScheduleValidator
             }
         }
 
+        if (problem.LockedAssignments is { } locks)
+        {
+            foreach (var assignment in locks)
+            {
+                if (!seen.Contains(assignment))
+                {
+                    issues.Add(new("missing_lock", $"Keep member '{assignment.MemberId}' on shift '{assignment.ShiftId}' for '{assignment.Role}', or unlock it before moving the assignment."));
+                }
+            }
+        }
+
         foreach (var (memberId, assignedShifts) in shiftsByMember)
         {
             Shift? latestEnd = null;
@@ -93,7 +112,7 @@ public static class ScheduleValidator
         foreach (var (key, required) in staffing)
         {
             var assigned = covered.GetValueOrDefault(key);
-            if (assigned != required)
+            if (assigned > required || (requireCoverage && assigned < required))
             {
                 issues.Add(new("staffing_coverage", $"Shift '{key.Id}' needs {required} for '{key.Role}', with {assigned} assigned and eligible."));
             }

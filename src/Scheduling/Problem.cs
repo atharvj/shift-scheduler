@@ -1,6 +1,7 @@
 namespace ShiftScheduler.Scheduling;
 
-public sealed record SchedulingProblem(IReadOnlyList<Member> Members, IReadOnlyList<Shift> Shifts);
+public sealed record SchedulingProblem(IReadOnlyList<Member> Members, IReadOnlyList<Shift> Shifts,
+    IReadOnlyList<Assignment>? LockedAssignments = null);
 
 public sealed record Member(
     string Id,
