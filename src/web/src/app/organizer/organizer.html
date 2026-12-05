@@ -81,6 +81,7 @@
                       }
                     }
                   }
+                  @if (published()) { <a class="btn full-width" [href]="calendarUrl" download>Export organization calendar</a> }
                   @if (currentDraft(); as ready) {
                     <div class="panel-divider"></div>
                     <dl class="review-metrics">

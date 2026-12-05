@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using ShiftScheduler.Api.Data;
 using ShiftScheduler.Api.Endpoints;
@@ -19,7 +20,7 @@ public sealed class PublicationTests
         var workflow = await CreateWorkflowAsync(organizer, staffing: 2);
         var token = TestContext.Current.CancellationToken;
         var organizationPath = $"/api/organizations/{workflow.OrganizationId}";
-        using var secondResponse = await organizer.PostAsJsonAsync($"{organizationPath}/members", new RegisterMemberRequest("Second member", ["desk"]), token);
+        using var secondResponse = await organizer.PostAsJsonAsync($"{organizationPath}/members", new RegisterMemberRequest("Second, member; " + new string('é', 54), ["desk"]), token);
         var second = await Read<MemberResponse>(secondResponse);
         using var available = await Send(organizer, HttpMethod.Put, $"{workflow.Path}/members/{second.Id}/availability",
             workflow.ETag, new SubmitAvailabilityRequest([Window]));
@@ -52,6 +53,22 @@ public sealed class PublicationTests
         var memberSchedule = (await Read<MemberPeriodResponse>(memberView)).Published;
         Assert.NotNull(memberSchedule);
         Assert.Equal(workflow.MemberId, Assert.Single(memberSchedule.Assignments).MemberId);
+
+        using var orgCalendar = await organizer.GetAsync($"{organizationPath}/calendar.ics", token);
+        Assert.Equal(HttpStatusCode.OK, orgCalendar.StatusCode);
+        Assert.Equal("text/calendar", orgCalendar.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("organization-schedule.ics", orgCalendar.Content.Headers.ContentDisposition?.FileName);
+        var calendar = await orgCalendar.Content.ReadAsStringAsync(token);
+        Assert.StartsWith("BEGIN:VCALENDAR\r\n", calendar);
+        Assert.Contains("BEGIN:VEVENT\r\n", calendar);
+        Assert.Contains("Second\\, member\\;", calendar);
+        Assert.All(calendar.Split("\r\n"), line => Assert.True(Encoding.UTF8.GetByteCount(line) <= 75));
+        using var privateCalendar = await volunteer.GetAsync($"/api/member/organizations/{workflow.OrganizationId}/calendar.ics", token);
+        Assert.Equal(HttpStatusCode.OK, privateCalendar.StatusCode);
+        Assert.Contains("DESCRIPTION:desk", await privateCalendar.Content.ReadAsStringAsync(token));
+        Assert.DoesNotContain("Second", await privateCalendar.Content.ReadAsStringAsync(token));
+        using var unauthorizedCalendar = await volunteer.GetAsync($"{organizationPath}/calendar.ics", token);
+        Assert.Equal(HttpStatusCode.NotFound, unauthorizedCalendar.StatusCode);
 
         using var edited = await Send(organizer, HttpMethod.Put, workflow.AvailabilityPath, workflow.ETag,
             new SubmitAvailabilityRequest([Window]));

@@ -30,6 +30,7 @@ export class Organizer {
   private request = 0;
   private availabilityRequest = 0;
 
+  readonly calendarUrl = `/api/organizations/${this.id}/calendar.ics`;
   readonly organization = signal<Organization | null>(null);
   readonly periods = signal<Period[]>([]);
   readonly members = signal<Member[]>([]);

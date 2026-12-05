@@ -43,6 +43,7 @@ import { AvailabilityInput, MemberOrganization, MemberPeriod, Period } from '../
           </div>
           @if (tab() === 'schedule') {
             @if (view.published; as published) {
+              <div class="member-tabs"><a class="btn" [href]="'/api/member/organizations/' + organizationId() + '/calendar.ics'" download>Export my calendar</a></div>
               @if (published.assignments.length) {
                 <app-weekly-calendar [periodId]="view.period.id" [shifts]="memberShifts(view)"
                   [assignments]="published.assignments" [personal]="true" />

@@ -211,7 +211,7 @@ internal static class MemberEndpoints
         return await PeriodEndpoints.SaveAvailabilityAsync(organizationId, periodId, access.MemberId, request, http, db, access.AccountId, token);
     }
 
-    private static Task<MemberAccessGrant?> FindAccessAsync(SchedulingDbContext db, ClaimsPrincipal user, Guid org, CancellationToken token) =>
+    internal static Task<MemberAccessGrant?> FindAccessAsync(SchedulingDbContext db, ClaimsPrincipal user, Guid org, CancellationToken token) =>
         OrganizerIdentity.TryGetAccountId(user, out var accountId)
             ? db.MemberAccess.AsNoTracking().SingleOrDefaultAsync(row => row.OrganizationId == org && row.AccountId == accountId, token)
             : Task.FromResult<MemberAccessGrant?>(null);
