@@ -3,9 +3,9 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
-  Account, Availability, AvailabilityInput, Draft, InvitationLink, Job, JobReceipt,
+  Account, AssignmentEdit, Availability, AvailabilityInput, Draft, InvitationLink, Job, JobReceipt, LockState,
   Member, MemberAccess, MemberOrganization, MemberPeriod, Organization, Period, PeriodDetails,
-  Published, Shift, Workload,
+  Published, ScheduleRevision, Shift, Workload,
 } from './types';
 
 @Injectable({ providedIn: 'root' })
@@ -68,6 +68,20 @@ export class Api {
   }
   cancel(id: string, period: string, job: string) {
     return this.post<void>(`${this.periodPath(id, period)}/jobs/${job}/cancel`, {});
+  }
+  locks(id: string, period: string) { return this.get<LockState>(`${this.periodPath(id, period)}/locks`); }
+  unlock(id: string, period: string, shiftId: string, memberId: string, revision: string) {
+    return firstValueFrom(this.http.delete<void>(
+      `${this.periodPath(id, period)}/locks/${shiftId}/${memberId}`, this.options(revision)));
+  }
+  revisions(id: string, period: string, offset = 0) {
+    return this.get<ScheduleRevision[]>(`${this.periodPath(id, period)}/revisions?offset=${offset}&limit=20`);
+  }
+  revision(id: string, period: string, jobId: string) {
+    return this.get<Draft>(`${this.periodPath(id, period)}/revisions/${jobId}`);
+  }
+  saveDraft(id: string, period: string, baseJobId: string | null, assignments: AssignmentEdit[], revision: string) {
+    return this.put<Draft>(`${this.periodPath(id, period)}/draft`, { baseJobId, assignments }, revision);
   }
   draft(id: string, period: string) { return this.get<Draft>(`${this.periodPath(id, period)}/draft`); }
   workload(id: string, period: string) { return this.get<Workload[]>(`${this.periodPath(id, period)}/draft/workload`); }

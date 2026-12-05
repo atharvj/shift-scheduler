@@ -11,7 +11,7 @@ import { AvailabilityInput, MemberOrganization, MemberPeriod, Period } from '../
   imports: [DatePipe, RouterLink, Topbar, WeeklyCalendar, AvailabilityEditor],
   template: `
     <app-topbar context="Member workspace" />
-    <main id="main" class="page member-page">
+    <main id="main" tabindex="-1" class="page member-page">
       <div class="page-heading"><h1>My schedule</h1><p>Submit availability and see your published shifts.</p></div>
       @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
       @if (notice()) { <p class="alert success" role="status">{{ notice() }}</p> }

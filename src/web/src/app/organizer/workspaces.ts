@@ -9,7 +9,7 @@ import { Organization } from '../types';
   imports: [ReactiveFormsModule, RouterLink, Topbar],
   template: `
     <app-topbar />
-    <main id="main" class="page workspaces">
+    <main id="main" tabindex="-1" class="page workspaces">
       <div class="page-heading"><h1>Workspaces</h1><p>Organize schedules for the teams you manage.</p></div>
       @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
       <div class="workspace-columns">

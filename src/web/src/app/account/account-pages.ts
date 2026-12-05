@@ -7,7 +7,7 @@ import { AuthForm } from './auth-form';
 @Component({
   imports: [AuthForm],
   template: `
-    <main class="auth-page" id="main">
+    <main class="auth-page" id="main" tabindex="-1">
       <div class="auth-card">
         <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Shift Scheduler</div>
         <p class="auth-intro">Plan shifts around when your team can work.</p>
@@ -24,7 +24,7 @@ export class SignInPage {
 @Component({
   imports: [AuthForm, RouterLink],
   template: `
-    <main class="auth-page" id="main">
+    <main class="auth-page" id="main" tabindex="-1">
       <div class="auth-card">
         <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Shift Scheduler</div>
         @if (!token) {

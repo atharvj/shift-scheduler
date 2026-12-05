@@ -7,18 +7,19 @@ import { exhaustMap, Subscription, takeWhile, timer } from 'rxjs';
 import { Api, httpStatus, ifFound, problem } from '../api';
 import { toInstant } from '../calendar/calendar-model';
 import { WeeklyCalendar } from '../calendar/weekly-calendar';
+import { AssignmentEditor } from './assignment-editor';
 import { AvailabilityEditor } from '../shared/availability-editor';
 import { Topbar } from '../shared/topbar';
 import {
-  Availability, AvailabilityInput, Draft, InvitationLink, Job, Member, MemberAccess, Organization,
-  Period, PeriodDetails, Published, Workload,
+  Assignment, AssignmentEdit, Availability, AvailabilityInput, Draft, InvitationLink, Job, Member, MemberAccess, Organization,
+  Period, PeriodDetails, Published, ScheduleRevision, Workload,
 } from '../types';
 
 type Section = 'schedule' | 'planning' | 'members' | 'availability';
 const activeJob = (job: Job) => job.state === 'queued' || job.state === 'running';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink, Topbar, WeeklyCalendar, AvailabilityEditor],
+  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink, Topbar, WeeklyCalendar, AvailabilityEditor, AssignmentEditor],
   templateUrl: './organizer.html',
 })
 export class Organizer {
@@ -39,10 +40,16 @@ export class Organizer {
   readonly section = signal<Section>('schedule');
   readonly job = signal<Job | null>(null);
   readonly draft = signal<Draft | null>(null);
+  readonly editing = signal(false);
+  readonly locks = signal<Assignment[]>([]);
+  readonly revisions = signal<ScheduleRevision[]>([]);
+  readonly moreRevisions = signal(false);
+  readonly preview = signal<Draft | null>(null);
   readonly published = signal<Published | null>(null);
   readonly workload = signal<Workload[]>([]);
   readonly busy = signal(false);
   readonly loading = signal(true);
+  readonly periodLoading = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
   readonly invitedMember = signal<Member | null>(null);
@@ -75,7 +82,15 @@ export class Organizer {
   });
   readonly isRunning = computed(() => { const job = this.job(); return !!job && activeJob(job); });
   readonly jobForPeriod = computed(() => this.job()?.inputRevision === this.period()?.revision ? this.job() : null);
-  readonly selectedAssignments = computed(() => this.currentDraft()?.assignments ?? this.published()?.assignments ?? []);
+  readonly selectedAssignments = computed(() =>
+    this.preview()?.assignments ?? this.currentDraft()?.assignments ?? this.published()?.assignments ?? []);
+  readonly visibleShifts = computed(() => {
+    const shifts = this.period()?.shifts ?? [];
+    const preview = this.preview();
+    if (!preview) return shifts;
+    const assigned = new Set(preview.assignments.map(row => row.shiftId));
+    return shifts.filter(shift => assigned.has(shift.id));
+  });
   readonly invitationUrl = computed(() => {
     const invitation = this.invitation();
     return invitation ? new URL(invitation.path, window.location.origin).href : '';
@@ -110,9 +125,15 @@ export class Organizer {
   async selectPeriod(id: string) {
     this.polling?.unsubscribe();
     this.periodId.set(id);
+    this.periodLoading.set(true);
     this.period.set(null);
     this.job.set(null);
     this.draft.set(null);
+    this.editing.set(false);
+    this.preview.set(null);
+    this.locks.set([]);
+    this.revisions.set([]);
+    this.moreRevisions.set(false);
     this.published.set(null);
     this.workload.set([]);
     this.availability.set(null);
@@ -122,20 +143,25 @@ export class Organizer {
       await this.refreshPeriod();
       if (this.availabilityMember()) await this.selectAvailability(this.availabilityMember());
     } catch (error) { this.error.set(problem(error)); }
+    finally { if (id === this.periodId()) this.periodLoading.set(false); }
   }
 
   async refreshPeriod(loadJob = true) {
     const id = this.periodId();
     if (!id) return;
     const request = ++this.request;
-    const [period, draft, published, jobs] = await Promise.all([
+    const [period, draft, published, jobs, locked, revisions] = await Promise.all([
       this.api.period(this.id, id), ifFound(this.api.draft(this.id, id)),
       ifFound(this.api.published(this.id, id)), loadJob ? this.api.latestJobs(this.id, id) : Promise.resolve([]),
+      this.api.locks(this.id, id), this.api.revisions(this.id, id),
     ]);
     if (request !== this.request || id !== this.periodId()) return;
     this.period.set(period);
     this.draft.set(draft?.inputRevision === period.revision ? draft : null);
     this.published.set(published);
+    this.locks.set(locked.inputRevision === period.revision ? locked.assignments : []);
+    this.revisions.set(revisions);
+    this.moreRevisions.set(revisions.length === 20);
     this.workload.set([]);
     if (this.currentDraft()) {
       const workload = await ifFound(this.api.workload(this.id, id));
@@ -268,6 +294,60 @@ export class Organizer {
     });
   }
 
+  beginEditing() {
+    this.preview.set(null);
+    this.error.set('');
+    this.notice.set('');
+    this.editing.set(true);
+  }
+
+  async saveDraft(assignments: AssignmentEdit[]) {
+    const period = this.period();
+    if (!period) return;
+    await this.action(async () => {
+      await this.api.saveDraft(this.id, period.id, this.currentDraft()?.jobId ?? null, assignments, period.revision);
+      this.editing.set(false);
+      await this.refreshPeriod();
+      this.notice.set('Manual draft saved. Publish it when you’re ready to share the changes.');
+    });
+  }
+
+  async releaseLock(assignment: Assignment) {
+    const period = this.period();
+    if (!period) return;
+    await this.action(async () => {
+      await this.api.unlock(this.id, period.id, assignment.shiftId, assignment.memberId, period.revision);
+      this.editing.set(false);
+      this.preview.set(null);
+      await this.refreshPeriod();
+      this.notice.set('Assignment unlocked. Generate a draft or assign the shifts manually.');
+    });
+  }
+
+  async reviewRevision(jobId: string) {
+    const id = this.periodId();
+    await this.action(async () => {
+      const draft = await this.api.revision(this.id, id, jobId);
+      if (id !== this.periodId()) return;
+      this.editing.set(false);
+      this.preview.set(draft);
+    });
+  }
+
+  async loadMoreRevisions() {
+    const id = this.periodId();
+    await this.action(async () => {
+      const rows = await this.api.revisions(this.id, id, this.revisions().length);
+      if (id !== this.periodId()) return;
+      this.revisions.update(previous => [...previous, ...rows]);
+      this.moreRevisions.set(rows.length === 20);
+    });
+  }
+
+  revisionSource(source: ScheduleRevision['source']) {
+    return { manual: 'Manual draft', greedy: 'Greedy fallback', cpSat: 'Solver draft', none: 'Draft' }[source];
+  }
+
   async generate() {
     const period = this.period();
     if (!period || this.solverBudget.invalid || this.isRunning()) return;
@@ -306,7 +386,7 @@ export class Organizer {
 
   async publish() {
     const draft = this.currentDraft();
-    if (!draft) return;
+    if (!draft || this.preview() || this.editing()) return;
     await this.action(async () => {
       this.published.set(await this.api.publish(this.id, this.periodId(), draft.jobId, draft.inputRevision));
       this.notice.set('Schedule published. Members can now see their assignments.');
@@ -315,6 +395,7 @@ export class Organizer {
 
   diagnosis(message: string) {
     for (const shift of this.period()?.shifts ?? []) message = message.replaceAll(shift.id, shift.name);
+    for (const member of this.members()) message = message.replaceAll(member.id, member.name);
     return message;
   }
 
@@ -325,7 +406,7 @@ export class Organizer {
     if (job.state === 'cancelled') return 'Cancelled';
     if (job.state === 'failed') return 'Failed';
     if (job.resultStatus === 'optimal') return 'Optimal';
-    if (job.resultStatus === 'feasible') return 'Feasible';
+    if (job.resultStatus === 'feasible') return job.source === 'manual' ? 'Manual draft' : 'Feasible';
     if (job.resultStatus === 'infeasible') return 'Infeasible';
     if (job.resultStatus === 'unknown') return 'Timed out';
     return 'Completed';
@@ -338,7 +419,7 @@ export class Organizer {
     this.error.set('');
     try { await run(); }
     catch (error) {
-      this.error.set(problem(error));
+      this.error.set(this.diagnosis(problem(error)));
       if (httpStatus(error) === 412) {
         await this.refreshPeriod().catch(() => undefined);
         if (this.availabilityMember()) await this.selectAvailability(this.availabilityMember());

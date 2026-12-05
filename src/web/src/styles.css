@@ -424,3 +424,17 @@ input:read-only:not([type='datetime-local']) { background: #f6f8fc; }
 }
 
 .field-help { margin-top: -10px; }
+
+.edit-assignment-panel { margin-bottom: 16px; }
+.edit-assignment-panel form { margin-top: 14px; }
+.assignment-group { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.assignment-group legend { padding: 0 5px; font-weight: 690; }
+.assignment-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; padding: 6px 0; }
+.lock-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 43px; }
+.lock-toggle input { width: 18px; min-height: 18px; margin: 0; padding: 0; accent-color: var(--accent); }
+.revision-preview { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-color: #becbeb; background: var(--active); }
+.revision-list { margin: 7px 0 0; padding: 0; list-style: none; }
+.revision-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 7px 0; }
+.revision-list strong, .revision-list small { display: block; overflow-wrap: anywhere; font-size: .77rem; }
+.revision-list small { color: var(--muted); }
+.secondary-review-action { margin-top: 7px; }

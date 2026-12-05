@@ -97,6 +97,10 @@ test('organizer plans and publishes a schedule after an invited member submits m
     await page.getByRole('button', { name: 'Generate schedule' }).click();
     await expect(page.getByText('Optimal', { exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Workload distribution' }).getByText('Casey Example')).toBeVisible();
+    await page.getByRole('button', { name: 'Edit assignments' }).click();
+    await page.getByRole('checkbox', { name: 'Lock Front desk · check-in' }).check();
+    await page.getByRole('button', { name: 'Save draft revision' }).click();
+    await expect(page.getByRole('region', { name: 'Draft review' }).getByText('Manual draft', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Publish schedule' }).click();
     await expect(page.getByText('Schedule published.', { exact: false })).toBeVisible();
     await member.reload();
@@ -104,6 +108,13 @@ test('organizer plans and publishes a schedule after an invited member submits m
     await expect(member.getByRole('heading', { name: 'My published shifts' })).toBeVisible();
     await expect(member.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(member.getByRole('button', { name: /Front desk/ })).toBeVisible();
+    const personalCalendar = await member.getByRole('link', { name: 'Export my calendar' }).getAttribute('href');
+    const download = await member.request.get(personalCalendar!);
+    expect(download.headers()['content-type']).toContain('text/calendar');
+    expect(await download.text()).toContain('SUMMARY:Front desk');
+    const organizationCalendar = await page.getByRole('link', { name: 'Export organization calendar' }).getAttribute('href');
+    expect((await member.request.get(organizationCalendar!)).status()).toBe(404);
+    expect((await page.request.get(organizationCalendar!)).ok()).toBe(true);
     expect(await member.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally {
     await mobile.close();
@@ -161,6 +172,17 @@ test('synthetic demo opens a completed schedule in desktop calendar and mobile l
   await page.getByRole('button', { name: 'Generate schedule' }).click();
   await expect(page.getByRole('button', { name: 'Publish schedule' })).toBeEnabled();
   await expect(page.getByRole('region', { name: 'Weekly calendar grid' })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit assignments' }).click();
+  await page.getByRole('checkbox', { name: /Lock Morning intake/ }).first().check();
+  await page.getByRole('button', { name: 'Save draft revision' }).click();
+  await expect(page.getByRole('region', { name: 'Draft review' }).getByText('Manual draft', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Publish schedule' }).click();
+  await expect(page.getByText('This draft is published')).toBeVisible();
+  await page.getByText('Revision history', { exact: true }).click();
+  await page.getByRole('button', { name: /Review Solver draft/ }).click();
+  await expect(page.getByText(/Viewing revision from/)).toBeVisible();
+  await page.getByRole('button', { name: 'Back to current schedule' }).click();
+  await page.getByText('Revision history', { exact: true }).click();
   const screenshotDirectory = process.env['SHIFT_SCHEDULER_SCREENSHOTS'];
   if (screenshotDirectory) {
     await mkdir(screenshotDirectory, { recursive: true });
@@ -176,4 +198,16 @@ test('synthetic demo opens a completed schedule in desktop calendar and mobile l
     await page.getByRole('region', { name: 'Weekly schedule' }).evaluate(element => element.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: join(screenshotDirectory, 'mobile.png') });
   }
+});
+
+
+test('keyboard users can skip navigation and reach the page content', async ({ page }) => {
+  await signUp(page, 'keyboard');
+  await page.reload();
+  const heading = page.getByRole('heading', { name: 'Workspaces', exact: true });
+  await expect(heading).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
 });

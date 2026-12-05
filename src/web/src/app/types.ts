@@ -56,7 +56,7 @@ export type ResultStatus = 'optimal' | 'feasible' | 'infeasible' | 'unknown' | '
 export interface Job extends JobReceipt {
   resultStatus: ResultStatus | null;
   solverStatus: ResultStatus | null;
-  source: 'none' | 'greedy' | 'cpSat';
+  source: 'none' | 'greedy' | 'cpSat' | 'manual';
   provenOptimal: boolean;
   diagnostics: { code: string; message: string }[];
   draftUrl: string | null;
@@ -75,6 +75,7 @@ export interface ScheduleQuality {
 export interface Draft {
   jobId: string;
   inputRevision: string;
+  createdAt: string;
   assignments: Assignment[];
   quality: ScheduleQuality;
 }
@@ -117,4 +118,18 @@ export interface MemberPeriod {
   period: PeriodDetails;
   availability: Availability;
   published: Published | null;
+}
+export interface AssignmentEdit extends Assignment {
+  locked: boolean;
+}
+export interface LockState {
+  inputRevision: string;
+  assignments: Assignment[];
+}
+export interface ScheduleRevision {
+  jobId: string;
+  inputRevision: string;
+  createdAt: string;
+  source: Job['source'];
+  publishedAt: string | null;
 }
