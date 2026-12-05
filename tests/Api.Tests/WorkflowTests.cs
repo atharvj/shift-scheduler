@@ -34,7 +34,9 @@ public sealed class WorkflowTests
             Assert.Equal(receipt.InputRevision, job.InputRevision);
 
             await using var db = database.Open();
-            Assert.Single(await db.Database.GetAppliedMigrationsAsync(TestContext.Current.CancellationToken));
+            var expectedMigrations = db.Database.GetMigrations().ToArray();
+            Assert.NotEmpty(expectedMigrations);
+            Assert.Equal(expectedMigrations, await db.Database.GetAppliedMigrationsAsync(TestContext.Current.CancellationToken));
             var assignment = await db.Assignments.SingleAsync(TestContext.Current.CancellationToken);
             Assert.Equal((workflow.MemberId, workflow.ShiftId, "desk"), (assignment.MemberId, assignment.ShiftId, assignment.Role));
             var stored = await db.Jobs.SingleAsync(TestContext.Current.CancellationToken);

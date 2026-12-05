@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ShiftScheduler.Api.Data;
 
-public abstract class SchedulingDbContext(DbContextOptions options) : DbContext(options)
+public abstract class SchedulingDbContext(DbContextOptions options) : IdentityUserContext<IdentityUser<Guid>, Guid>(options)
 {
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<RosterMember> Members => Set<RosterMember>();
@@ -19,6 +21,7 @@ public abstract class SchedulingDbContext(DbContextOptions options) : DbContext(
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        base.OnModelCreating(model);
         model.Entity<Organization>(table =>
         {
             table.Property(row => row.Name).HasMaxLength(120);

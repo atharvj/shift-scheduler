@@ -38,16 +38,23 @@ app.UseExceptionHandler(error => error.Run(context =>
         detail: badRequest is null ? null : "Check the request JSON, required fields and URL parameters.")
         .ExecuteAsync(context);
 }));
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
 app.UseStatusCodePages();
 app.UseAuthentication();
+app.Use(OrganizerIdentity.ProtectMutationAsync);
 app.UseAuthorization();
+app.UseRateLimiter();
+app.MapAccountEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-var api = app.MapGroup("/api").RequireAuthorization("Organizer");
+var api = app.MapGroup("/api").RequireAuthorization("Account");
 api.MapOrganizationEndpoints();
 api.MapPeriodEndpoints();
 api.MapJobEndpoints();

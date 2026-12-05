@@ -7,10 +7,10 @@ The ASP.NET Core API lets an organizer define a scheduling problem, queue a solv
 ```sh
 dotnet restore ShiftScheduler.slnx --locked-mode
 dotnet build ShiftScheduler.slnx -c Release --no-restore --disable-build-servers -m:1
-ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Api -c Release --no-build -- --urls http://127.0.0.1:5080
+ASPNETCORE_ENVIRONMENT=Development Authentication__EnableDevelopmentHeader=true dotnet run --project src/Api -c Release --no-build -- --urls http://127.0.0.1:5080
 ```
 
-Development applies the SQLite migrations and creates an ignored `src/Api/shift-scheduler.db` file. Set `ConnectionStrings__Scheduling='Data Source=/path/to/scheduling.db'` to use another file. Keep the development server on loopback. The development-only organizer header is rejected outside Development. In other environments the host requires an HTTPS `Authentication__Authority` and `Authentication__Audience` for ASP.NET Core JWT bearer validation. The development OpenAPI document is at `/openapi/v1.json`.
+Development applies the SQLite migrations and creates an ignored `src/Api/shift-scheduler.db` file. Set `ConnectionStrings__Scheduling='Data Source=/path/to/scheduling.db'` to use another file. The browser uses ASP.NET Core Identity with secure session cookies and antiforgery checks. The command enables an optional Development-only header for the curl examples below. The header is disabled by default and only accepted on loopback in Development. To support external bearer tokens, configure an HTTPS `Authentication__Authority` and an `Authentication__Audience`. The development OpenAPI document is at `/openapi/v1.json`.
 
 ## Requests
 
@@ -74,7 +74,6 @@ sqlite3 src/Api/shift-scheduler.db 'SELECT State, ResultStatus, BudgetMillisecon
 sqlite3 src/Api/shift-scheduler.db 'SELECT MemberId, ShiftId, Role FROM Assignments;'
 ```
 
-For an optimistic concurrency exercise, save `etag=$(revision)`, then send the same availability request twice with `If-Match: $etag`. The first updates the period revision and the second receives 412. This edit also makes the previous draft historical. The persisted draft and its assignments remain in the database, while the current draft endpoint waits for a solve of the new revision. For an isolation exercise, change the organizer header and repeat a GET using the same URLs. The other organizer receives 404.
 
 ## Database verification
 
