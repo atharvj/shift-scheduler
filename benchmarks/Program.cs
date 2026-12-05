@@ -5,13 +5,14 @@ using ShiftScheduler.Benchmarks;
 using ShiftScheduler.Optimization;
 using ShiftScheduler.Scheduling;
 
-if (args is not [var settingsFile])
+if (args is not [_] && args is not [_, "--hybrid"])
 {
-    Console.Error.WriteLine("Usage: ShiftScheduler.Benchmarks <settings.json>");
+    Console.Error.WriteLine("Usage: ShiftScheduler.Benchmarks <settings.json> [--hybrid]");
     return 2;
 }
 
-var settingsPath = Path.GetFullPath(settingsFile);
+var compareHybrid = args.Length == 2;
+var settingsPath = Path.GetFullPath(args[0]);
 var settings = ReadJson<BenchmarkSettings>(settingsPath);
 if (settings.Trials < 1 || !double.IsFinite(settings.SolverSeconds) ||
     settings.SolverSeconds is < 0.001 or > 300 || settings.Sizes.Any(size => size.Members < 2 || size.Shifts < 1))
@@ -36,21 +37,33 @@ if (datasets.Length == 0)
 var warmup = datasets[0].Problem;
 CpSatScheduler.Solve(warmup, limit);
 GreedyScheduler.Solve(warmup);
+if (compareHybrid)
+{
+    CpSatScheduler.SolveBudgeted(warmup, limit);
+    HybridScheduler.Solve(warmup, limit);
+}
 
 var rows = new List<BenchmarkRow>();
 foreach (var dataset in datasets)
 {
     for (var trial = 1; trial <= settings.Trials; trial++)
     {
-        if (trial % 2 == 1)
+        if (compareHybrid)
         {
-            rows.Add(Measure(dataset, trial, "greedy", GreedyScheduler.Solve));
-            rows.Add(Measure(dataset, trial, "cp-sat", problem => CpSatScheduler.Solve(problem, limit)));
+            var algorithms = new[] { "greedy", "cp-sat", "cp-sat-budgeted", "hybrid" };
+            var rotation = (trial - 1) % algorithms.Length;
+            foreach (var algorithm in algorithms.Skip(rotation).Concat(algorithms.Take(rotation)))
+            {
+                rows.Add(Measure(dataset, trial, algorithm, limit));
+            }
         }
         else
         {
-            rows.Add(Measure(dataset, trial, "cp-sat", problem => CpSatScheduler.Solve(problem, limit)));
-            rows.Add(Measure(dataset, trial, "greedy", GreedyScheduler.Solve));
+            var algorithms = trial % 2 == 1 ? new[] { "greedy", "cp-sat" } : new[] { "cp-sat", "greedy" };
+            foreach (var algorithm in algorithms)
+            {
+                rows.Add(Measure(dataset, trial, algorithm, limit));
+            }
         }
     }
 }
@@ -77,10 +90,18 @@ static T ReadJson<T>(string path) =>
     JsonSerializer.Deserialize<T>(File.ReadAllText(path), ScheduleJson.Options)
     ?? throw new InvalidDataException($"Expected content in '{path}'.");
 
-static BenchmarkRow Measure(Dataset dataset, int trial, string algorithm, Func<SchedulingProblem, SolveResult> solve)
+static BenchmarkRow Measure(Dataset dataset, int trial, string algorithm, TimeSpan budget)
 {
     var start = Stopwatch.GetTimestamp();
-    var result = solve(dataset.Problem);
+    HybridResult? hybrid = null;
+    var result = algorithm switch
+    {
+        "greedy" => GreedyScheduler.Solve(dataset.Problem),
+        "cp-sat" => CpSatScheduler.Solve(dataset.Problem, budget),
+        "cp-sat-budgeted" => CpSatScheduler.SolveBudgeted(dataset.Problem, budget),
+        "hybrid" => (hybrid = HybridScheduler.Solve(dataset.Problem, budget)).Selected,
+        _ => throw new ArgumentOutOfRangeException(nameof(algorithm))
+    };
     var elapsed = Stopwatch.GetElapsedTime(start);
     var quality = result.Validation?.Quality;
     var required = dataset.Problem.Shifts.Sum(shift => shift.Requirements.Sum(requirement => (long)requirement.Count));
@@ -91,7 +112,7 @@ static BenchmarkRow Measure(Dataset dataset, int trial, string algorithm, Func<S
     return new(dataset.Name, dataset.Seed, dataset.Problem.Members.Count, dataset.Problem.Shifts.Count, trial,
         algorithm, result.Status, elapsed.TotalMilliseconds, quality?.FilledPositions ?? 0, required,
         result.Validation?.Issues.Count, quality?.WorkloadRangeMinutes, quality?.PreferencePoints,
-        comparableObjective, result.Solver);
+        comparableObjective, hybrid?.SolverStatistics ?? result.Solver, hybrid?.Source, hybrid?.SolverStatus, hybrid?.ProvenOptimal);
 }
 
 internal sealed record BenchmarkSettings(int Trials, double SolverSeconds, int[] Seeds, ProblemSize[] Sizes, string[] Examples);
@@ -101,4 +122,5 @@ internal sealed record Dataset(string Name, int? Seed, SchedulingProblem Problem
 internal sealed record BenchmarkRow(
     string Dataset, int? Seed, int Members, int Shifts, int Trial, string Algorithm, ScheduleStatus Status,
     double ElapsedMilliseconds, long FilledPositions, long RequiredPositions, int? ValidationIssues,
-    long? WorkloadRangeMinutes, long? PreferencePoints, long? ComparableObjective, SolverStatistics? Solver);
+    long? WorkloadRangeMinutes, long? PreferencePoints, long? ComparableObjective, SolverStatistics? Solver,
+    SolutionSource? SolutionSource, ScheduleStatus? CpSatStatus, bool? ProvenOptimal);

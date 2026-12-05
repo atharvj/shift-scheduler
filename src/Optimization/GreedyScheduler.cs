@@ -4,15 +4,18 @@ namespace ShiftScheduler.Optimization;
 
 public static class GreedyScheduler
 {
-    public static SolveResult Solve(SchedulingProblem problem)
+    public static SolveResult Solve(SchedulingProblem problem) => SolveCancellable(problem, CancellationToken.None);
+
+    internal static SolveResult SolveCancellable(SchedulingProblem problem, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var issues = ProblemValidator.Validate(problem);
         if (issues.Count > 0)
         {
             return new(ScheduleStatus.InvalidInput, [], issues);
         }
 
-        var demands = StaffingDemand.FromProblem(problem).OrderBy(demand => demand.Candidates.Count)
+        var demands = StaffingDemand.FromProblem(problem, cancellationToken).OrderBy(demand => demand.Candidates.Count)
             .ThenBy(demand => demand.Shift.Start)
             .ThenBy(demand => demand.Shift.Id, StringComparer.Ordinal)
             .ThenBy(demand => demand.Requirement.Role, StringComparer.Ordinal);
@@ -22,6 +25,7 @@ public static class GreedyScheduler
 
         foreach (var demand in demands)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var shift = demand.Shift;
             var selected = demand.Candidates
                 .Where(member => !assignedShifts[member.Id].Any(other => shift.Start < other.End && other.Start < shift.End))

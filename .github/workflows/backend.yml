@@ -1,0 +1,80 @@
+name: Backend validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite:
+    name: .NET and SQLite integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore ShiftScheduler.slnx --locked-mode
+      - run: dotnet build ShiftScheduler.slnx -c Release --no-restore
+      - run: dotnet test --solution ShiftScheduler.slnx -c Release --no-build --no-restore
+      - run: dotnet format whitespace ShiftScheduler.slnx --no-restore --verify-no-changes
+      - name: Verify the SQLite migration snapshot and audit NuGet
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project src/Api --context SqliteSchedulingDbContext --configuration Release --no-build
+          dotnet package list --project ShiftScheduler.slnx --vulnerable --include-transitive --no-restore --format json > "$RUNNER_TEMP/audit.json"
+          jq -e '[.projects[] | .frameworks[]? | (.topLevelPackages[]?, .transitivePackages[]?) | .vulnerabilities[]?] | length == 0' "$RUNNER_TEMP/audit.json"
+
+  sql-server:
+    name: SQL Server 2025 Developer integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore ShiftScheduler.slnx --locked-mode
+      - run: dotnet build tests/Api.Tests -c Release --no-restore
+      - name: Verify the SQL Server migration snapshot
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project src/Api --context SqlServerSchedulingDbContext --configuration Release --no-build
+      - name: Start SQL Server Developer on Linux x86-64
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "x86_64"
+          sql_password="Ss_$(openssl rand -hex 24)!"
+          echo "::add-mask::$sql_password"
+          docker run --detach --rm --name scheduling-ci-sql-server \
+            --publish 127.0.0.1:1433:1433 \
+            --env ACCEPT_EULA=Y --env MSSQL_PID=Developer --env MSSQL_SA_PASSWORD="$sql_password" \
+            mcr.microsoft.com/mssql/server:2025-CU9-GDR1-ubuntu-24.04
+          ready=false
+          for attempt in {1..60}; do
+            if docker exec scheduling-ci-sql-server /opt/mssql-tools18/bin/sqlcmd -S localhost -C -U sa -P "$sql_password" -l 3 -b \
+                -Q "SET NOCOUNT ON; IF CAST(SERVERPROPERTY('Edition') AS nvarchar(128)) NOT LIKE '%Developer%' THROW 50000, 'Expected Developer edition', 1; SELECT @@VERSION;"; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = true
+          echo "SHIFT_SCHEDULER_SQLSERVER_TEST_CONNECTION=Server=127.0.0.1,1433;Database=master;User ID=sa;Password=$sql_password;Encrypt=True;TrustServerCertificate=True" >> "$GITHUB_ENV"
+      - name: Run the SQL Server integration suite
+        env:
+          SHIFT_SCHEDULER_TEST_PROVIDER: SqlServer
+        run: dotnet test --project tests/Api.Tests/ShiftScheduler.Api.Tests.csproj -c Release --no-build --no-restore
+      - name: Stop SQL Server
+        if: always()
+        run: docker rm -f scheduling-ci-sql-server || true

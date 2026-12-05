@@ -4,12 +4,13 @@ namespace ShiftScheduler.Optimization;
 
 internal sealed record StaffingDemand(Shift Shift, RoleRequirement Requirement, IReadOnlyList<Member> Candidates)
 {
-    internal static StaffingDemand[] FromProblem(SchedulingProblem problem)
+    internal static StaffingDemand[] FromProblem(SchedulingProblem problem, CancellationToken cancellationToken)
     {
         var availability = problem.Members.ToDictionary(member => member.Id, MergeAvailability, StringComparer.Ordinal);
         var demands = new List<StaffingDemand>();
         foreach (var shift in problem.Shifts)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var available = problem.Members.Where(member =>
                 availability[member.Id].Any(window => window.Start <= shift.Start && window.End >= shift.End)).ToArray();
             foreach (var requirement in shift.Requirements)

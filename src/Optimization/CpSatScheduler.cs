@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Google.OrTools.Sat;
 using ShiftScheduler.Scheduling;
 
@@ -9,15 +10,26 @@ public static class CpSatScheduler
     public static readonly TimeSpan MaximumSolveTime = TimeSpan.FromMinutes(5);
     public const int RandomSeed = 1;
 
-    public static SolveResult Solve(SchedulingProblem problem, TimeSpan? solveTime = null)
+    public static SolveResult Solve(SchedulingProblem problem, TimeSpan? solveTime = null) =>
+        SolveCore(problem, solveTime ?? DefaultSolveTime, null, null, CancellationToken.None);
+
+    public static SolveResult SolveBudgeted(SchedulingProblem problem, TimeSpan budget) =>
+        SolveWithinBudget(problem, budget, null, CancellationToken.None);
+
+    internal static SolveResult SolveWithinBudget(SchedulingProblem problem, TimeSpan budget,
+        IReadOnlyList<Assignment>? hint, CancellationToken cancellationToken) =>
+        SolveCore(problem, budget, hint, Stopwatch.GetTimestamp(), cancellationToken);
+
+    private static SolveResult SolveCore(SchedulingProblem problem, TimeSpan limit,
+        IReadOnlyList<Assignment>? hint, long? started, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var issues = ProblemValidator.Validate(problem);
         if (issues.Count > 0)
         {
             return new(ScheduleStatus.InvalidInput, [], issues);
         }
 
-        var limit = solveTime ?? DefaultSolveTime;
         if (limit <= TimeSpan.Zero || limit > MaximumSolveTime)
         {
             return new(ScheduleStatus.InvalidInput, [],
@@ -25,10 +37,17 @@ public static class CpSatScheduler
         }
 
         var model = new CpModel();
-        var demands = StaffingDemand.FromProblem(problem);
+        var demands = StaffingDemand.FromProblem(problem, cancellationToken);
+        var hinted = hint?.ToHashSet();
         var choicesByMember = problem.Members.ToDictionary(member => member.Id, _ => new List<Choice>(), StringComparer.Ordinal);
         foreach (var demand in demands)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (started is long start && Stopwatch.GetElapsedTime(start) >= limit)
+            {
+                return BudgetExpired();
+            }
+
             var variables = new List<BoolVar>(demand.Candidates.Count);
             foreach (var member in demand.Candidates)
             {
@@ -36,6 +55,10 @@ public static class CpSatScheduler
                 var variable = model.NewBoolVar($"assign_{model.Model.Variables.Count}");
                 choicesByMember[member.Id].Add(new(assignment, demand.Shift, variable, member.PreferenceFor(demand.Shift.Id)));
                 variables.Add(variable);
+                if (hinted is not null)
+                {
+                    model.AddHint(variable, hinted.Contains(assignment) ? 1 : 0);
+                }
             }
 
             model.Add(LinearExpr.Sum(variables) == demand.Requirement.Count);
@@ -47,6 +70,12 @@ public static class CpSatScheduler
         var preferences = new List<LinearExpr>();
         foreach (var choices in choicesByMember.Values)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (started is long start && Stopwatch.GetElapsedTime(start) >= limit)
+            {
+                return BudgetExpired();
+            }
+
             var intervals = choices.Select(choice => model.NewOptionalFixedSizeIntervalVar(
                 (choice.Shift.Start - origin).Ticks / TimeSpan.TicksPerMinute,
                 choice.Shift.DurationMinutes, choice.Selected, $"work_{choice.Selected.Index}")).ToArray();
@@ -74,13 +103,19 @@ public static class CpSatScheduler
         model.Minimize((highestLoad - lowestLoad) * ScheduleQuality.FairnessWeight(positions) -
             LinearExpr.Sum(preferences));
 
+        var searchLimit = started is long modelStarted ? limit - Stopwatch.GetElapsedTime(modelStarted) : limit;
+        if (searchLimit <= TimeSpan.Zero)
+        {
+            return BudgetExpired();
+        }
+
         using var solver = new CpSolver
         {
             StringParameters = FormattableString.Invariant(
-                $"max_time_in_seconds:{limit.TotalSeconds:R} num_search_workers:1 random_seed:{RandomSeed}")
+                $"max_time_in_seconds:{searchLimit.TotalSeconds:R} num_search_workers:1 random_seed:{RandomSeed}")
         };
 
-        var status = solver.Solve(model);
+        var status = RunNative(solver, model, cancellationToken);
         return status switch
         {
             CpSolverStatus.Optimal or CpSolverStatus.Feasible =>
@@ -94,6 +129,32 @@ public static class CpSatScheduler
                 [new("solver_model", $"CP-SAT returned {status}. {model.Validate()}")],
                 Solver: Statistics(solver, hasSolution: false))
         };
+    }
+
+    internal static SolveResult BudgetExpired() => new(ScheduleStatus.Unknown, [],
+        [new("budget_exhausted", "The scheduling budget expired before native search could start.")]);
+
+    private static CpSolverStatus RunNative(CpSolver solver, CpModel model, CancellationToken cancellationToken)
+    {
+        if (!cancellationToken.CanBeCanceled)
+        {
+            return solver.Solve(model);
+        }
+
+        // Repeat the stop signal if cancellation races with the native wrapper's initialization.
+        var stop = new Timer(_ => solver.StopSearch());
+        try
+        {
+            using var registration = cancellationToken.Register(() => stop.Change(0, 10));
+            cancellationToken.ThrowIfCancellationRequested();
+            var result = solver.Solve(model);
+            cancellationToken.ThrowIfCancellationRequested();
+            return result;
+        }
+        finally
+        {
+            stop.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        }
     }
 
     private static SolveResult ReadSchedule(SchedulingProblem problem, IEnumerable<Choice> choices, CpSolver solver, CpSolverStatus status)

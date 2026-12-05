@@ -41,3 +41,55 @@ dotnet run --project benchmarks -c Release --no-build -- benchmarks/settings.jso
 ```
 
 The [configuration](settings.json) pins trial counts, problem sizes, fixture paths, seeds and the time limit. [SyntheticProblems.cs](SyntheticProblems.cs) defines the generator. A run writes JSON to standard output so new measurements can be saved without overwriting the reference results.
+
+## Milestone 2 hybrid and backend results
+
+A second run reused the same datasets, seeds, and three trials per algorithm. Four modes produced 120 observations. The original CP-SAT mode retained its 1.5-second native search limit. The overall-budget CP-SAT and hybrid modes both deducted model preparation from the same 1.5-second budget. Hybrid also deducted the greedy pass. Timings include cleanup and result validation, so the recorded wall time can slightly exceed the search budget. Algorithm order rotated across trials.
+
+Across the 24 runs of feasible inputs per mode, hybrid returned 24 complete validated schedules. Greedy and each standalone CP-SAT mode returned 21 each. Greedy missed one position in all three greedy-trap trials. Both standalone CP-SAT modes returned unknown in all three trials of seed 52487 at 100 × 200. Hybrid retained a validated 400/400 greedy solution on that dataset. All three CP-SAT modes proved infeasibility on both impossible fixtures.
+
+The objective is minimized. The table shows medians, with an em dash where no complete candidate was returned. Hybrid improved the objective over the equally budgeted CP-SAT mode on 30 × 60 seed 1729. It kept the greedy objective on 30 × 60 seed 52487 even though the hinted search found a feasible result. On both 100 × 200 seeds the hinted search itself returned unknown in every trial. Unhinted CP-SAT found a feasible result on seed 1729, and hybrid kept the better greedy schedule. Greedy produced the same outcome as hybrid on three of the six seeded datasets and ran faster throughout. On the two small datasets hybrid and both CP-SAT baselines proved the same optima.
+
+### Synthetic scheduling objective
+
+| Members × shifts | Seed | Greedy | CP-SAT | CP-SAT, overall budget | Hybrid | Hybrid selected source |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 10 × 20 | 1729 | 28,970 | 21,710 | 21,710 | 21,710 | CP-SAT 3/3 |
+| 10 × 20 | 52487 | 21,711 | 12,632 | 12,632 | 12,632 | CP-SAT 3/3 |
+| 30 × 60 | 1729 | 48,547 | 43,021 | 15,950 | 5,113 | CP-SAT 3/3 |
+| 30 × 60 | 52487 | 37,734 | 43,058 | 43,058 | 37,734 | Greedy 3/3 |
+| 100 × 200 | 1729 | 143,280 | 251,020 | 251,020 | 143,280 | Greedy 3/3 |
+| 100 × 200 | 52487 | 89,229 | — | — | 89,229 | Greedy 3/3 |
+
+### Median scheduling latency in milliseconds
+
+| Members × shifts | Seed | Greedy | CP-SAT | CP-SAT, overall budget | Hybrid |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 × 20 | 1729 | 0.801 | 94.922 | 94.788 | 70.092 |
+| 10 × 20 | 52487 | 0.110 | 124.188 | 123.207 | 106.570 |
+| 30 × 60 | 1729 | 0.379 | 1,502.325 | 1,501.784 | 1,501.611 |
+| 30 × 60 | 52487 | 0.356 | 1,501.720 | 1,503.095 | 1,507.666 |
+| 100 × 200 | 1729 | 4.157 | 1,525.725 | 1,511.578 | 1,508.783 |
+| 100 × 200 | 52487 | 4.242 | 1,527.387 | 1,509.147 | 1,509.147 |
+
+### SQLite API measurements
+
+| Submission pattern | Jobs | Median HTTP submission, ms | Median observed completion, ms | Median queue wait, ms | Median worker time, ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| sequential | 3 | 6.83 | 165.25 | 132.00 | 16.00 |
+| concurrent | 4 | 390.84 | 818.59 | 625.00 | 20.50 |
+
+The workload report took a median of **0.989 ms over HTTP**. A direct SQLite query took a median of **0.028 ms**. Both paths ran 30 times. The direct query plan used indexes for the period roster, members, draft assignments and shifts, and a temporary B-tree for report sorting.
+
+The API measurements used loopback Kestrel and SQLite on the same Apple M2 Pro, with 10 registrants and 20 shifts per period, two positions per shift, and a 500 ms scheduling budget. A warmup preceded three sequential submissions and one four-request burst across different periods. All seven jobs filled 40/40 positions and the persisted worker time intervals did not overlap. Completion was observed by polling at 20 ms intervals. The burst increased both submission and queueing time. These measurements describe this one local workload. SQL Server query performance awaits a live SQL Server run.
+
+### Reproduce Milestone 2
+
+```sh
+dotnet restore ShiftScheduler.slnx --locked-mode
+dotnet build ShiftScheduler.slnx -c Release --no-restore --disable-build-servers -m:1
+dotnet run --project benchmarks -c Release --no-build -- benchmarks/settings.json --hybrid > /tmp/shift-scheduler-hybrid.json
+python3 scripts/measure-backend.py > /tmp/shift-scheduler-backend.json
+```
+
+The [scheduler results](milestone-2-scheduling-results.json) preserve coverage, constraint issues, fairness, preferences, both solver and selection statuses, objective bounds and runtime. The [backend results](milestone-2-backend-results.json) preserve timing and state for each synthetic job, 60 workload-query timings, and the SQLite query plan.

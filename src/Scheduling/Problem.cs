@@ -51,8 +51,8 @@ public sealed record SolveResult(
 public sealed record SolverStatistics(
     double WallTimeMilliseconds,
     long Branches,
-    double? ObjectiveValue,
-    double? BestObjectiveBound);
+    double? ObjectiveValue = null,
+    double? BestObjectiveBound = null);
 
 public sealed record ScheduleQuality(
     long FilledPositions,
