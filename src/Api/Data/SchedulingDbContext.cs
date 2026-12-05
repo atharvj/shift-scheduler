@@ -89,6 +89,7 @@ public abstract class SchedulingDbContext(DbContextOptions options) : IdentityUs
             table.ToTable(t => t.HasCheckConstraint("CK_Shifts_Time", "[StartMinute] < [EndMinute]"));
             table.HasAlternateKey(row => new { row.OrganizationId, row.PeriodId, row.Id });
             table.Property(row => row.Name).HasMaxLength(120);
+            table.Property(row => row.OriginalName).HasMaxLength(120);
             table.HasOne<SchedulingPeriod>().WithMany().HasForeignKey(row => new { row.OrganizationId, row.PeriodId })
                 .HasPrincipalKey(row => new { row.OrganizationId, row.Id }).OnDelete(DeleteBehavior.NoAction);
         });

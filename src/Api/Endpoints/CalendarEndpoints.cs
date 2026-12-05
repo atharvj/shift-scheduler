@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using ShiftScheduler.Api.Data;
+using ShiftScheduler.Api.Jobs;
 
 namespace ShiftScheduler.Api.Endpoints;
 
@@ -43,11 +44,20 @@ internal static class CalendarEndpoints
                 equals new { shift.OrganizationId, shift.PeriodId, ShiftId = shift.Id }
             join member in db.Members on new { assignment.OrganizationId, assignment.MemberId }
                 equals new { member.OrganizationId, MemberId = member.Id }
-            select new { shift.Id, shift.Name, shift.StartMinute, shift.EndMinute, publication.PublishedAt, Member = member.Name, assignment.Role }
+            select new { shift.Id, Name = shift.OriginalName ?? shift.Name, publication.JobId, publication.PublishedAt, Member = member.Name, assignment.Role }
         ).ToArrayAsync(token);
 
-        var events = rows.GroupBy(row => new { row.Id, row.Name, row.StartMinute, row.EndMinute, row.PublishedAt })
-            .OrderBy(group => group.Key.StartMinute).ThenBy(group => group.Key.Id);
+        var jobIds = rows.Select(row => row.JobId).Distinct().ToArray();
+        var stored = await db.Jobs.Where(row => row.OrganizationId == organizationId && jobIds.Contains(row.Id))
+            .Select(row => new { row.Id, row.InputJson }).ToArrayAsync(token);
+        var snapshots = stored.ToDictionary(row => row.Id, row => ProblemSnapshot.Deserialize(row.InputJson).Shifts
+            .ToDictionary(shift => Guid.Parse(shift.Id)));
+        var events = rows.Select(row =>
+        {
+            var shift = snapshots[row.JobId][row.Id];
+            return new { row.Id, Name = shift.Name ?? row.Name, shift.Start, shift.End, row.PublishedAt, row.Member, row.Role };
+        }).GroupBy(row => new { row.Id, row.Name, row.Start, row.End, row.PublishedAt })
+            .OrderBy(group => group.Key.Start).ThenBy(group => group.Key.Id);
         var result = new StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Shift Scheduler//Published Schedule//EN\r\nCALSCALE:GREGORIAN\r\n");
         foreach (var group in events)
         {
@@ -61,8 +71,8 @@ internal static class CalendarEndpoints
             result.Append("BEGIN:VEVENT\r\n");
             AddLine(result, $"UID:{uid}@shift-scheduler");
             AddLine(result, $"DTSTAMP:{Utc(DateTimeOffset.FromUnixTimeMilliseconds(shift.PublishedAt))}");
-            AddLine(result, $"DTSTART:{Utc(ApiInput.FromMinute(shift.StartMinute))}");
-            AddLine(result, $"DTEND:{Utc(ApiInput.FromMinute(shift.EndMinute))}");
+            AddLine(result, $"DTSTART:{Utc(shift.Start)}");
+            AddLine(result, $"DTEND:{Utc(shift.End)}");
             AddLine(result, $"SUMMARY:{Escape(shift.Name)}");
             AddLine(result, $"DESCRIPTION:{Escape(roles)}");
             result.Append("END:VEVENT\r\n");

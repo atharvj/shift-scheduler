@@ -140,7 +140,7 @@ internal static class RevisionEndpoints
         ApiInput.SetRevision(http.Response, nextRevision);
         var assignments = request.Assignments.Select(row => new DraftAssignmentResponse(row.MemberId, row.ShiftId, row.Role)).ToArray();
         return Results.Created($"{PeriodEndpoints.PeriodUrl(organizationId, periodId)}/revisions/{job.Id}",
-            new DraftResponse(job.Id, nextRevision, DateTimeOffset.FromUnixTimeMilliseconds(stamp), assignments, validation.Quality));
+            new DraftResponse(job.Id, nextRevision, DateTimeOffset.FromUnixTimeMilliseconds(stamp), assignments, validation.Quality, ProblemSnapshot.DescribeShifts(snapshot)));
     }
 
     private static async Task<IResult> ListRevisions(Guid organizationId, Guid periodId, ClaimsPrincipal user, SchedulingDbContext db,
@@ -177,14 +177,15 @@ internal static class RevisionEndpoints
         if (draft is null) return Results.NotFound();
 
         var assignments = await JobEndpoints.ReadAssignmentsAsync(db, draft, null, token);
-        var validation = await JobEndpoints.ValidateDraftAsync(db, draft, assignments, token);
+        var snapshot = await ProblemSnapshot.ReadStoredAsync(db, draft, token);
+        var validation = JobEndpoints.ValidateDraft(snapshot, assignments);
         if (!validation.IsValid)
         {
             return Results.Problem(statusCode: 409, title: "Stored assignments no longer pass validation");
         }
 
         return Results.Ok(new DraftResponse(jobId, draft.InputRevision, DateTimeOffset.FromUnixTimeMilliseconds(draft.CreatedAt),
-            assignments, validation.Quality));
+            assignments, validation.Quality, await ProblemSnapshot.DescribeShiftsAsync(db, draft, snapshot, token)));
     }
 
     private static async Task<IResult> ReadLocks(Guid organizationId, Guid periodId, ClaimsPrincipal user, HttpResponse response,

@@ -562,6 +562,10 @@ namespace ShiftScheduler.Api.Data.Migrations.Sqlite
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("OriginalName")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("PeriodId")
                         .HasColumnType("TEXT");
 
@@ -620,6 +624,9 @@ namespace ShiftScheduler.Api.Data.Migrations.Sqlite
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Count")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsRetired")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("OrganizationId", "PeriodId", "ShiftId", "Role");

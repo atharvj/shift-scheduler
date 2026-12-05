@@ -20,7 +20,8 @@ public sealed record Shift(
     string Id,
     DateTimeOffset Start,
     DateTimeOffset End,
-    IReadOnlyList<RoleRequirement> Requirements)
+    IReadOnlyList<RoleRequirement> Requirements,
+    string? Name = null)
 {
     public long DurationMinutes => (End - Start).Ticks / TimeSpan.TicksPerMinute;
 }

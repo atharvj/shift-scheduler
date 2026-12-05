@@ -1,12 +1,13 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using ShiftScheduler.Api.Data;
+using ShiftScheduler.Api.Jobs;
 
 namespace ShiftScheduler.Api.Endpoints;
 
 public sealed record PublishRequest(Guid JobId);
 public sealed record PublicationResponse(Guid Id, Guid JobId, Guid InputRevision, DateTimeOffset PublishedAt,
-    IReadOnlyList<DraftAssignmentResponse> Assignments);
+    IReadOnlyList<DraftAssignmentResponse> Assignments, IReadOnlyList<ShiftResponse> Shifts);
 
 internal static class PublicationEndpoints
 {
@@ -40,18 +41,20 @@ internal static class PublicationEndpoints
         }
 
         var assignments = await JobEndpoints.ReadAssignmentsAsync(db, draft, null, token);
-        if (!(await JobEndpoints.ValidateDraftAsync(db, draft, assignments, token)).IsValid)
+        var snapshot = await ProblemSnapshot.ReadStoredAsync(db, draft, token);
+        if (!JobEndpoints.ValidateDraft(snapshot, assignments).IsValid)
         {
             return Results.Problem(statusCode: 409, title: "The draft failed validation",
                 detail: "Generate a new draft and review its coverage before publishing.");
         }
 
+        var shifts = await ProblemSnapshot.DescribeShiftsAsync(db, draft, snapshot, token);
         var published = await db.Publications.SingleOrDefaultAsync(row => row.OrganizationId == organizationId &&
             row.PeriodId == periodId && row.JobId == draft.JobId, token);
         if (published is not null)
         {
             await transaction.CommitAsync(token);
-            return Results.Ok(Response(published, draft, assignments));
+            return Results.Ok(Response(published, draft, assignments, shifts));
         }
 
         var lastPublication = await db.Publications.Where(row => row.OrganizationId == organizationId && row.PeriodId == periodId)
@@ -67,7 +70,7 @@ internal static class PublicationEndpoints
         db.Publications.Add(published);
         await db.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
-        return Results.Created($"{PeriodEndpoints.PeriodUrl(organizationId, periodId)}/published", Response(published, draft, assignments));
+        return Results.Created($"{PeriodEndpoints.PeriodUrl(organizationId, periodId)}/published", Response(published, draft, assignments, shifts));
     }
 
     private static async Task<IResult> ReadPublished(Guid organizationId, Guid periodId, ClaimsPrincipal user,
@@ -88,10 +91,17 @@ internal static class PublicationEndpoints
 
         var draft = await db.Drafts.SingleAsync(row => row.OrganizationId == org && row.PeriodId == period && row.JobId == latest.JobId, token);
         var assignments = await JobEndpoints.ReadAssignmentsAsync(db, draft, memberId, token);
-        return Response(latest, draft, assignments);
+        var snapshot = await ProblemSnapshot.ReadStoredAsync(db, draft, token);
+        var shifts = await ProblemSnapshot.DescribeShiftsAsync(db, draft, snapshot, token);
+        if (memberId.HasValue)
+        {
+            var assigned = assignments.Select(row => row.ShiftId).ToHashSet();
+            shifts = shifts.Where(shift => assigned.Contains(shift.Id)).ToArray();
+        }
+        return Response(latest, draft, assignments, shifts);
     }
 
     private static PublicationResponse Response(PublishedSchedule publication, ScheduleDraft draft,
-        IReadOnlyList<DraftAssignmentResponse> assignments) =>
-        new(publication.Id, publication.JobId, draft.InputRevision, DateTimeOffset.FromUnixTimeMilliseconds(publication.PublishedAt), assignments);
+        IReadOnlyList<DraftAssignmentResponse> assignments, IReadOnlyList<ShiftResponse> shifts) =>
+        new(publication.Id, publication.JobId, draft.InputRevision, DateTimeOffset.FromUnixTimeMilliseconds(publication.PublishedAt), assignments, shifts);
 }

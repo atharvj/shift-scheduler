@@ -22,6 +22,10 @@ internal static class PeriodEndpoints
         periods.MapPost("/{periodId:guid}/shifts", DefineShift).WithTags("Shifts")
             .WithDescription("Requires the latest period ETag in the If-Match header.")
             .Produces<ShiftResponse>(201).ProducesValidationProblem().ProducesProblem(404).ProducesProblem(412).ProducesProblem(428);
+        periods.MapPut("/{periodId:guid}/shifts/{shiftId:guid}", UpdateShift).WithTags("Shifts")
+            .WithDescription("Requires the latest period ETag. Published schedules retain their original shift details.")
+            .Produces<ShiftResponse>().ProducesValidationProblem().ProducesProblem(404).ProducesProblem(409)
+            .ProducesProblem(412).ProducesProblem(428);
         periods.MapGet("/{periodId:guid}/members/{memberId:guid}/availability", ReadAvailability).WithTags("Availability")
             .Produces<AvailabilityResponse>().ProducesProblem(404);
         periods.MapPut("/{periodId:guid}/members/{memberId:guid}/availability", SubmitAvailability).WithTags("Availability")
@@ -106,7 +110,7 @@ internal static class PeriodEndpoints
     {
         var shifts = await db.Shifts.Where(row => row.OrganizationId == period.OrganizationId && row.PeriodId == period.Id)
             .OrderBy(row => row.StartMinute).ThenBy(row => row.Id).ToArrayAsync(token);
-        var requirements = await db.Requirements.Where(row => row.OrganizationId == period.OrganizationId && row.PeriodId == period.Id)
+        var requirements = await db.Requirements.Where(row => row.OrganizationId == period.OrganizationId && row.PeriodId == period.Id && !row.IsRetired)
             .OrderBy(row => row.Role).ToArrayAsync(token);
         var roles = requirements.ToLookup(row => row.ShiftId, row => new RoleRequirement(row.Role, row.Count));
         return new(period.Id, period.Name, period.Revision, shifts.Select(row => ToShiftResponse(row, roles[row.Id])).ToArray());
@@ -126,7 +130,7 @@ internal static class PeriodEndpoints
             return Results.NotFound();
         }
 
-        var requirements = await db.Requirements.Where(row => row.OrganizationId == organizationId && row.PeriodId == periodId && row.ShiftId == shiftId)
+        var requirements = await db.Requirements.Where(row => row.OrganizationId == organizationId && row.PeriodId == periodId && row.ShiftId == shiftId && !row.IsRetired)
             .OrderBy(row => row.Role).Select(row => new RoleRequirement(row.Role, row.Count)).ToArrayAsync(token);
         return Results.Ok(ToShiftResponse(shift, requirements));
     }
@@ -142,13 +146,7 @@ internal static class PeriodEndpoints
         {
             return missingRevision;
         }
-        if (!ApiInput.ValidName(request.Name) || !ApiInput.ValidWindow(request.Start, request.End) ||
-            request.End - request.Start > TimeSpan.FromDays(7) || request.Requirements is not { Count: > 0 and <= 12 } ||
-            request.Requirements.Any(role => role is null || !ApiInput.ValidRole(role.Role) || role.Count is < 1 or > MaxMembers) ||
-            request.Requirements.Select(role => role.Role).Distinct(StringComparer.Ordinal).Count() != request.Requirements.Count)
-        {
-            return ApiInput.Invalid("shift", "Use a name, a whole-minute interval up to seven days, and 1 to 12 distinct staffing roles with counts of 1 to 250.");
-        }
+        if (ValidateShift(request) is { } invalid) return invalid;
 
         var revision = Guid.NewGuid();
         await using var transaction = await db.Database.BeginTransactionAsync(token);
@@ -185,6 +183,80 @@ internal static class PeriodEndpoints
         await transaction.CommitAsync(token);
         ApiInput.SetRevision(http.Response, revision);
         return Results.Created($"{PeriodUrl(organizationId, periodId)}/shifts/{shift.Id}", ToShiftResponse(shift, request.Requirements));
+    }
+
+    private static async Task<IResult> UpdateShift(Guid organizationId, Guid periodId, Guid shiftId, DefineShiftRequest request,
+        ClaimsPrincipal user, HttpContext http, SchedulingDbContext db, CancellationToken token)
+    {
+        if (await db.OwnedPeriod(user, organizationId, periodId, token) is null) return Results.NotFound();
+        if (ApiInput.ReadRevision(http.Request, out var expected) is { } missingRevision) return missingRevision;
+        if (ValidateShift(request) is { } invalid) return invalid;
+
+        var revision = Guid.NewGuid();
+        await using var transaction = await db.Database.BeginTransactionAsync(token);
+        if (await db.AtRevision(organizationId, periodId, expected)
+            .ExecuteUpdateAsync(rows => rows.SetProperty(row => row.Revision, revision), token) != 1)
+        {
+            return ApiInput.StaleRevision();
+        }
+
+        var shift = await db.Shifts.SingleOrDefaultAsync(row =>
+            row.OrganizationId == organizationId && row.PeriodId == periodId && row.Id == shiftId, token);
+        if (shift is null) return Results.NotFound();
+
+        var existing = await db.Requirements.Where(row =>
+            row.OrganizationId == organizationId && row.PeriodId == periodId && row.ShiftId == shiftId).ToArrayAsync(token);
+        var start = ApiInput.Minute(request.Start);
+        var end = ApiInput.Minute(request.End);
+        var active = existing.Where(row => !row.IsRetired).Select(row => new RoleRequirement(row.Role, row.Count)).ToHashSet();
+        if ((start != shift.StartMinute || end != shift.EndMinute || !active.SetEquals(request.Requirements)) &&
+            await db.AssignmentLocks.AnyAsync(row =>
+                row.OrganizationId == organizationId && row.PeriodId == periodId && row.ShiftId == shiftId, token))
+        {
+            return Results.Problem(statusCode: 409, detail: "Unlock this shift's assignments before changing its time or staffing.");
+        }
+
+        var name = request.Name.Trim();
+        if (name != shift.Name)
+        {
+            // Earlier job snapshots did not store a display name.
+            shift.OriginalName ??= shift.Name;
+            shift.Name = name;
+        }
+        shift.StartMinute = start;
+        shift.EndMinute = end;
+
+        var requested = request.Requirements.ToDictionary(row => row.Role, row => row.Count, StringComparer.Ordinal);
+        foreach (var requirement in existing)
+        {
+            // Historical assignments still reference these role rows.
+            requirement.IsRetired = !requested.Remove(requirement.Role, out var count);
+            if (!requirement.IsRetired) requirement.Count = count;
+        }
+        db.Requirements.AddRange(requested.Select(role => new StaffingRequirement
+        {
+            OrganizationId = organizationId,
+            PeriodId = periodId,
+            ShiftId = shiftId,
+            Role = role.Key,
+            Count = role.Value
+        }));
+        await db.SaveChangesAsync(token);
+        await transaction.CommitAsync(token);
+        ApiInput.SetRevision(http.Response, revision);
+        return Results.Ok(ToShiftResponse(shift, request.Requirements));
+    }
+
+    private static IResult? ValidateShift(DefineShiftRequest request)
+    {
+        if (!ApiInput.ValidName(request.Name) || !ApiInput.ValidWindow(request.Start, request.End) ||
+            request.End - request.Start > TimeSpan.FromDays(7) || request.Requirements is not { Count: > 0 and <= 12 } ||
+            request.Requirements.Any(role => role is null || !ApiInput.ValidRole(role.Role) || role.Count is < 1 or > MaxMembers) ||
+            request.Requirements.Select(role => role.Role).Distinct(StringComparer.Ordinal).Count() != request.Requirements.Count)
+        {
+            return ApiInput.Invalid("shift", "Use a name, a whole-minute interval up to seven days, and 1 to 12 distinct staffing roles with counts of 1 to 250.");
+        }
+        return null;
     }
 
     private static ShiftResponse ToShiftResponse(ShiftDefinition shift, IEnumerable<RoleRequirement> requirements) =>

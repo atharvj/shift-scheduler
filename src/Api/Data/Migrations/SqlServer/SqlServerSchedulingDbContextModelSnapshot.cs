@@ -570,6 +570,10 @@ namespace ShiftScheduler.Api.Data.Migrations.SqlServer
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("OriginalName")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
                     b.Property<Guid>("PeriodId")
                         .HasColumnType("uniqueidentifier");
 
@@ -629,6 +633,9 @@ namespace ShiftScheduler.Api.Data.Migrations.SqlServer
 
                     b.Property<int>("Count")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsRetired")
+                        .HasColumnType("bit");
 
                     b.HasKey("OrganizationId", "PeriodId", "ShiftId", "Role");
 

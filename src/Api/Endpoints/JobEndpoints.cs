@@ -15,7 +15,7 @@ public sealed record JobResponse(Guid Id, JobState State, Guid InputRevision, st
     int? SolverWorkers, DateTimeOffset QueuedAt, DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt, ScheduleStatus? ResultStatus,
     ScheduleStatus? SolverStatus, SolutionSource Source, bool ProvenOptimal, IReadOnlyList<SchedulingIssue> Diagnostics,
     SolverStatistics? SolverStatistics, string? DraftUrl);
-public sealed record DraftResponse(Guid JobId, Guid InputRevision, DateTimeOffset CreatedAt, IReadOnlyList<DraftAssignmentResponse> Assignments, ScheduleQuality? Quality = null);
+public sealed record DraftResponse(Guid JobId, Guid InputRevision, DateTimeOffset CreatedAt, IReadOnlyList<DraftAssignmentResponse> Assignments, ScheduleQuality? Quality = null, IReadOnlyList<ShiftResponse>? Shifts = null);
 public sealed record DraftAssignmentResponse(Guid MemberId, Guid ShiftId, string Role);
 public sealed record WorkloadRow(Guid MemberId, string Name, long AssignmentCount, long AssignedMinutes);
 
@@ -212,14 +212,15 @@ internal static class JobEndpoints
             return Results.NotFound();
         }
         var assignments = await ReadAssignmentsAsync(db, draft, null, token);
-        var validation = await ValidateDraftAsync(db, draft, assignments, token);
+        var snapshot = await ProblemSnapshot.ReadStoredAsync(db, draft, token);
+        var validation = ValidateDraft(snapshot, assignments);
         if (!validation.IsValid)
         {
             return Results.Problem(statusCode: 409, title: "Stored assignments no longer pass validation");
         }
 
         return Results.Ok(new DraftResponse(draft.JobId, draft.InputRevision, DateTimeOffset.FromUnixTimeMilliseconds(draft.CreatedAt),
-            assignments, validation.Quality));
+            assignments, validation.Quality, await ProblemSnapshot.DescribeShiftsAsync(db, draft, snapshot, token)));
     }
 
     internal static Task<DraftAssignmentResponse[]> ReadAssignmentsAsync(SchedulingDbContext db, ScheduleDraft draft,
@@ -229,15 +230,9 @@ internal static class JobEndpoints
             .OrderBy(row => row.ShiftId).ThenBy(row => row.Role).ThenBy(row => row.MemberId)
             .Select(row => new DraftAssignmentResponse(row.MemberId, row.ShiftId, row.Role)).ToArrayAsync(token);
 
-    internal static async Task<ScheduleValidation> ValidateDraftAsync(SchedulingDbContext db, ScheduleDraft draft,
-        IReadOnlyList<DraftAssignmentResponse> assignments, CancellationToken token)
-    {
-        var snapshot = await PeriodJobs(db, draft.OrganizationId, draft.PeriodId).Where(row => row.Id == draft.JobId)
-            .Select(row => row.InputJson).SingleAsync(token);
-        var problem = JsonSerializer.Deserialize<SchedulingProblem>(snapshot, ScheduleJson.Options);
-        return ScheduleValidator.Validate(problem, assignments.Select(row =>
+    internal static ScheduleValidation ValidateDraft(SchedulingProblem problem, IReadOnlyList<DraftAssignmentResponse> assignments) =>
+        ScheduleValidator.Validate(problem, assignments.Select(row =>
             new Assignment(row.MemberId.ToString("D"), row.ShiftId.ToString("D"), row.Role)).ToArray());
-    }
 
     private static async Task<IResult> ReadWorkload(Guid organizationId, Guid periodId, ClaimsPrincipal user,
         SchedulingDbContext db, CancellationToken token)

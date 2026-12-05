@@ -55,9 +55,10 @@ public sealed class ShiftDefinition
     public Guid Id { get; init; }
     public Guid OrganizationId { get; init; }
     public Guid PeriodId { get; init; }
-    public required string Name { get; init; }
-    public long StartMinute { get; init; }
-    public long EndMinute { get; init; }
+    public required string Name { get; set; }
+    public string? OriginalName { get; set; }
+    public long StartMinute { get; set; }
+    public long EndMinute { get; set; }
 }
 
 public sealed class StaffingRequirement
@@ -66,7 +67,8 @@ public sealed class StaffingRequirement
     public Guid PeriodId { get; init; }
     public Guid ShiftId { get; init; }
     public required string Role { get; init; }
-    public int Count { get; init; }
+    public int Count { get; set; }
+    public bool IsRetired { get; set; }
 }
 
 public sealed class ShiftPreference
