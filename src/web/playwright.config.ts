@@ -30,6 +30,7 @@ export default defineConfig({
       ASPNETCORE_ENVIRONMENT: 'Development',
       DOTNET_ENVIRONMENT: 'Development',
       Authentication__EnableDevelopmentHeader: 'false',
+      Demo__EnableGuest: 'true',
       Database__Provider: 'Sqlite',
       Database__AutoMigrate: 'true',
       ConnectionStrings__Scheduling: `Data Source=${join(tmpdir(), `shift-scheduler-e2e-${process.pid}.db`)}`,

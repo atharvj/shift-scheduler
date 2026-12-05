@@ -166,8 +166,9 @@ test('anonymous and other signed-in accounts cannot access an organizer workspac
 });
 
 test('synthetic demo opens a completed schedule in desktop calendar and mobile list', async ({ page }) => {
-  await signUp(page, 'demo-organizer');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Open demo' }).click();
+  await expect(page.getByRole('button', { name: 'Exit demo' })).toBeVisible();
   await expect(page.getByText('Synthetic demo')).toBeVisible();
   await page.getByRole('button', { name: 'Generate schedule' }).click();
   await expect(page.getByRole('button', { name: 'Publish schedule' })).toBeEnabled();
@@ -210,4 +211,21 @@ test('keyboard users can skip navigation and reach the page content', async ({ p
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('main')).toBeFocused();
+});
+
+test('guest demos are isolated and cannot open a real workspace', async ({ page, browser }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open demo' }).click();
+  await expect(page.getByText('Synthetic demo')).toBeVisible();
+  const first = page.url();
+  expect((await write(page, 'POST', '/api/organizations', { name: 'Real team' })).status()).toBe(403);
+
+  const another = await browser.newPage({ baseURL: new URL(first).origin });
+  try {
+    await another.goto('/');
+    await another.getByRole('button', { name: 'Open demo' }).click();
+    await expect(another.getByText('Synthetic demo')).toBeVisible();
+    expect(another.url()).not.toBe(first);
+    expect((await another.request.get(new URL(first).pathname.replace('/organizations', '/api/organizations'))).status()).toBe(404);
+  } finally { await another.close(); }
 });

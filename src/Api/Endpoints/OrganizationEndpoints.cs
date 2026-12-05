@@ -31,6 +31,10 @@ internal static class OrganizationEndpoints
 
     private static async Task<IResult> CreateOrganization(NameRequest request, ClaimsPrincipal user, SchedulingDbContext db, CancellationToken token)
     {
+        if (AccountEndpoints.IsGuest(user))
+        {
+            return Results.Problem(statusCode: 403, detail: "Sign in with your own account to create an organization.");
+        }
         if (!ApiInput.ValidName(request.Name))
         {
             return ApiInput.Invalid("name", "Use a name of 1 to 120 characters.");

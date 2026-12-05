@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Api, problem } from '../api';
+import { Api, problem, Session } from '../api';
 import { Topbar } from '../shared/topbar';
 import { Organization } from '../types';
 
@@ -30,12 +30,17 @@ import { Organization } from '../types';
         </section>
         <section class="panel" aria-labelledby="new-workspace">
           <div class="panel-heading"><h2 id="new-workspace">New workspace</h2></div>
+          @if (session.account()?.isGuest) {
+            <p class="muted">Sign in with your own account to set up your team.</p>
+            <button type="button" class="btn" (click)="session.logout()">Exit demo</button>
+          } @else {
           <form class="form-stack" [formGroup]="form" (ngSubmit)="create()">
             <label>Organization name<input formControlName="name" placeholder="e.g. Campus food pantry" required maxlength="120"></label>
             <button class="btn btn-primary" type="submit" [disabled]="form.invalid || busy()">Create organization</button>
           </form>
           <div class="panel-divider"></div>
           <a class="text-link" routerLink="/my-schedule">View my schedule as a member</a>
+          }
         </section>
       </div>
     </main>
@@ -44,6 +49,7 @@ import { Organization } from '../types';
 export class Workspaces {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
+  readonly session = inject(Session);
   readonly organizations = signal<Organization[]>([]);
   readonly loading = signal(true);
   readonly busy = signal(false);

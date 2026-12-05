@@ -121,6 +121,18 @@ export class Session {
     }
   }
 
+  async demoAvailable() {
+    return (await ifFound(this.api.get<void>('/api/auth/demo').then(() => true))) === true;
+  }
+
+  async openDemo() {
+    await this.api.get('/api/auth/csrf');
+    const account = await this.api.post<Account>('/api/auth/demo', {});
+    await this.api.get('/api/auth/csrf');
+    this.account.set(account);
+    return this.api.createDemo();
+  }
+
   async authenticate(mode: 'login' | 'register', username: string, password: string) {
     await this.api.get('/api/auth/csrf');
     const account = await this.api.post<Account>(`/api/auth/${mode}`, { username, password });

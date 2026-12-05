@@ -1,5 +1,6 @@
 export interface Account {
   username: string;
+  isGuest: boolean;
 }
 export interface Organization {
   id: string;

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if ! command -v dotnet >/dev/null && [ -x "$PWD/.tooling/dotnet/dotnet" ]; then
+  export PATH="$PWD/.tooling/dotnet:$PATH"
+fi
+if ! command -v dotnet >/dev/null || ! command -v npm >/dev/null; then
+  printf '%s\n' 'Install the .NET 10 SDK in global.json and Node.js 24.15+ (24.x), then retry.' >&2
+  exit 1
+fi
+
+export NG_CLI_ANALYTICS=false
+npm --prefix src/web ci --prefer-offline
+npm --prefix src/web run build
+dotnet restore src/Api --locked-mode
+dotnet build src/Api -c Release --no-restore
+
+mkdir -p .local
+export DOTNET_ENVIRONMENT=Development ASPNETCORE_ENVIRONMENT=Development
+export Demo__EnableGuest=true Database__Provider=Sqlite Database__AutoMigrate=true
+export ConnectionStrings__Scheduling="Data Source=$PWD/.local/scheduling.db;Foreign Keys=True"
+url="http://127.0.0.1:${SHIFT_SCHEDULER_PORT:-5080}"
+printf '\nOpen %s and choose Open demo, or create an account to schedule your team.\n\n' "$url"
+exec dotnet run --project src/Api -c Release --no-build --no-launch-profile -- \
+  --urls "$url" --webroot "$PWD/src/web/dist/shift-scheduler-web/browser"

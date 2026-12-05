@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
@@ -5,10 +6,15 @@ using Microsoft.AspNetCore.Identity;
 namespace ShiftScheduler.Api.Endpoints;
 
 public sealed record Credentials(string Username, string Password);
-public sealed record AccountSession(string Username);
+public sealed record AccountSession(string Username, bool IsGuest = false);
 
 internal static class AccountEndpoints
 {
+    private const string GuestPrefix = "demo:";
+
+    internal static bool IsGuest(ClaimsPrincipal user) =>
+        OrganizerIdentity.IsCookie(user) && user.Identity?.Name?.StartsWith(GuestPrefix, StringComparison.Ordinal) == true;
+
     internal static void MapAccountEndpoints(this WebApplication app)
     {
         var accounts = app.MapGroup("/api/auth").WithTags("Accounts");
@@ -27,13 +33,41 @@ internal static class AccountEndpoints
         });
         accounts.MapPost("/register", Register).WithMetadata(new RequiresBrowserToken()).RequireRateLimiting("credentials").Produces<AccountSession>(201).ProducesValidationProblem();
         accounts.MapPost("/login", Login).WithMetadata(new RequiresBrowserToken()).RequireRateLimiting("credentials").Produces<AccountSession>().ProducesProblem(401);
-        accounts.MapGet("/session", (ClaimsPrincipal user) => new AccountSession(user.Identity?.Name ?? user.FindFirstValue("sub")!))
+        if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Demo:EnableGuest"))
+        {
+            accounts.MapGet("/demo", (HttpContext context) => IsLocal(context) ? Results.NoContent() : Results.NotFound());
+            accounts.MapPost("/demo", OpenGuestSession).WithMetadata(new RequiresBrowserToken()).RequireRateLimiting("credentials");
+        }
+        accounts.MapGet("/session", (ClaimsPrincipal user) => Session(user))
             .RequireAuthorization("Account");
         accounts.MapPost("/logout", async (SignInManager<IdentityUser<Guid>> signIn) =>
         {
             await signIn.SignOutAsync();
             return Results.NoContent();
         }).RequireAuthorization("Account");
+    }
+
+    private static AccountSession Session(ClaimsPrincipal user) => IsGuest(user)
+        ? new("Demo guest", true)
+        : new(user.Identity?.Name ?? user.FindFirstValue("sub")!);
+
+    private static bool IsLocal(HttpContext context) =>
+        context.Connection.RemoteIpAddress is { } address && IPAddress.IsLoopback(address) &&
+        (context.Request.Host.Host == "localhost" ||
+         IPAddress.TryParse(context.Request.Host.Host, out var host) && IPAddress.IsLoopback(host));
+
+    private static async Task<IResult> OpenGuestSession(HttpContext context, UserManager<IdentityUser<Guid>> users,
+        SignInManager<IdentityUser<Guid>> signIn)
+    {
+        if (!IsLocal(context)) return Results.NotFound();
+        if (context.User.Identity?.IsAuthenticated == true) return Results.Ok(Session(context.User));
+
+        var id = Guid.NewGuid();
+        // The colon is outside the public registration and login alphabet.
+        var account = new IdentityUser<Guid> { Id = id, UserName = GuestPrefix + id.ToString("N") };
+        if (!(await users.CreateAsync(account)).Succeeded) return Results.Problem();
+        await signIn.SignInAsync(account, isPersistent: false);
+        return Results.Ok(new AccountSession("Demo guest", true));
     }
 
     private static async Task<IResult> Register(Credentials request, UserManager<IdentityUser<Guid>> users,

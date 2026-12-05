@@ -25,6 +25,7 @@ internal static class OrganizerIdentity
         var development = builder.Environment.IsDevelopment();
         builder.Services.AddIdentityCore<IdentityUser<Guid>>(options =>
         {
+            options.User.AllowedUserNameCharacters += ":";
             options.Password.RequiredLength = 12;
             options.Password.RequireNonAlphanumeric = false;
             options.Password.RequireDigit = false;

@@ -68,6 +68,7 @@ internal sealed class TestDatabase : IAsyncDisposable
             builder.UseEnvironment(environment);
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
+                ["Demo:EnableGuest"] = "true",
                 ["Database:Provider"] = sqlServer ? "SqlServer" : "Sqlite",
                 ["Database:AutoMigrate"] = "true",
                 ["ConnectionStrings:Scheduling"] = connection,

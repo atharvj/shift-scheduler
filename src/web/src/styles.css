@@ -76,7 +76,6 @@ p + p { margin-top: 8px; }
 }
 .account-nav { margin-left: auto; display: flex; align-items: center; gap: 17px; white-space: nowrap; }
 .account-nav a { font-size: .89rem; font-weight: 650; }
-.account-name { font-size: .82rem; color: var(--muted); max-width: 135px; overflow: hidden; text-overflow: ellipsis; }
 .skip { position: fixed; left: 12px; top: -100px; z-index: 20; background: white; padding: 8px 12px; }
 .skip:focus { top: 8px; }
 .page { max-width: 1320px; margin: auto; padding: 34px 28px 56px; }
@@ -394,7 +393,6 @@ input:read-only:not([type='datetime-local']) { background: #f6f8fc; }
   .topbar-context { display: none; }
   .account-nav { gap: 7px; }
   .account-nav a, .account-nav button { font-size: .76rem; }
-  .account-name { display: none; }
   .brand { gap: 7px; font-size: .92rem; }
   .brand-icon { width: 28px; height: 28px; }
   .organizer-main, .page { padding: 20px 13px 35px; }
@@ -438,3 +436,14 @@ input:read-only:not([type='datetime-local']) { background: #f6f8fc; }
 .revision-list strong, .revision-list small { display: block; overflow-wrap: anywhere; font-size: .77rem; }
 .revision-list small { color: var(--muted); }
 .secondary-review-action { margin-top: 7px; }
+
+.auth-entry { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(280px, 1fr); align-items: center; gap: clamp(28px, 6vw, 76px); width: min(100%, 870px); }
+.welcome { display: grid; justify-items: start; gap: 14px; }
+.welcome h1 { max-width: 15ch; font-size: clamp(2rem, 4vw, 3.1rem); }
+.welcome p, .welcome small { color: var(--muted); }
+.welcome .brand { margin-bottom: 6px; }
+.welcome .btn { margin-top: 3px; }
+@media (max-width: 680px) {
+  .auth-entry { grid-template-columns: 1fr; max-width: 430px; }
+  .welcome h1 { max-width: 100%; }
+}

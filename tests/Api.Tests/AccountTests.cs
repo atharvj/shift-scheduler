@@ -40,6 +40,18 @@ public sealed class AccountTests
         Assert.Single(await TestRequests.Read<OrganizationResponse[]>(organizations));
     }
 
+    [Fact]
+    public async Task GuestDemoEndpointsAreUnavailableInProductionEvenWhenConfigured()
+    {
+        await using var database = new TestDatabase();
+        await using var host = database.Host(worker: false, environment: "Production");
+        using var client = host.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+        using var status = await client.GetAsync("/api/auth/demo", TestContext.Current.CancellationToken);
+        using var create = await PostVerifiedAsync(client, "/api/auth/demo", new { });
+        Assert.Equal(HttpStatusCode.NotFound, status.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, create.StatusCode);
+    }
+
     internal static async Task RegisterAsync(HttpClient client, Credentials credentials)
     {
         using var registered = await PostVerifiedAsync(client, "/api/auth/register", credentials);
