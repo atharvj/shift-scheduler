@@ -144,6 +144,12 @@ internal static class OrganizerIdentity
     internal static bool IsCookie(ClaimsPrincipal principal) =>
         principal.Identities.Any(identity => identity.AuthenticationType == IdentityConstants.ApplicationScheme);
 
+    internal static bool TryGetAccountId(ClaimsPrincipal user, out Guid accountId)
+    {
+        accountId = default;
+        return IsCookie(user) && Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out accountId);
+    }
+
     internal static string OwnerKey(ClaimsPrincipal principal) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Subject(principal)!)));
 

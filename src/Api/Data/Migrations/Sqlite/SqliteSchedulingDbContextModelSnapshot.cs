@@ -208,6 +208,65 @@ namespace ShiftScheduler.Api.Data.Migrations.Sqlite
                     b.ToTable("Assignments");
                 });
 
+            modelBuilder.Entity("ShiftScheduler.Api.Data.MemberAccessGrant", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("GrantedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("OrganizationId", "MemberId");
+
+                    b.HasIndex("AccountId", "OrganizationId")
+                        .IsUnique();
+
+                    b.ToTable("MemberAccess");
+                });
+
+            modelBuilder.Entity("ShiftScheduler.Api.Data.MemberInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ExpiresAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("RedeemedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("RevokedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "MemberId", "ExpiresAt");
+
+                    b.ToTable("Invitations");
+                });
+
             modelBuilder.Entity("ShiftScheduler.Api.Data.MemberRole", b =>
                 {
                     b.Property<Guid>("OrganizationId")
@@ -563,6 +622,32 @@ namespace ShiftScheduler.Api.Data.Migrations.Sqlite
                     b.HasOne("ShiftScheduler.Api.Data.StaffingRequirement", null)
                         .WithMany()
                         .HasForeignKey("OrganizationId", "PeriodId", "ShiftId", "Role")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ShiftScheduler.Api.Data.MemberAccessGrant", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser<System.Guid>", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ShiftScheduler.Api.Data.RosterMember", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "MemberId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ShiftScheduler.Api.Data.MemberInvitation", b =>
+                {
+                    b.HasOne("ShiftScheduler.Api.Data.RosterMember", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "MemberId")
+                        .HasPrincipalKey("OrganizationId", "Id")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

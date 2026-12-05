@@ -9,6 +9,8 @@ public abstract class SchedulingDbContext(DbContextOptions options) : IdentityUs
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<RosterMember> Members => Set<RosterMember>();
     public DbSet<MemberRole> MemberRoles => Set<MemberRole>();
+    public DbSet<MemberAccessGrant> MemberAccess => Set<MemberAccessGrant>();
+    public DbSet<MemberInvitation> Invitations => Set<MemberInvitation>();
     public DbSet<SchedulingPeriod> Periods => Set<SchedulingPeriod>();
     public DbSet<PeriodMember> PeriodMembers => Set<PeriodMember>();
     public DbSet<AvailabilityWindow> Availability => Set<AvailabilityWindow>();
@@ -38,6 +40,22 @@ public abstract class SchedulingDbContext(DbContextOptions options) : IdentityUs
         {
             table.HasKey(row => new { row.OrganizationId, row.MemberId, row.Role });
             table.Property(row => row.Role).HasMaxLength(48).IsUnicode(false);
+            table.HasOne<RosterMember>().WithMany().HasForeignKey(row => new { row.OrganizationId, row.MemberId })
+                .HasPrincipalKey(row => new { row.OrganizationId, row.Id }).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<MemberAccessGrant>(table =>
+        {
+            table.HasKey(row => new { row.OrganizationId, row.MemberId });
+            table.HasIndex(row => new { row.AccountId, row.OrganizationId }).IsUnique();
+            table.HasOne<RosterMember>().WithMany().HasForeignKey(row => new { row.OrganizationId, row.MemberId })
+                .HasPrincipalKey(row => new { row.OrganizationId, row.Id }).OnDelete(DeleteBehavior.NoAction);
+            table.HasOne<IdentityUser<Guid>>().WithMany().HasForeignKey(row => row.AccountId).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<MemberInvitation>(table =>
+        {
+            table.HasIndex(row => row.TokenHash).IsUnique();
+            table.HasIndex(row => new { row.OrganizationId, row.MemberId, row.ExpiresAt });
+            table.Property(row => row.TokenHash).HasMaxLength(64).IsUnicode(false);
             table.HasOne<RosterMember>().WithMany().HasForeignKey(row => new { row.OrganizationId, row.MemberId })
                 .HasPrincipalKey(row => new { row.OrganizationId, row.Id }).OnDelete(DeleteBehavior.NoAction);
         });

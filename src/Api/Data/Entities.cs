@@ -129,3 +129,22 @@ public sealed class DraftAssignment
     public Guid ShiftId { get; init; }
     public required string Role { get; init; }
 }
+
+public sealed class MemberAccessGrant
+{
+    public Guid OrganizationId { get; init; }
+    public Guid MemberId { get; init; }
+    public Guid AccountId { get; init; }
+    public long GrantedAt { get; init; }
+}
+
+public sealed class MemberInvitation
+{
+    public Guid Id { get; init; }
+    public Guid OrganizationId { get; init; }
+    public Guid MemberId { get; init; }
+    public required string TokenHash { get; init; }
+    public long ExpiresAt { get; init; }
+    public long? RedeemedAt { get; set; }
+    public long? RevokedAt { get; set; }
+}

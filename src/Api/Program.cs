@@ -58,6 +58,7 @@ var api = app.MapGroup("/api").RequireAuthorization("Account");
 api.MapOrganizationEndpoints();
 api.MapPeriodEndpoints();
 api.MapJobEndpoints();
+api.MapMemberEndpoints();
 
 if (app.Configuration.GetValue("Database:AutoMigrate", app.Environment.IsDevelopment()))
 {

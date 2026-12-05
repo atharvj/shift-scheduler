@@ -92,19 +92,24 @@ internal static class PeriodEndpoints
             return Results.NotFound();
         }
 
-        var shifts = await db.Shifts.Where(row => row.OrganizationId == organizationId && row.PeriodId == periodId)
-            .OrderBy(row => row.StartMinute).ThenBy(row => row.Id).ToArrayAsync(token);
-        var requirements = await db.Requirements.Where(row => row.OrganizationId == organizationId && row.PeriodId == periodId)
-            .OrderBy(row => row.Role).ToArrayAsync(token);
+        var details = await LoadPeriodDetailsAsync(db, period, token);
         if (!await db.AtRevision(organizationId, periodId, period.Revision).AnyAsync(token))
         {
             return Results.Problem(statusCode: 409, title: "Scheduling inputs changed during this read", detail: "Fetch the period again.");
         }
 
-        var roles = requirements.ToLookup(row => row.ShiftId, row => new RoleRequirement(row.Role, row.Count));
         ApiInput.SetRevision(response, period.Revision);
-        return Results.Ok(new PeriodDetails(period.Id, period.Name, period.Revision,
-            shifts.Select(row => ToShiftResponse(row, roles[row.Id])).ToArray()));
+        return Results.Ok(details);
+    }
+
+    internal static async Task<PeriodDetails> LoadPeriodDetailsAsync(SchedulingDbContext db, SchedulingPeriod period, CancellationToken token)
+    {
+        var shifts = await db.Shifts.Where(row => row.OrganizationId == period.OrganizationId && row.PeriodId == period.Id)
+            .OrderBy(row => row.StartMinute).ThenBy(row => row.Id).ToArrayAsync(token);
+        var requirements = await db.Requirements.Where(row => row.OrganizationId == period.OrganizationId && row.PeriodId == period.Id)
+            .OrderBy(row => row.Role).ToArrayAsync(token);
+        var roles = requirements.ToLookup(row => row.ShiftId, row => new RoleRequirement(row.Role, row.Count));
+        return new(period.Id, period.Name, period.Revision, shifts.Select(row => ToShiftResponse(row, roles[row.Id])).ToArray());
     }
 
     private static async Task<IResult> ReadShift(Guid organizationId, Guid periodId, Guid shiftId, ClaimsPrincipal user,
@@ -195,17 +200,24 @@ internal static class PeriodEndpoints
             return Results.NotFound();
         }
 
-        var windows = await AvailabilityRows(db, organizationId, periodId, memberId).OrderBy(row => row.StartMinute).ToArrayAsync(token);
-        var preferences = await PreferenceRows(db, organizationId, periodId, memberId)
-            .Select(row => new PreferenceInput(row.ShiftId, row.Points)).ToArrayAsync(token);
+        var availability = await LoadAvailabilityAsync(db, period, memberId, token);
         if (!await db.AtRevision(organizationId, periodId, period.Revision).AnyAsync(token))
         {
             return Results.Problem(statusCode: 409, title: "Scheduling inputs changed during this read", detail: "Fetch availability again.");
         }
 
         ApiInput.SetRevision(response, period.Revision);
-        return Results.Ok(new AvailabilityResponse(memberId, windows.Select(row =>
-            new TimeWindow(ApiInput.FromMinute(row.StartMinute), ApiInput.FromMinute(row.EndMinute))).ToArray(), preferences, period.Revision));
+        return Results.Ok(availability);
+    }
+
+    internal static async Task<AvailabilityResponse> LoadAvailabilityAsync(SchedulingDbContext db, SchedulingPeriod period, Guid memberId,
+        CancellationToken token)
+    {
+        var windows = await AvailabilityRows(db, period.OrganizationId, period.Id, memberId).OrderBy(row => row.StartMinute).ToArrayAsync(token);
+        var preferences = await PreferenceRows(db, period.OrganizationId, period.Id, memberId)
+            .Select(row => new PreferenceInput(row.ShiftId, row.Points)).ToArrayAsync(token);
+        return new(memberId, windows.Select(row => new TimeWindow(ApiInput.FromMinute(row.StartMinute),
+            ApiInput.FromMinute(row.EndMinute))).ToArray(), preferences, period.Revision);
     }
 
     private static async Task<IResult> SubmitAvailability(Guid organizationId, Guid periodId, Guid memberId, SubmitAvailabilityRequest request,
@@ -216,6 +228,12 @@ internal static class PeriodEndpoints
         {
             return Results.NotFound();
         }
+        return await SaveAvailabilityAsync(organizationId, periodId, memberId, request, http, db, null, token);
+    }
+
+    internal static async Task<IResult> SaveAvailabilityAsync(Guid organizationId, Guid periodId, Guid memberId,
+        SubmitAvailabilityRequest request, HttpContext http, SchedulingDbContext db, Guid? memberAccountId, CancellationToken token)
+    {
         if (ApiInput.ReadRevision(http.Request, out var expected) is { } missingRevision)
         {
             return missingRevision;
@@ -240,6 +258,12 @@ internal static class PeriodEndpoints
 
         var revision = Guid.NewGuid();
         await using var transaction = await db.Database.BeginTransactionAsync(token);
+        if (memberAccountId is Guid accountId && await db.MemberAccess.Where(row =>
+                row.OrganizationId == organizationId && row.MemberId == memberId && row.AccountId == accountId)
+            .ExecuteUpdateAsync(rows => rows.SetProperty(row => row.GrantedAt, row => row.GrantedAt), token) == 0)
+        {
+            return Results.NotFound();
+        }
         if (await db.AtRevision(organizationId, periodId, expected)
             .ExecuteUpdateAsync(rows => rows.SetProperty(row => row.Revision, revision), token) == 0)
         {

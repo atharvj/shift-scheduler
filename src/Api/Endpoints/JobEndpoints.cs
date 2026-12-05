@@ -257,7 +257,7 @@ internal static class JobEndpoints
     private static IResult ActiveJob() =>
         Results.Problem(statusCode: 409, title: "This period already has a queued or running job");
 
-    private static bool IsUniqueViolation(DbUpdateException exception) => exception.InnerException switch
+    internal static bool IsUniqueViolation(DbUpdateException exception) => exception.InnerException switch
     {
         SqliteException { SqliteExtendedErrorCode: 2067 or 1555 } => true,
         SqlException { Number: 2601 or 2627 } => true,
