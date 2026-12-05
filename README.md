@@ -33,7 +33,7 @@ ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Api -c Release --no-
 
 The server applies the SQLite migrations on startup in Development. [The backend guide](docs/backend.md) includes a complete request sequence, the endpoint reference, and reproduction steps for the SQLite and SQL Server test suites. The OpenAPI document is available at `http://127.0.0.1:5080/openapi/v1.json`.
 
-SQLite integration was validated on macOS Arm64. The SQL Server migration snapshot and SQL generation checks run locally, and the [prepared workflow](.github/workflows/backend.yml) targets SQL Server Developer on Linux x64. See the backend guide for SQL Server execution status.
+SQLite integration passed on macOS Arm64 and Linux x64. The same 16 API integration tests passed against SQL Server 2025 Developer on Linux x64. [GitHub Actions validation run](https://github.com/atharvj/shift-scheduler/actions/runs/47452957875)
 
 ## CLI input and results
 

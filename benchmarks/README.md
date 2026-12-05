@@ -81,7 +81,7 @@ The objective is minimized. The table shows medians, with an em dash where no co
 
 The workload report took a median of **0.989 ms over HTTP**. A direct SQLite query took a median of **0.028 ms**. Both paths ran 30 times. The direct query plan used indexes for the period roster, members, draft assignments and shifts, and a temporary B-tree for report sorting.
 
-The API measurements used loopback Kestrel and SQLite on the same Apple M2 Pro, with 10 registrants and 20 shifts per period, two positions per shift, and a 500 ms scheduling budget. A warmup preceded three sequential submissions and one four-request burst across different periods. All seven jobs filled 40/40 positions and the persisted worker time intervals did not overlap. Completion was observed by polling at 20 ms intervals. The burst increased both submission and queueing time. These measurements describe this one local workload. SQL Server query performance awaits a live SQL Server run.
+The API measurements used loopback Kestrel and SQLite on the same Apple M2 Pro, with 10 registrants and 20 shifts per period, two positions per shift, and a 500 ms scheduling budget. A warmup preceded three sequential submissions and one four-request burst across different periods. All seven jobs filled 40/40 positions and the persisted worker time intervals did not overlap. Completion was observed by polling at 20 ms intervals. The burst increased both submission and queueing time. These measurements describe this one local workload. These timings cover SQLite. SQL Server workload reporting was verified in CI, and its performance remains unmeasured.
 
 ### Reproduce Milestone 2
 
