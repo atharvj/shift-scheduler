@@ -93,3 +93,18 @@ python3 scripts/measure-backend.py > /tmp/shift-scheduler-backend.json
 ```
 
 The [scheduler results](milestone-2-scheduling-results.json) preserve coverage, constraint issues, fairness, preferences, both solver and selection statuses, objective bounds and runtime. The [backend results](milestone-2-backend-results.json) preserve timing and state for each synthetic job, 60 workload-query timings, and the SQLite query plan.
+
+## v1.0.0 release benchmark
+
+The release run repeated the 120 observations above on an Apple M2 Pro (10 CPU cores, 16 GB RAM, macOS 27.2.1 Arm64) with .NET SDK 10.0.404, runtime 10.0.15, and OR-Tools 9.15.6755. The configuration used two fixed seeds at each synthetic size, three trials per mode, and a 1.5-second search budget.
+
+| Mode | Valid schedules on feasible inputs | Proven optimal | Proven infeasible on impossible inputs |
+| --- | ---: | ---: | ---: |
+| Greedy | 21/24 | 0 | 0/6 |
+| CP-SAT | 21/24 | 12 | 6/6 |
+| CP-SAT, overall budget | 21/24 | 12 | 6/6 |
+| Hybrid | 24/24 | 12 | 6/6 |
+
+All complete schedules passed independent validation. Greedy was faster on every dataset and matched hybrid's objective on both 100-member datasets and one 30-member dataset. On the two 100-member, 200-shift datasets combined, median times were 4.354 ms for greedy and 1,508.941 ms for hybrid. Hybrid kept a complete greedy schedule for all six trials at that size. On the greedy-trap fixture, hybrid filled all three positions in every trial and greedy filled two.
+
+The [release JSON](v1.0.0-scheduling-results.json) includes per-run execution time, coverage, validation, workload range, preference points and solver outcomes. Repeat the [Milestone 2 scheduling command](#reproduce-milestone-2) with `--hybrid` for a comparable run.

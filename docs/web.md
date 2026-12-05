@@ -19,7 +19,7 @@ Open `http://127.0.0.1:5080` and create an account. Use **Open demo** to try the
 
 Create a period, define shifts and staffing roles, then register your members with their qualifications. Manage invitations from the roster. Invitation links expire after three days, can be used once, and are revocable. Share a link privately with its intended member. Members sign in to submit their availability and preferences and to see their own published assignments.
 
-Generate a draft from the weekly calendar or its accessible list view. The job panel reports actual solver results and staffing explanations. It also reports whether a feasible schedule used the greedy fallback. Review coverage, preference points, workload and assignments before publishing. The API independently validates the reviewed draft again and rejects outdated revisions. Input edits preserve the last published schedule until a fresh draft is published.
+Generate a draft from the weekly calendar or its accessible list view. The job panel reports actual solver results and staffing explanations. It also reports whether a feasible schedule used the greedy fallback. Review coverage, preference points, and workload. Use **Edit assignments** to replace people or lock assignments for future runs. Editing saves a new draft, and **Revision history** lets you review earlier drafts and publications. The API independently revalidates each draft before publication and rejects outdated revisions. Members continue seeing the last published schedule until a new draft is published. Organizers can download an organization calendar, and members can download their own assignments as an iCalendar file.
 
 ## Tests
 
@@ -37,4 +37,4 @@ Build the API in Release and rebuild the Angular bundle before running Playwrigh
 
 Serve the Angular bundle and API from the same HTTPS origin. Point the API web root at the built `browser` folder. Configure persisted ASP.NET Core Data Protection keys and apply the EF Core migration for your database provider before starting the app. Browser sessions use ASP.NET Core Identity with secure cookies and antiforgery validation. The optional development header is disabled by default and is unavailable in Production. Keep a single scheduling worker per database.
 
-The current workflow supports initial shift definitions, availability, and versioned publication. It uses bounded polling for scheduling updates. Calendar times follow the browser time zone.
+Scheduling status uses bounded polling. Calendar views follow the browser time zone. Calendar downloads are point-in-time files.
