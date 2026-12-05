@@ -2,13 +2,13 @@
 
 ## Run locally
 
-Install the [.NET 10 SDK](../global.json) and Node.js 24.15 or newer in the 24.x line. From the repository root:
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) selected by [global.json](../global.json) and Node.js 24.15 or newer in the 24.x line. From the repository root:
 
 ```sh
 npm --prefix src/web ci
 npm --prefix src/web run build
 dotnet restore ShiftScheduler.slnx --locked-mode
-dotnet build src/Api -c Release --no-restore
+dotnet build ShiftScheduler.slnx -c Release --no-restore
 ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Api -c Release --no-build -- \
   --urls http://127.0.0.1:5080 --webroot "$PWD/src/web/dist/shift-scheduler-web/browser"
 ```

@@ -1,0 +1,46 @@
+name: Web application
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Angular and Playwright
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.18.0
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+      - name: Build API
+        run: |
+          dotnet restore ShiftScheduler.slnx --locked-mode
+          dotnet build src/Api -c Release --no-restore
+      - name: Restore and build Angular
+        working-directory: src/web
+        run: |
+          npm ci
+          npm run build
+      - name: Run Angular unit tests
+        working-directory: src/web
+        run: npm test
+      - name: Install Chromium
+        working-directory: src/web
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Run end-to-end tests
+        working-directory: src/web
+        run: npm run test:e2e
