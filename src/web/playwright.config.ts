@@ -19,6 +19,7 @@ export default defineConfig({
     viewport: { width: 1440, height: 1024 },
     timezoneId: 'America/Chicago',
     trace: 'retain-on-failure',
+    video: process.env['SHIFT_SCHEDULER_DEMO_VIDEO'] ? { mode: 'on', size: { width: 1440, height: 1024 } } : 'off',
   },
   webServer: {
     command: `dotnet "${api}" --urls ${baseURL} --webroot "${webroot}"`,

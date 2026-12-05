@@ -234,7 +234,6 @@ input:read-only:not([type='datetime-local']) { background: #f6f8fc; }
 .search-settings summary { cursor: pointer; }
 .workload li div { display: flex; justify-content: space-between; gap: 5px; align-items: baseline; }
 .export-link, .shortfall-action { display: inline-block; margin-top: 10px; font-size: .84rem; text-align: left; }
-.published-chip { color: var(--green); background: #eaf7ef; border-radius: 7px; padding: 7px 8px; text-align: center; }
 .diagnostics { margin: 10px 0 0; padding: 9px 8px 9px 24px; border-radius: 8px; color: #654410; background: #fff5de; font-size: .84rem; overflow-wrap: anywhere; }
 .diagnostics li + li { margin-top: 7px; }
 .workload { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }

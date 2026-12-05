@@ -145,9 +145,6 @@
                       <button class="text-link" type="button" (click)="selectSection('availability')">Review availability →</button>
                     }
                   }
-                  @if (publicationIsCurrent() && !preview()) {
-                    <p class="published-chip">This draft is published</p>
-                  }
                   @if (published()) { <a class="text-link export-link" [href]="calendarUrl" download>Export organization calendar</a> }
                 </section>
                 @if (locks().length) {

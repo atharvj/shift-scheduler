@@ -4,11 +4,39 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 const password = `test-${randomUUID()}`;
-const shiftStart = '2030-02-11T09:00';
-const shiftEnd = '2030-02-11T10:00';
-const availabilityStart = '2030-02-11T08:00';
-const availabilityEnd = '2030-02-11T11:00';
-const window = { start: '2030-02-11T08:00:00-06:00', end: '2030-02-11T11:00:00-06:00' };
+const shiftStart = '2026-12-07T09:00';
+const shiftEnd = '2026-12-07T10:00';
+const availabilityStart = '2026-12-07T08:00';
+const availabilityEnd = '2026-12-07T11:00';
+const window = { start: '2026-12-07T08:00:00-06:00', end: '2026-12-07T11:00:00-06:00' };
+
+const screenshotDirectory = process.env['SHIFT_SCHEDULER_SCREENSHOTS'];
+const recordingDirectory = process.env['SHIFT_SCHEDULER_DEMO_VIDEO'];
+
+async function capture(page: Page, name: string) {
+  if (!screenshotDirectory) return;
+  await mkdir(screenshotDirectory, { recursive: true });
+  await page.screenshot({ path: join(screenshotDirectory, name), fullPage: true });
+}
+
+// Optional recording keeps the screens readable without slowing down routine tests.
+async function showForRecording(page: Page, label: string, started: number, milliseconds: number) {
+  if (!recordingDirectory) return;
+  console.log(`Demo cue ${label}: ${((Date.now() - started) / 1000).toFixed(2)} s`);
+  await page.waitForTimeout(milliseconds);
+}
+
+async function addShift(page: Page, name: string, start: string, end: string) {
+  await page.getByRole('button', { name: 'Add shift', exact: true }).click();
+  const form = page.getByRole('dialog', { name: 'Add a shift' });
+  await form.getByLabel('Shift name').fill(name);
+  await form.getByLabel('Shift start').fill(start);
+  await form.getByLabel('Shift end').fill(end);
+  await form.getByLabel('Required role').fill('check-in');
+  await form.getByRole('button', { name: 'Add shift', exact: true }).click();
+  await expect(form).not.toBeVisible();
+  await expect(page.getByText('Shift added.')).toBeVisible();
+}
 
 async function register(page: Page, prefix: string) {
   await page.getByRole('button', { name: 'Create an account' }).click();
@@ -44,7 +72,7 @@ async function seed(page: Page, headcount: number) {
   const period = await created.json();
   const path = `${root}/periods/${period.id}`;
   const shift = await write(page, 'POST', `${path}/shifts`, {
-    name: 'Intake desk', start: '2030-02-11T09:00:00-06:00', end: '2030-02-11T10:00:00-06:00',
+    name: 'Intake desk', start: '2026-12-07T09:00:00-06:00', end: '2026-12-07T10:00:00-06:00',
     requirements: [{ role: 'check-in', count: headcount }],
   }, created.headers()['etag']);
   expect(shift.status()).toBe(201);
@@ -55,19 +83,14 @@ async function seed(page: Page, headcount: number) {
 }
 
 test('organizer plans and publishes a schedule after an invited member submits mobile availability', async ({ page, browser, baseURL }) => {
+  const organizerStarted = Date.now();
   await signUp(page);
   await page.getByLabel('Organization name').fill('Riverbend crew');
   await page.getByRole('button', { name: 'Create organization' }).click();
   await page.getByLabel('Period name').fill('Community open house');
   await page.getByRole('button', { name: 'Create period' }).click();
-  await page.getByRole('button', { name: 'Add shift', exact: true }).click();
-  const shiftForm = page.getByRole('dialog', { name: 'Add a shift' });
-  await shiftForm.getByLabel('Shift name').fill('Front desk');
-  await page.getByLabel('Shift start').fill(shiftStart);
-  await page.getByLabel('Shift end').fill(shiftEnd);
-  await page.getByLabel('Required role').fill('check-in');
-  await shiftForm.getByRole('button', { name: 'Add shift', exact: true }).click();
-  await expect(page.getByText('Shift added.')).toBeVisible();
+  await addShift(page, 'Front desk', shiftStart, shiftEnd);
+  await addShift(page, 'Pack food boxes', '2026-12-09T10:00', '2026-12-09T12:00');
 
   await page.getByRole('button', { name: 'Members', exact: true }).click();
   await page.getByLabel('Member name').fill('Casey Example');
@@ -79,9 +102,11 @@ test('organizer plans and publishes a schedule after an invited member submits m
 
   const mobile = await browser.newContext({
     baseURL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, timezoneId: 'America/Chicago',
+    recordVideo: recordingDirectory ? { dir: recordingDirectory, size: { width: 390, height: 844 } } : undefined,
   });
+  const memberStarted = Date.now();
+  const member = await mobile.newPage();
   try {
-    const member = await mobile.newPage();
     await member.goto(link);
     await register(member, 'volunteer');
     await member.getByRole('button', { name: 'Accept invitation' }).click();
@@ -97,25 +122,38 @@ test('organizer plans and publishes a schedule after an invited member submits m
     await member.getByLabel('End time').last().fill(availabilityEnd);
     await member.locator('summary').filter({ hasText: 'Custom hours' }).click();
     await member.getByRole('combobox', { name: 'Preference for Front desk' }).selectOption({ label: 'Strongly prefer' });
+    await showForRecording(member, 'member choosing shifts', memberStarted, 1200);
+    await member.getByRole('checkbox', { name: /Available for Pack food boxes/ }).check();
     await member.getByRole('button', { name: 'Save availability' }).click();
     await expect(member.getByText('Availability saved.')).toBeVisible();
     await expect(member.getByText('Submitted', { exact: true })).toBeVisible();
+    if (screenshotDirectory || recordingDirectory) await member.evaluate(() => window.scrollTo(0, 0));
+    await capture(member, 'member-availability.png');
+    await showForRecording(member, 'member availability saved', memberStarted, 1800);
 
     await page.getByRole('button', { name: 'Schedule', exact: true }).click();
+    await expect(page.getByText('1 of 1 members responded.')).toBeVisible();
+    await showForRecording(page, 'organizer ready to generate', organizerStarted, 1200);
     await page.getByRole('button', { name: 'Generate schedule' }).click();
     await expect(page.getByText('Optimal', { exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Workload distribution' }).getByText('Casey Example')).toBeVisible();
+    await capture(page, 'organizer-draft.png');
+    await showForRecording(page, 'organizer draft ready', organizerStarted, 1600);
     await page.getByRole('button', { name: 'Edit assignments' }).click();
     await page.getByRole('checkbox', { name: 'Lock Front desk · check-in' }).check();
     await page.getByRole('button', { name: 'Save draft revision' }).click();
     await expect(page.getByRole('region', { name: 'Draft review' }).getByText('Manual draft', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Publish schedule' }).click();
     await expect(page.getByText('Schedule published.', { exact: false })).toBeVisible();
+    await showForRecording(page, 'organizer published', organizerStarted, 2000);
     await member.reload();
 
     await expect(member.getByRole('heading', { name: 'My published shifts' })).toBeVisible();
     await expect(member.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(member.getByRole('button', { name: /Front desk/ })).toBeVisible();
+    await expect(member.getByRole('button', { name: /Pack food boxes/ })).toBeVisible();
+    await capture(member, 'mobile.png');
+    await showForRecording(member, 'member published shifts', memberStarted, 2200);
     const personalCalendar = await member.getByRole('link', { name: 'Export my calendar' }).getAttribute('href');
     const download = await member.request.get(personalCalendar!);
     expect(download.headers()['content-type']).toContain('text/calendar');
@@ -126,6 +164,12 @@ test('organizer plans and publishes a schedule after an invited member submits m
     expect(await member.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally {
     await mobile.close();
+  }
+  if (recordingDirectory) {
+    await member.video()?.saveAs(join(recordingDirectory, 'member.webm'));
+    const organizer = page.video();
+    await page.close();
+    await organizer?.saveAs(join(recordingDirectory, 'organizer.webm'));
   }
 });
 
@@ -189,7 +233,7 @@ test('synthetic demo opens a completed schedule in desktop calendar and mobile l
   await page.getByRole('button', { name: 'Save draft revision' }).click();
   await expect(page.getByRole('region', { name: 'Draft review' }).getByText('Manual draft', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Publish schedule' }).click();
-  await expect(page.getByText('This draft is published')).toBeVisible();
+  await expect(page.getByText('Published', { exact: true })).toBeVisible();
   await page.getByText('Revision history', { exact: true }).click();
   await page.getByRole('button', { name: /Review (Solver draft|Greedy fallback)/ }).click();
   await expect(page.getByText(/Viewing revision from/)).toBeVisible();
@@ -197,21 +241,14 @@ test('synthetic demo opens a completed schedule in desktop calendar and mobile l
   await page.getByText('Revision history', { exact: true }).click();
   const closeDetails = page.getByRole('button', { name: 'Close details' });
   if (await closeDetails.isVisible()) await closeDetails.click();
-  const screenshotDirectory = process.env['SHIFT_SCHEDULER_SCREENSHOTS'];
-  if (screenshotDirectory) {
-    await mkdir(screenshotDirectory, { recursive: true });
-    await page.screenshot({ path: join(screenshotDirectory, 'desktop.png'), fullPage: true });
-  }
+  await capture(page, 'desktop.png');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { name: 'Weekly schedule' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  if (screenshotDirectory) {
-    await page.getByRole('region', { name: 'Weekly schedule' }).evaluate(element => element.scrollIntoView({ block: 'start' }));
-    await page.screenshot({ path: join(screenshotDirectory, 'mobile.png') });
-  }
+
 });
 
 
@@ -247,9 +284,17 @@ test('calendar edits show a working version while members retain the published s
   await signUp(page);
   const seeded = await seed(page, 1);
   await page.goto(`/organizations/${seeded.orgId}`);
+  await page.getByRole('button', { name: 'Next week' }).click();
+  const add = page.getByRole('button', { name: 'Add shift', exact: true });
+  await add.click();
+  const newShift = page.getByRole('dialog', { name: 'Add a shift' });
+  await expect(newShift.getByLabel('Shift start')).toHaveValue('2026-12-14T09:00');
+  await newShift.getByRole('button', { name: 'Cancel' }).click();
+  await expect(add).toBeFocused();
+  await page.getByRole('button', { name: 'Previous week' }).click();
   await page.getByRole('button', { name: 'Generate schedule' }).click();
   await page.getByRole('button', { name: 'Publish schedule' }).click();
-  await expect(page.getByText('This draft is published')).toBeVisible();
+  await expect(page.getByText('Published', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: /Intake desk/ }).click();
   await page.getByRole('button', { name: 'Edit shift', exact: true }).click();

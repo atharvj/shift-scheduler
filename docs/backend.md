@@ -23,9 +23,9 @@ Paths below start with `/api`. Organization-scoped endpoints only return data ow
 | GET, POST | `/organizations/{organizationId}/members` | List or register members and their role eligibility. |
 | GET | `/organizations/{organizationId}/members/{memberId}` | Read a member and their roles. |
 | GET, POST | `/organizations/{organizationId}/periods` | List or create periods. |
-| GET | `…/periods/{periodId}` | Read the period, shifts and current revision. |
+| GET | `…/periods/{periodId}` | Read the shifts, respondent IDs and current period revision as an organizer. |
 | POST | `…/periods/{periodId}/shifts` | Define a shift and staffing requirements. |
-| GET | `…/periods/{periodId}/shifts/{shiftId}` | Read one shift and its staffing requirements. |
+| GET, PUT | `…/periods/{periodId}/shifts/{shiftId}` | Read or edit a shift and staffing requirements. Published revisions keep their original details. |
 | GET, PUT | `…/periods/{periodId}/members/{memberId}/availability` | Read or replace availability and preferences. The first submission enrolls the member in the period. |
 | POST | `…/periods/{periodId}/jobs` | Queue work and return 202 with a status URL. |
 | GET | `…/periods/{periodId}/jobs/{jobId}` | Read job state, solver status, source, proof status, diagnostics and current draft URL. |

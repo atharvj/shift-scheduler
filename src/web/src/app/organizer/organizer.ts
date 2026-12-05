@@ -200,7 +200,7 @@ export class Organizer {
   }
   addRequirement() { this.requirements.push(this.requirement()); }
 
-  openShiftEditor(shift: Shift | null = null, day = localWeekStart(new Date())) {
+  openShiftEditor(shift: Shift | null = null, day = this.calendar()?.start() ?? localWeekStart(new Date())) {
     const dialog = this.shiftDialog()?.nativeElement;
     if (!dialog || !this.period() || this.busy()) return;
     this.shiftBeingEdited.set(shift);
@@ -457,7 +457,7 @@ export class Organizer {
     if (job.state === 'cancelled') return 'Cancelled';
     if (job.state === 'failed') return 'Failed';
     if (job.resultStatus === 'optimal') return 'Optimal';
-    if (job.resultStatus === 'feasible') return job.source === 'manual' ? 'Manual draft' : 'Feasible';
+    if (job.resultStatus === 'feasible') return job.source === 'manual' ? (this.publicationIsCurrent() ? 'Manual edits' : 'Manual draft') : 'Feasible';
     if (job.resultStatus === 'infeasible') return 'Infeasible';
     if (job.resultStatus === 'unknown') return 'Timed out';
     return 'Completed';
