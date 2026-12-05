@@ -158,3 +158,12 @@ public sealed class PublishedSchedule
     public Guid JobId { get; init; }
     public long PublishedAt { get; init; }
 }
+
+public sealed class AssignmentLock
+{
+    public Guid OrganizationId { get; init; }
+    public Guid PeriodId { get; init; }
+    public Guid ShiftId { get; init; }
+    public Guid MemberId { get; init; }
+    public required string Role { get; init; }
+}

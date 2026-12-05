@@ -67,6 +67,7 @@ api.MapJobEndpoints();
 api.MapMemberEndpoints();
 api.MapPublicationEndpoints();
 api.MapCalendarEndpoints();
+api.MapRevisionEndpoints();
 if (serveWeb)
 {
     app.MapFallback("/api/{**path}", () => Results.NotFound());

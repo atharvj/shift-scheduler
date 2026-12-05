@@ -11,8 +11,8 @@ using ShiftScheduler.Scheduling;
 namespace ShiftScheduler.Api.Endpoints;
 
 public sealed record JobReceipt(Guid Id, JobState State, Guid InputRevision);
-public sealed record JobResponse(Guid Id, JobState State, Guid InputRevision, string Engine, int BudgetMilliseconds, int SolverSeed,
-    int SolverWorkers, DateTimeOffset QueuedAt, DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt, ScheduleStatus? ResultStatus,
+public sealed record JobResponse(Guid Id, JobState State, Guid InputRevision, string Engine, int? BudgetMilliseconds, int? SolverSeed,
+    int? SolverWorkers, DateTimeOffset QueuedAt, DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt, ScheduleStatus? ResultStatus,
     ScheduleStatus? SolverStatus, SolutionSource Source, bool ProvenOptimal, IReadOnlyList<SchedulingIssue> Diagnostics,
     SolverStatistics? SolverStatistics, string? DraftUrl);
 public sealed record DraftResponse(Guid JobId, Guid InputRevision, DateTimeOffset CreatedAt, IReadOnlyList<DraftAssignmentResponse> Assignments, ScheduleQuality? Quality = null);
@@ -152,8 +152,10 @@ internal static class JobEndpoints
         var draftUrl = await CurrentDrafts(db, organizationId, periodId).AnyAsync(row => row.JobId == jobId, token)
             ? $"{JobUrl(organizationId, periodId, jobId)}/draft"
             : null;
-        return Results.Ok(new JobResponse(job.Id, job.State, job.InputRevision, job.Engine, job.BudgetMilliseconds,
-            job.SolverSeed, job.SolverWorkers, DateTimeOffset.FromUnixTimeMilliseconds(job.QueuedAt), ReadTime(job.StartedAt),
+        return Results.Ok(new JobResponse(job.Id, job.State, job.InputRevision, job.Engine,
+            job.Source == SolutionSource.Manual ? null : job.BudgetMilliseconds,
+            job.Source == SolutionSource.Manual ? null : job.SolverSeed,
+            job.Source == SolutionSource.Manual ? null : job.SolverWorkers, DateTimeOffset.FromUnixTimeMilliseconds(job.QueuedAt), ReadTime(job.StartedAt),
             ReadTime(job.FinishedAt), job.ResultStatus, job.SolverStatus, job.Source, job.ProvenOptimal,
             JsonSerializer.Deserialize<SchedulingIssue[]>(job.DiagnosticsJson, ScheduleJson.Options) ?? [],
             job.SolverStatisticsJson is null ? null :

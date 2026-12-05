@@ -7,7 +7,8 @@ public enum SolutionSource
 {
     None,
     Greedy,
-    CpSat
+    CpSat,
+    Manual
 }
 
 public sealed record HybridResult(SolveResult Selected, SolutionSource Source, ScheduleStatus? SolverStatus,

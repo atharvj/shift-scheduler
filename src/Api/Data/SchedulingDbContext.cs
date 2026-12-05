@@ -20,6 +20,7 @@ public abstract class SchedulingDbContext(DbContextOptions options) : IdentityUs
     public DbSet<SchedulingJob> Jobs => Set<SchedulingJob>();
     public DbSet<ScheduleDraft> Drafts => Set<ScheduleDraft>();
     public DbSet<DraftAssignment> Assignments => Set<DraftAssignment>();
+    public DbSet<AssignmentLock> AssignmentLocks => Set<AssignmentLock>();
     public DbSet<PublishedSchedule> Publications => Set<PublishedSchedule>();
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -140,6 +141,15 @@ public abstract class SchedulingDbContext(DbContextOptions options) : IdentityUs
             table.HasIndex(row => new { row.OrganizationId, row.PeriodId, row.JobId }).IsUnique();
             table.HasOne<ScheduleDraft>().WithMany().HasForeignKey(row => new { row.OrganizationId, row.PeriodId, row.JobId })
                 .HasPrincipalKey(row => new { row.OrganizationId, row.PeriodId, row.JobId }).OnDelete(DeleteBehavior.NoAction);
+        });
+        model.Entity<AssignmentLock>(table =>
+        {
+            table.HasKey(row => new { row.OrganizationId, row.PeriodId, row.MemberId, row.ShiftId });
+            table.Property(row => row.Role).HasMaxLength(48).IsUnicode(false);
+            table.HasOne<PeriodMember>().WithMany().HasForeignKey(row => new { row.OrganizationId, row.PeriodId, row.MemberId })
+                .OnDelete(DeleteBehavior.NoAction);
+            table.HasOne<StaffingRequirement>().WithMany().HasForeignKey(row => new { row.OrganizationId, row.PeriodId, row.ShiftId, row.Role })
+                .OnDelete(DeleteBehavior.NoAction);
         });
         model.Entity<DraftAssignment>(table =>
         {

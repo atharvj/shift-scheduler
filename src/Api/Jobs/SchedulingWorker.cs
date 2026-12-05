@@ -184,7 +184,7 @@ internal sealed class SchedulingWorker(
                     OrganizationId = job.OrganizationId,
                     PeriodId = job.PeriodId,
                     InputRevision = job.InputRevision,
-                    CreatedAt = Now()
+                    CreatedAt = await RevisionEndpoints.NextDraftTimeAsync(db, job.OrganizationId, job.PeriodId, Now(), token)
                 });
 
                 // A draft is still invisible outside the transaction, including if assignment insertion fails.

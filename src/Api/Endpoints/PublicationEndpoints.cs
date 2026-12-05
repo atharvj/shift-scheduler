@@ -54,13 +54,15 @@ internal static class PublicationEndpoints
             return Results.Ok(Response(published, draft, assignments));
         }
 
+        var lastPublication = await db.Publications.Where(row => row.OrganizationId == organizationId && row.PeriodId == periodId)
+            .MaxAsync(row => (long?)row.PublishedAt, token);
         published = new PublishedSchedule
         {
             Id = Guid.NewGuid(),
             OrganizationId = organizationId,
             PeriodId = periodId,
             JobId = draft.JobId,
-            PublishedAt = clock.GetUtcNow().ToUnixTimeMilliseconds()
+            PublishedAt = Math.Max(clock.GetUtcNow().ToUnixTimeMilliseconds(), (lastPublication ?? -1) + 1)
         };
         db.Publications.Add(published);
         await db.SaveChangesAsync(token);

@@ -152,6 +152,33 @@ namespace ShiftScheduler.Api.Data.Migrations.SqlServer
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ShiftScheduler.Api.Data.AssignmentLock", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PeriodId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ShiftId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(48)");
+
+                    b.HasKey("OrganizationId", "PeriodId", "MemberId", "ShiftId");
+
+                    b.HasIndex("OrganizationId", "PeriodId", "ShiftId", "Role");
+
+                    b.ToTable("AssignmentLocks");
+                });
+
             modelBuilder.Entity("ShiftScheduler.Api.Data.AvailabilityWindow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -635,6 +662,21 @@ namespace ShiftScheduler.Api.Data.Migrations.SqlServer
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ShiftScheduler.Api.Data.AssignmentLock", b =>
+                {
+                    b.HasOne("ShiftScheduler.Api.Data.PeriodMember", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "PeriodId", "MemberId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ShiftScheduler.Api.Data.StaffingRequirement", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "PeriodId", "ShiftId", "Role")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 
