@@ -1,0 +1,107 @@
+<app-topbar />
+<main class="page capacity-page" id="main" tabindex="-1">
+  <a [routerLink]="['/organizations', id]" class="text-link">← Back to schedule</a>
+  <div class="page-heading capacity-heading">
+    <h1>Capacity planning</h1>
+    <p>Compare staffing policies before changing headcount, demand or overtime.</p>
+  </div>
+  <p class="capacity-scope">Each run simulates a synthetic workweek. It uses no roster data and makes no changes to the published schedule.</p>
+  @if (loading()) { <p role="status">Loading scenarios…</p> }
+  @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+  @if (rows.length) {
+    <form [formGroup]="form" (ngSubmit)="run()" class="panel capacity-controls" aria-labelledby="capacity-setup">
+      <div class="section-heading">
+        <h2 id="capacity-setup">Scenarios</h2>
+        <button type="button" class="btn btn-small" (click)="addScenario()" [disabled]="running() || rows.length >= 6">Add scenario</button>
+      </div>
+      <p class="muted">Demand is a share of the reference workload. Availability applies per shift. Absences apply to an entire day.</p>
+      <fieldset [disabled]="running()" class="capacity-fieldset">
+        <legend class="visually-hidden">Simulation inputs</legend>
+        <div formArrayName="scenarios" class="capacity-scenarios">
+          @for (row of rows.controls; track row; let index = $index) {
+            <fieldset [formGroupName]="index" class="scenario-row">
+              <legend class="visually-hidden">Scenario {{ index + 1 }}</legend>
+              <label>Scenario name<input formControlName="name" maxlength="48" required></label>
+              @for (field of scenarioFields; track field.key) {
+                <label>{{ field.label }}<input type="number" [formControlName]="field.key" [min]="field.min" [max]="field.max" step="1" required></label>
+              }
+              <button type="button" class="btn btn-small" [disabled]="rows.length === 1" (click)="removeScenario(index)"
+                [attr.aria-label]="'Remove ' + row.controls.name.value">Remove</button>
+            </fieldset>
+          }
+        </div>
+        <details class="capacity-options">
+          <summary>Simulation and pay settings</summary>
+          <div class="capacity-extra">
+            <label>Trials per scenario<input type="number" formControlName="trials" min="1" max="24" required></label>
+            <label>Random seed<input type="number" formControlName="seed" step="1" required></label>
+            <label>General hourly rate (USD)<input type="number" formControlName="generalHourly" min="0" max="500" step=".01" required></label>
+            <label>Lead hourly rate (USD)<input type="number" formControlName="leadHourly" min="0" max="500" step=".01" required></label>
+            <label>Overtime multiplier<input type="number" formControlName="overtimeMultiplier" min="1" max="3" step=".01" required></label>
+          </div>
+        </details>
+      </fieldset>
+      <div class="capacity-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || running()">Run comparison</button>
+        @if (running()) {
+          <button type="button" class="btn" (click)="cancel()">Cancel</button><span role="status">Simulating weeks…</span>
+        } @else {
+          <span class="muted">{{ rows.length * form.controls.trials.value }} simulated weeks across three policies</span>
+        }
+      </div>
+    </form>
+  }
+
+  @if (report(); as result) {
+    <section class="capacity-results" aria-labelledby="capacity-results-title">
+      <div class="section-heading">
+        <div><h2 id="capacity-results-title">Staffing results</h2>
+          <p class="muted">{{ result.study.trials }} weeks per scenario · Seed {{ result.study.seed }} · {{ result.elapsedMilliseconds / 1000 | number:'1.1-2' }} s</p>
+        </div>
+        <div class="action-group">
+          <button type="button" class="btn btn-small" (click)="download('csv')">Export trial CSV</button>
+          <button type="button" class="btn btn-small" (click)="download('json')">Export JSON</button>
+        </div>
+      </div>
+      @if (form.dirty && !running()) { <p class="capacity-scope">Inputs changed. Run another comparison to update these results.</p> }
+      <div class="panel capacity-compare">
+        <div class="section-heading">
+          <h3>Compare policies</h3>
+          <label>Scenario<select [value]="selectedCase()" (change)="selectedCase.set($any($event.target).value)">
+            @for (name of cases(); track name) { <option [value]="name">{{ name }}</option> }
+          </select></label>
+        </div>
+        <div class="capacity-bars">
+          @for (row of compared(); track row.policy) {
+            <div><strong>{{ row.policy }}</strong>
+              <span class="capacity-track" aria-hidden="true"><i [class.hybrid]="row.policy === 'Hybrid'" [style.width.%]="row.coverage * 100"></i></span>
+              <span>{{ row.coverage | percent:'1.1-1' }} filled</span>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="panel capacity-table" tabindex="0" role="region" aria-label="All scenario results">
+        <table>
+          <caption>Weekly means unless noted. P90 is the unmet count at the 90th percentile.</caption>
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Policy</th><th scope="col">Coverage</th><th scope="col">Unmet</th>
+            <th scope="col">P90 unmet</th><th scope="col">Labor</th><th scope="col">Overtime</th><th scope="col">Utilization</th>
+            <th scope="col">Hours spread</th><th scope="col">Weeks short</th><th scope="col">Absence recovery</th>
+            <th scope="col">Lead unmet</th><th scope="col">Search limited</th></tr></thead>
+          <tbody>
+            @for (row of result.summary; track row.scenario + row.policy) {
+              <tr><th scope="row">{{ row.scenario }}</th><td>{{ row.policy }}</td><td>{{ row.coverage | percent:'1.1-1' }}</td>
+                <td>{{ row.meanUnmet | number:'1.1-1' }}</td><td>{{ row.p90Unmet }}</td>
+                <td>{{ row.meanLaborCost | currency:'USD':'symbol':'1.0-0' }}</td>
+                <td>{{ row.meanOvertimeCost | currency:'USD':'symbol':'1.0-0' }}</td>
+                <td>{{ row.utilization === null ? '—' : (row.utilization | percent:'1.1-1') }}</td>
+                <td>{{ row.meanFairnessRangeHours | number:'1.1-1' }} h</td><td>{{ row.shortageWeekRate | percent:'1.0-0' }}</td>
+                <td>{{ row.absenceRecovery === null ? '—' : (row.absenceRecovery | percent:'1.0-0') }}</td>
+                <td>{{ row.meanLeadShortage | number:'1.1-1' }}</td><td>{{ row.policy === 'Hybrid' ? row.searchLimitedWeeks : '—' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+  <p class="capacity-footnote"><a [href]="guide">Model assumptions, benchmark and Excel workbook</a></p>
+</main>

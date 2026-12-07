@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import type { CapacityReport, CapacityStudy } from './organizer/capacity-data';
 import {
   Account, AssignmentEdit, Availability, AvailabilityInput, Draft, InvitationLink, Job, JobReceipt, LockState,
   Member, MemberAccess, MemberOrganization, MemberPeriod, Organization, Period, PeriodDetails,
@@ -28,6 +29,9 @@ export class Api {
   readonly organizations = () => this.get<Organization[]>('/api/organizations?limit=100');
   createOrganization(name: string) { return this.post<Organization>('/api/organizations', { name }); }
   createDemo() { return this.post<Organization>('/api/organizations/demo', {}); }
+
+  capacity(id: string) { return this.get<CapacityStudy>(`${this.orgPath(id)}/capacity`); }
+  runCapacity$(id: string, study: CapacityStudy) { return this.http.post<CapacityReport>(`${this.orgPath(id)}/capacity`, study); }
 
   organization(id: string) { return this.get<Organization>(this.orgPath(id)); }
   members(id: string) { return this.get<Member[]>(`${this.orgPath(id)}/members?limit=100`); }

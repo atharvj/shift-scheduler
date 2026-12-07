@@ -8,6 +8,7 @@
           <button type="button" [attr.aria-current]="section() === mode.id ? 'page' : null" (click)="selectSection(mode.id)">{{ mode.label }}</button>
         }
       </nav>
+      <a class="capacity-link" [routerLink]="['/organizations', workspace.id, 'capacity']">Capacity planning</a>
     </div>
 
     <main id="main" tabindex="-1" class="organizer-main">

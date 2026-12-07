@@ -67,6 +67,7 @@ api.MapJobEndpoints();
 api.MapMemberEndpoints();
 api.MapPublicationEndpoints();
 api.MapCalendarEndpoints();
+api.MapCapacityEndpoints();
 api.MapRevisionEndpoints();
 if (serveWeb)
 {
