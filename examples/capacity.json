@@ -1,0 +1,15 @@
+{
+  "seed": 1729,
+  "trials": 80,
+  "generalHourly": 22,
+  "leadHourly": 29,
+  "overtimeMultiplier": 1.5,
+  "scenarios": [
+    { "name": "Reference",          "headcount": 12, "demandPercent": 100, "availabilityPercent": 80, "absencePercent": 7,  "regularHours": 24, "overtimeHours": 8 },
+    { "name": "Demand surge",       "headcount": 12, "demandPercent": 125, "availabilityPercent": 80, "absencePercent": 7,  "regularHours": 24, "overtimeHours": 8 },
+    { "name": "Lower availability", "headcount": 12, "demandPercent": 100, "availabilityPercent": 65, "absencePercent": 7,  "regularHours": 24, "overtimeHours": 8 },
+    { "name": "Two more staff",     "headcount": 14, "demandPercent": 100, "availabilityPercent": 80, "absencePercent": 7,  "regularHours": 24, "overtimeHours": 8 },
+    { "name": "No overtime",        "headcount": 12, "demandPercent": 100, "availabilityPercent": 80, "absencePercent": 7,  "regularHours": 24, "overtimeHours": 0 },
+    { "name": "Absence surge",      "headcount": 12, "demandPercent": 100, "availabilityPercent": 80, "absencePercent": 25, "regularHours": 24, "overtimeHours": 8 }
+  ]
+}

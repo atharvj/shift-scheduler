@@ -5,6 +5,9 @@ public static class ScheduleValidator
     public static ScheduleValidation Validate(SchedulingProblem? problem, IReadOnlyList<Assignment>? assignments) =>
         ValidateCore(problem, assignments, requireCoverage: true);
 
+    public static ScheduleValidation ValidateCapacity(SchedulingProblem problem, IReadOnlyList<Assignment> assignments) =>
+        ValidateCore(problem, assignments, requireCoverage: false);
+
     public static IReadOnlyList<SchedulingIssue> ValidateLocks(SchedulingProblem problem) =>
         problem.LockedAssignments is { Count: > 0 } locks
             ? ValidateCore(problem, locks, requireCoverage: false).Issues
@@ -92,6 +95,11 @@ public static class ScheduleValidator
 
         foreach (var (memberId, assignedShifts) in shiftsByMember)
         {
+            if (members[memberId].MaximumMinutes is int maximum && load[memberId] > maximum)
+            {
+                issues.Add(new("member_capacity", $"Member '{memberId}' exceeds the {maximum}-minute workload limit."));
+            }
+
             Shift? latestEnd = null;
             foreach (var shift in assignedShifts.OrderBy(shift => shift.Start))
             {

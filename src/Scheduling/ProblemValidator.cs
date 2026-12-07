@@ -50,6 +50,11 @@ public static class ProblemValidator
                 continue;
             }
 
+            if (member.MaximumMinutes < 0)
+            {
+                issues.Add(new("member_capacity", $"Member '{member.Id}' needs a nonnegative maximum workload."));
+            }
+
             if (member.Roles is null || member.Roles.Any(role => !IsIdentifier(role)) ||
                 member.Roles.Distinct(StringComparer.Ordinal).Count() != member.Roles.Count)
             {

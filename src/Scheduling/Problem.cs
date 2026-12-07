@@ -7,7 +7,8 @@ public sealed record Member(
     string Id,
     IReadOnlyList<string> Roles,
     IReadOnlyList<TimeWindow> Availability,
-    IReadOnlyDictionary<string, int>? Preferences = null)
+    IReadOnlyDictionary<string, int>? Preferences = null,
+    int? MaximumMinutes = null)
 {
     public const int MaxPreferencePoints = 3;
 

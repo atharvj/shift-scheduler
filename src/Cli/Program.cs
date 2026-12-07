@@ -1,12 +1,14 @@
 using System.Globalization;
 using System.Text.Json;
 using ShiftScheduler.Optimization;
+using ShiftScheduler.Optimization.Capacity;
 using ShiftScheduler.Scheduling;
 
 const string Usage = """
     Shift Scheduler
       solve <problem.json> [--seconds <limit>]
       greedy <problem.json>
+      capacity <study.json> [--csv]
       validate <problem.json> <assignments.json>
     """;
 
@@ -30,6 +32,10 @@ try
                     [new("solve_limit", "Use a positive solver limit of at most 300 seconds.")]));
             }
             return WriteSolve(CpSatScheduler.Solve(ReadProblem(problemPath), TimeSpan.FromSeconds(limit)));
+        case ["capacity", var studyPath]:
+            return RunCapacity(studyPath, asCsv: false);
+        case ["capacity", var studyPath, "--csv"]:
+            return RunCapacity(studyPath, asCsv: true);
         case ["greedy", var problemPath]:
             return WriteSolve(GreedyScheduler.Solve(ReadProblem(problemPath)));
         case ["validate", var problemPath, var assignmentsPath]:
@@ -45,6 +51,21 @@ try
 catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
 {
     return WriteSolve(new(ScheduleStatus.InvalidInput, [], [new("input_file", exception.Message)]));
+}
+
+static int RunCapacity(string path, bool asCsv)
+{
+    var study = ReadJson<CapacityStudy>(path) ?? throw new JsonException("Expected a capacity study object.");
+    if (study.Validate() is { } error)
+    {
+        Console.Error.WriteLine(error);
+        return 2;
+    }
+
+    var report = CapacitySimulator.Run(study);
+    if (asCsv) Console.Write(report.ToCsv());
+    else WriteJson(report);
+    return 0;
 }
 
 static SchedulingProblem ReadProblem(string path) =>

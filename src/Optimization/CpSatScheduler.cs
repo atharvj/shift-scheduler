@@ -20,8 +20,12 @@ public static class CpSatScheduler
         IReadOnlyList<Assignment>? hint, CancellationToken cancellationToken) =>
         SolveCore(problem, budget, hint, Stopwatch.GetTimestamp(), cancellationToken);
 
+    internal static SolveResult SolveCapacity(SchedulingProblem problem, TimeSpan budget,
+        IReadOnlyList<Assignment> hint, CancellationToken cancellationToken) =>
+        SolveCore(problem, budget, hint, Stopwatch.GetTimestamp(), cancellationToken, allowShortages: true);
+
     private static SolveResult SolveCore(SchedulingProblem problem, TimeSpan limit,
-        IReadOnlyList<Assignment>? hint, long? started, CancellationToken cancellationToken)
+        IReadOnlyList<Assignment>? hint, long? started, CancellationToken cancellationToken, bool allowShortages = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var issues = ProblemValidator.Validate(problem);
@@ -74,15 +78,17 @@ public static class CpSatScheduler
                 }
             }
 
-            model.Add(LinearExpr.Sum(variables) == demand.Requirement.Count);
+            if (allowShortages) model.Add(LinearExpr.Sum(variables) <= demand.Requirement.Count);
+            else model.Add(LinearExpr.Sum(variables) == demand.Requirement.Count);
         }
 
         var origin = problem.Shifts.Min(shift => shift.Start);
         var horizon = (problem.Shifts.Max(shift => shift.End) - origin).Ticks / TimeSpan.TicksPerMinute;
         var loads = new List<IntVar>();
         var preferences = new List<LinearExpr>();
-        foreach (var choices in choicesByMember.Values)
+        foreach (var member in problem.Members)
         {
+            var choices = choicesByMember[member.Id];
             cancellationToken.ThrowIfCancellationRequested();
             if (started is long start && Stopwatch.GetElapsedTime(start) >= limit)
             {
@@ -97,7 +103,7 @@ public static class CpSatScheduler
                 model.AddNoOverlap(intervals);
             }
 
-            var load = model.NewIntVar(0, horizon, $"load_{loads.Count}");
+            var load = model.NewIntVar(0, Math.Min(horizon, member.MaximumMinutes ?? horizon), $"load_{loads.Count}");
             model.Add(load == LinearExpr.WeightedSum(choices.Select(choice => choice.Selected),
                 choices.Select(choice => choice.Shift.DurationMinutes)));
             loads.Add(load);
@@ -113,8 +119,15 @@ public static class CpSatScheduler
         // On feasible inputs this equals required staffing. Capping each demand also
         // keeps inflated, impossible counts from inflating the objective coefficient.
         var positions = demands.Sum(demand => (long)Math.Min(demand.Requirement.Count, demand.Candidates.Count));
-        model.Minimize((highestLoad - lowestLoad) * ScheduleQuality.FairnessWeight(positions) -
-            LinearExpr.Sum(preferences));
+        var fairnessWeight = ScheduleQuality.FairnessWeight(positions);
+        var objective = (highestLoad - lowestLoad) * fairnessWeight - LinearExpr.Sum(preferences);
+        if (allowShortages)
+        {
+            // Even a full horizon of workload imbalance must cost less than one unfilled position.
+            var covered = LinearExpr.Sum(choicesByMember.Values.SelectMany(choices => choices).Select(choice => choice.Selected));
+            objective -= covered * checked((horizon + 1) * fairnessWeight);
+        }
+        model.Minimize(objective);
 
         var searchLimit = started is long modelStarted ? limit - Stopwatch.GetElapsedTime(modelStarted) : limit;
         if (searchLimit <= TimeSpan.Zero)
@@ -125,14 +138,15 @@ public static class CpSatScheduler
         using var solver = new CpSolver
         {
             StringParameters = FormattableString.Invariant(
-                $"max_time_in_seconds:{searchLimit.TotalSeconds:R} num_search_workers:1 random_seed:{RandomSeed}")
+                $"max_time_in_seconds:{searchLimit.TotalSeconds:R} num_search_workers:1 random_seed:{RandomSeed}") +
+                (allowShortages ? " max_deterministic_time:0.025" : "")
         };
 
         var status = RunNative(solver, model, cancellationToken);
         return status switch
         {
             CpSolverStatus.Optimal or CpSolverStatus.Feasible =>
-                ReadSchedule(problem, choicesByMember.Values.SelectMany(choices => choices), solver, status),
+                ReadSchedule(problem, choicesByMember.Values.SelectMany(choices => choices), solver, status, allowShortages),
             CpSolverStatus.Infeasible => new(ScheduleStatus.Infeasible, [], ExplainInfeasible(demands, locked is { Count: > 0 }),
                 Solver: Statistics(solver, hasSolution: false)),
             CpSolverStatus.Unknown => new(ScheduleStatus.Unknown, [],
@@ -170,11 +184,12 @@ public static class CpSatScheduler
         }
     }
 
-    private static SolveResult ReadSchedule(SchedulingProblem problem, IEnumerable<Choice> choices, CpSolver solver, CpSolverStatus status)
+    private static SolveResult ReadSchedule(SchedulingProblem problem, IEnumerable<Choice> choices, CpSolver solver, CpSolverStatus status,
+        bool allowShortages)
     {
         var assignments = choices.Where(choice => solver.BooleanValue(choice.Selected))
             .Select(choice => choice.Assignment).ToArray();
-        var validation = ScheduleValidator.Validate(problem, assignments);
+        var validation = allowShortages ? ScheduleValidator.ValidateCapacity(problem, assignments) : ScheduleValidator.Validate(problem, assignments);
         var statistics = Statistics(solver, hasSolution: true);
         if (!validation.IsValid)
         {

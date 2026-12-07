@@ -47,6 +47,7 @@ public static class GreedyScheduler
             var shift = demand.Shift;
             var selected = demand.Candidates
                 .Where(member => !assignedShifts[member.Id].Any(other => shift.Start < other.End && other.Start < shift.End))
+                .Where(member => member.MaximumMinutes is not int maximum || load[member.Id] + shift.DurationMinutes <= maximum)
                 .OrderBy(member => load[member.Id])
                 .ThenByDescending(member => member.PreferenceFor(shift.Id))
                 .ThenBy(member => member.Id, StringComparer.Ordinal)
