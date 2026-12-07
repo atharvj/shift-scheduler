@@ -25,6 +25,8 @@ jobs:
       - run: dotnet build ShiftScheduler.slnx -c Release --no-restore
       - run: dotnet test --solution ShiftScheduler.slnx -c Release --no-build --no-restore
       - run: dotnet format whitespace ShiftScheduler.slnx --no-restore --verify-no-changes
+      - name: Reconcile capacity trial data and workbook results
+        run: python3 scripts/verify-capacity.py
       - name: Verify the SQLite migration snapshot and audit NuGet
         run: |
           dotnet tool restore

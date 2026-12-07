@@ -5,7 +5,7 @@
     <h1>Capacity planning</h1>
     <p>Compare staffing policies before changing headcount, demand or overtime.</p>
   </div>
-  <p class="capacity-scope">Each run simulates a synthetic workweek. It uses no roster data and makes no changes to the published schedule.</p>
+  <p class="capacity-scope">Studies use a synthetic workforce and run separately from live schedules.</p>
   @if (loading()) { <p role="status">Loading scenarios…</p> }
   @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
   @if (rows.length) {

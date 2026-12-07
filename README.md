@@ -16,4 +16,10 @@ Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.
 
 Open [localhost:5080](http://127.0.0.1:5080) and select **Open demo** to schedule a sample food pantry without creating an account. To schedule your own team, create an account and start a workspace.
 
+## Capacity planning
+
+From an organizer workspace, choose **Capacity planning** to compare coverage, pay, overtime and absence recovery under different staffing assumptions. Run seeded synthetic scenarios in the app, export the trial data, or reprice the example study in Excel.
+
+[Capacity planning screenshot](docs/images/capacity.png) · [Excel workbook](benchmarks/capacity/capacity-planning.xlsx) · [Methods and measured results](docs/capacity.md)
+
 [Setup and tests](docs/web.md) · [Architecture and benchmarks](docs/architecture.md) · [CLI](docs/cli.md) · [Apache 2.0 license](LICENSE)

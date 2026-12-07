@@ -37,8 +37,8 @@ export class CapacityPlanning {
   readonly compared = computed(() => this.report()?.summary.filter(row => row.scenario === this.selectedCase()) ?? []);
   readonly rows = this.fb.array<ReturnType<CapacityPlanning['scenarioGroup']>>([]);
   readonly form = this.fb.group({
-    seed: [1729, [Validators.required, Validators.min(-2147483648), Validators.max(2147483647)]],
-    trials: [12, [Validators.required, Validators.min(1), Validators.max(24)]],
+    seed: this.integer(1729, -2147483648, 2147483647),
+    trials: this.integer(12, 1, 24),
     scenarios: this.rows,
     generalHourly: [22, [Validators.required, Validators.min(0), Validators.max(500)]],
     leadHourly: [29, [Validators.required, Validators.min(0), Validators.max(500)]],
@@ -100,11 +100,11 @@ export class CapacityPlanning {
       return;
     }
     this.running.set(true);
-    this.form.markAsPristine();
     this.pending = this.api.runCapacity$(this.id, study).pipe(takeUntilDestroyed(this.destroy),
       finalize(() => this.running.set(false)),
     ).subscribe({
       next: report => {
+        this.form.markAsPristine();
         this.report.set(report);
         if (!this.cases().includes(this.selectedCase())) this.selectedCase.set(this.cases()[0]);
       },

@@ -1,0 +1,1441 @@
+Scenario,Trial,Policy,Demand,Filled,Unmet,GeneralShortage,LeadShortage,ShortWaves,AvailableHours,WorkedHours,GeneralRegularHours,LeadRegularHours,GeneralOvertimeHours,LeadOvertimeHours,LaborCost,OvertimeCost,FairnessRangeHours,LostAssignments,RecoveredAssignments,SearchStatus
+Reference,1,Hybrid,50,50,0,0,0,0,320,200,132,68,0,0,4876.0,0.0,12,3,3,Feasible
+Reference,1,Greedy,50,50,0,0,0,0,320,200,140,60,0,0,4820.0,0.0,12,3,3,Not run
+Reference,1,Regular-first,50,50,0,0,0,0,320,200,156,44,0,0,4708.0,0.0,24,1,1,Not run
+Reference,2,Hybrid,49,48,1,0,1,1,320,192,132,60,0,0,4644.0,0.0,12,5,4,Optimal
+Reference,2,Greedy,49,49,0,0,0,0,320,196,128,68,0,0,4788.0,0.0,8,3,3,Not run
+Reference,2,Regular-first,49,49,0,0,0,0,320,196,144,52,0,0,4676.0,0.0,20,2,2,Not run
+Reference,3,Hybrid,49,49,0,0,0,0,336,196,128,68,0,0,4788.0,0.0,16,5,5,Feasible
+Reference,3,Greedy,49,49,0,0,0,0,336,196,132,64,0,0,4760.0,0.0,12,3,3,Not run
+Reference,3,Regular-first,49,49,0,0,0,0,336,196,152,44,0,0,4620.0,0.0,20,5,5,Not run
+Reference,4,Hybrid,48,48,0,0,0,0,340,192,128,64,0,0,4672.0,0.0,16,4,4,Optimal
+Reference,4,Greedy,48,48,0,0,0,0,340,192,124,68,0,0,4700.0,0.0,16,4,4,Not run
+Reference,4,Regular-first,48,48,0,0,0,0,340,192,144,48,0,0,4560.0,0.0,24,3,3,Not run
+Reference,5,Hybrid,54,54,0,0,0,0,324,216,156,60,0,0,5172.0,0.0,16,7,7,Feasible
+Reference,5,Greedy,54,54,0,0,0,0,324,216,152,64,0,0,5200.0,0.0,16,5,5,Not run
+Reference,5,Regular-first,54,54,0,0,0,0,324,216,156,56,4,0,5188.0,132.0,28,4,4,Not run
+Reference,6,Hybrid,50,49,1,0,1,1,320,196,140,56,0,0,4704.0,0.0,20,8,7,Optimal
+Reference,6,Greedy,50,49,1,0,1,1,320,196,136,60,0,0,4732.0,0.0,16,6,5,Not run
+Reference,6,Regular-first,50,49,1,0,1,1,320,196,152,44,0,0,4620.0,0.0,24,5,4,Not run
+Reference,7,Hybrid,49,49,0,0,0,0,368,196,132,64,0,0,4760.0,0.0,12,1,1,Optimal
+Reference,7,Greedy,49,49,0,0,0,0,368,196,132,64,0,0,4760.0,0.0,12,2,2,Not run
+Reference,7,Regular-first,49,49,0,0,0,0,368,196,152,44,0,0,4620.0,0.0,20,2,2,Not run
+Reference,8,Hybrid,49,49,0,0,0,0,344,196,140,56,0,0,4704.0,0.0,16,4,4,Optimal
+Reference,8,Greedy,49,49,0,0,0,0,344,196,128,68,0,0,4788.0,0.0,16,4,4,Not run
+Reference,8,Regular-first,49,49,0,0,0,0,344,196,156,40,0,0,4592.0,0.0,24,1,1,Not run
+Reference,9,Hybrid,49,49,0,0,0,0,328,196,132,64,0,0,4760.0,0.0,16,8,8,Feasible
+Reference,9,Greedy,49,49,0,0,0,0,328,196,140,56,0,0,4704.0,0.0,16,5,5,Not run
+Reference,9,Regular-first,49,49,0,0,0,0,328,196,140,52,4,0,4720.0,132.0,24,7,7,Not run
+Reference,10,Hybrid,49,49,0,0,0,0,376,196,128,68,0,0,4788.0,0.0,4,0,0,Feasible
+Reference,10,Greedy,49,49,0,0,0,0,376,196,128,68,0,0,4788.0,0.0,4,0,0,Not run
+Reference,10,Regular-first,49,49,0,0,0,0,376,196,148,48,0,0,4648.0,0.0,20,0,0,Not run
+Reference,11,Hybrid,51,51,0,0,0,0,380,204,140,64,0,0,4936.0,0.0,8,1,1,Optimal
+Reference,11,Greedy,51,51,0,0,0,0,380,204,136,68,0,0,4964.0,0.0,4,0,0,Not run
+Reference,11,Regular-first,51,51,0,0,0,0,380,204,156,48,0,0,4824.0,0.0,24,0,0,Not run
+Reference,12,Hybrid,50,50,0,0,0,0,352,200,136,64,0,0,4848.0,0.0,12,3,3,Feasible
+Reference,12,Greedy,50,50,0,0,0,0,352,200,136,64,0,0,4848.0,0.0,12,5,5,Not run
+Reference,12,Regular-first,50,50,0,0,0,0,352,200,156,44,0,0,4708.0,0.0,24,2,2,Not run
+Reference,13,Hybrid,53,53,0,0,0,0,368,212,148,64,0,0,5112.0,0.0,16,4,4,Feasible
+Reference,13,Greedy,53,53,0,0,0,0,368,212,144,68,0,0,5140.0,0.0,12,3,3,Not run
+Reference,13,Regular-first,53,53,0,0,0,0,368,212,164,48,0,0,5000.0,0.0,24,3,3,Not run
+Reference,14,Hybrid,50,50,0,0,0,0,324,200,132,68,0,0,4876.0,0.0,8,2,2,Feasible
+Reference,14,Greedy,50,50,0,0,0,0,324,200,132,68,0,0,4876.0,0.0,12,3,3,Not run
+Reference,14,Regular-first,50,50,0,0,0,0,324,200,148,48,4,0,4780.0,132.0,28,5,5,Not run
+Reference,15,Hybrid,53,52,1,1,0,1,332,208,144,64,0,0,5024.0,0.0,12,3,3,Feasible
+Reference,15,Greedy,53,52,1,1,0,1,332,208,144,64,0,0,5024.0,0.0,8,3,3,Not run
+Reference,15,Regular-first,53,52,1,1,0,1,332,208,164,44,0,0,4884.0,0.0,20,4,4,Not run
+Reference,16,Hybrid,51,50,1,0,1,1,316,200,140,60,0,0,4820.0,0.0,12,4,4,Optimal
+Reference,16,Greedy,51,50,1,0,1,1,316,200,148,52,0,0,4764.0,0.0,16,5,5,Not run
+Reference,16,Regular-first,51,50,1,0,1,1,316,200,156,40,4,0,4724.0,132.0,28,6,6,Not run
+Reference,17,Hybrid,50,50,0,0,0,0,368,200,136,64,0,0,4848.0,0.0,4,1,1,Feasible
+Reference,17,Greedy,50,49,1,0,1,1,368,196,132,64,0,0,4760.0,0.0,8,2,1,Not run
+Reference,17,Regular-first,50,50,0,0,0,0,368,200,160,40,0,0,4680.0,0.0,20,2,2,Not run
+Reference,18,Hybrid,49,49,0,0,0,0,360,196,136,60,0,0,4732.0,0.0,8,2,2,Feasible
+Reference,18,Greedy,49,49,0,0,0,0,360,196,140,56,0,0,4704.0,0.0,12,4,4,Not run
+Reference,18,Regular-first,49,49,0,0,0,0,360,196,152,44,0,0,4620.0,0.0,24,1,1,Not run
+Reference,19,Hybrid,52,52,0,0,0,0,328,208,140,68,0,0,5052.0,0.0,8,3,3,Feasible
+Reference,19,Greedy,52,52,0,0,0,0,328,208,132,76,0,0,5108.0,0.0,12,5,5,Not run
+Reference,19,Regular-first,52,52,0,0,0,0,328,208,144,64,0,0,5024.0,0.0,24,4,4,Not run
+Reference,20,Hybrid,51,51,0,0,0,0,352,204,140,64,0,0,4936.0,0.0,16,3,3,Optimal
+Reference,20,Greedy,51,51,0,0,0,0,352,204,144,60,0,0,4908.0,0.0,16,4,4,Not run
+Reference,20,Regular-first,51,51,0,0,0,0,352,204,144,44,12,4,5014.0,570.0,28,2,2,Not run
+Reference,21,Hybrid,52,52,0,0,0,0,352,208,148,60,0,0,4996.0,0.0,12,2,2,Optimal
+Reference,21,Greedy,52,52,0,0,0,0,352,208,144,64,0,0,5024.0,0.0,4,0,0,Not run
+Reference,21,Regular-first,52,52,0,0,0,0,352,208,160,44,4,0,4928.0,132.0,28,0,0,Not run
+Reference,22,Hybrid,52,52,0,0,0,0,336,208,136,72,0,0,5080.0,0.0,4,4,4,Feasible
+Reference,22,Greedy,52,52,0,0,0,0,336,208,140,68,0,0,5052.0,0.0,12,6,6,Not run
+Reference,22,Regular-first,52,52,0,0,0,0,336,208,160,44,4,0,4928.0,132.0,24,5,5,Not run
+Reference,23,Hybrid,53,53,0,0,0,0,360,212,144,68,0,0,5140.0,0.0,12,5,5,Feasible
+Reference,23,Greedy,53,53,0,0,0,0,360,212,144,68,0,0,5140.0,0.0,12,4,4,Not run
+Reference,23,Regular-first,53,53,0,0,0,0,360,212,164,48,0,0,5000.0,0.0,24,3,3,Not run
+Reference,24,Hybrid,49,49,0,0,0,0,356,196,132,64,0,0,4760.0,0.0,16,5,5,Optimal
+Reference,24,Greedy,49,49,0,0,0,0,356,196,132,64,0,0,4760.0,0.0,16,4,4,Not run
+Reference,24,Regular-first,49,49,0,0,0,0,356,196,148,40,4,4,4722.0,306.0,28,3,3,Not run
+Reference,25,Hybrid,49,49,0,0,0,0,356,196,132,64,0,0,4760.0,0.0,8,1,1,Optimal
+Reference,25,Greedy,49,49,0,0,0,0,356,196,136,60,0,0,4732.0,0.0,16,2,2,Not run
+Reference,25,Regular-first,49,49,0,0,0,0,356,196,152,44,0,0,4620.0,0.0,24,0,0,Not run
+Reference,26,Hybrid,48,48,0,0,0,0,340,192,128,64,0,0,4672.0,0.0,16,3,3,Optimal
+Reference,26,Greedy,48,48,0,0,0,0,340,192,128,64,0,0,4672.0,0.0,12,2,2,Not run
+Reference,26,Regular-first,48,48,0,0,0,0,340,192,136,56,0,0,4616.0,0.0,20,4,4,Not run
+Reference,27,Hybrid,52,52,0,0,0,0,344,208,140,68,0,0,5052.0,0.0,12,7,7,Feasible
+Reference,27,Greedy,52,52,0,0,0,0,344,208,136,72,0,0,5080.0,0.0,12,5,5,Not run
+Reference,27,Regular-first,52,52,0,0,0,0,344,208,160,48,0,0,4912.0,0.0,24,10,10,Not run
+Reference,28,Hybrid,51,50,1,1,0,1,344,200,128,72,0,0,4904.0,0.0,8,2,2,Feasible
+Reference,28,Greedy,51,50,1,1,0,1,344,200,128,72,0,0,4904.0,0.0,12,3,3,Not run
+Reference,28,Regular-first,51,50,1,1,0,1,344,200,148,52,0,0,4764.0,0.0,16,4,4,Not run
+Reference,29,Hybrid,47,47,0,0,0,0,368,188,128,60,0,0,4556.0,0.0,4,0,0,Feasible
+Reference,29,Greedy,47,47,0,0,0,0,368,188,124,64,0,0,4584.0,0.0,8,1,1,Not run
+Reference,29,Regular-first,47,47,0,0,0,0,368,188,144,44,0,0,4444.0,0.0,24,0,0,Not run
+Reference,30,Hybrid,53,53,0,0,0,0,364,212,136,76,0,0,5196.0,0.0,12,3,3,Feasible
+Reference,30,Greedy,53,53,0,0,0,0,364,212,144,68,0,0,5140.0,0.0,12,3,3,Not run
+Reference,30,Regular-first,53,53,0,0,0,0,364,212,156,52,4,0,5072.0,132.0,24,2,2,Not run
+Reference,31,Hybrid,51,50,1,0,1,1,344,200,136,64,0,0,4848.0,0.0,12,2,1,Feasible
+Reference,31,Greedy,51,51,0,0,0,0,344,204,140,64,0,0,4936.0,0.0,16,2,2,Not run
+Reference,31,Regular-first,51,51,0,0,0,0,344,204,152,52,0,0,4852.0,0.0,24,0,0,Not run
+Reference,32,Hybrid,53,53,0,0,0,0,360,212,144,68,0,0,5140.0,0.0,12,1,1,Feasible
+Reference,32,Greedy,53,53,0,0,0,0,360,212,140,72,0,0,5168.0,0.0,4,0,0,Not run
+Reference,32,Regular-first,53,53,0,0,0,0,360,212,168,44,0,0,4972.0,0.0,24,2,2,Not run
+Reference,33,Hybrid,51,51,0,0,0,0,344,204,140,64,0,0,4936.0,0.0,8,3,3,Feasible
+Reference,33,Greedy,51,51,0,0,0,0,344,204,140,64,0,0,4936.0,0.0,12,4,4,Not run
+Reference,33,Regular-first,51,51,0,0,0,0,344,204,160,44,0,0,4796.0,0.0,24,3,3,Not run
+Reference,34,Hybrid,54,53,1,0,1,1,336,212,152,60,0,0,5084.0,0.0,12,5,4,Feasible
+Reference,34,Greedy,54,53,1,0,1,1,336,212,148,64,0,0,5112.0,0.0,8,3,2,Not run
+Reference,34,Regular-first,54,53,1,0,1,1,336,212,168,44,0,0,4972.0,0.0,24,4,3,Not run
+Reference,35,Hybrid,51,51,0,0,0,0,356,204,140,64,0,0,4936.0,0.0,12,2,2,Feasible
+Reference,35,Greedy,51,51,0,0,0,0,356,204,140,64,0,0,4936.0,0.0,12,2,2,Not run
+Reference,35,Regular-first,51,51,0,0,0,0,356,204,160,40,4,0,4812.0,132.0,28,1,1,Not run
+Reference,36,Hybrid,53,53,0,0,0,0,360,212,148,64,0,0,5112.0,0.0,12,4,4,Feasible
+Reference,36,Greedy,53,53,0,0,0,0,360,212,152,60,0,0,5084.0,0.0,16,5,5,Not run
+Reference,36,Regular-first,53,53,0,0,0,0,360,212,172,36,0,4,5002.0,174.0,28,3,3,Not run
+Reference,37,Hybrid,51,51,0,0,0,0,348,204,136,68,0,0,4964.0,0.0,12,2,2,Feasible
+Reference,37,Greedy,51,51,0,0,0,0,348,204,136,68,0,0,4964.0,0.0,12,2,2,Not run
+Reference,37,Regular-first,51,51,0,0,0,0,348,204,160,40,4,0,4812.0,132.0,28,4,4,Not run
+Reference,38,Hybrid,50,50,0,0,0,0,336,200,136,64,0,0,4848.0,0.0,8,1,1,Feasible
+Reference,38,Greedy,50,50,0,0,0,0,336,200,140,60,0,0,4820.0,0.0,12,3,3,Not run
+Reference,38,Regular-first,50,50,0,0,0,0,336,200,156,44,0,0,4708.0,0.0,24,2,2,Not run
+Reference,39,Hybrid,52,52,0,0,0,0,344,208,140,68,0,0,5052.0,0.0,12,4,4,Feasible
+Reference,39,Greedy,52,52,0,0,0,0,344,208,136,72,0,0,5080.0,0.0,12,4,4,Not run
+Reference,39,Regular-first,52,52,0,0,0,0,344,208,156,44,4,4,5014.0,306.0,24,4,4,Not run
+Reference,40,Hybrid,52,52,0,0,0,0,360,208,136,72,0,0,5080.0,0.0,12,3,3,Feasible
+Reference,40,Greedy,52,51,1,0,1,1,360,204,144,60,0,0,4908.0,0.0,12,4,3,Not run
+Reference,40,Regular-first,52,52,0,0,0,0,360,208,160,48,0,0,4912.0,0.0,20,4,4,Not run
+Reference,41,Hybrid,50,49,1,0,1,1,324,196,128,68,0,0,4788.0,0.0,16,7,6,Feasible
+Reference,41,Greedy,50,48,2,0,2,2,324,192,128,64,0,0,4672.0,0.0,8,5,3,Not run
+Reference,41,Regular-first,50,49,1,0,1,1,324,196,152,40,4,0,4636.0,132.0,24,5,4,Not run
+Reference,42,Hybrid,49,49,0,0,0,0,348,196,132,64,0,0,4760.0,0.0,8,1,1,Optimal
+Reference,42,Greedy,49,49,0,0,0,0,348,196,132,64,0,0,4760.0,0.0,8,1,1,Not run
+Reference,42,Regular-first,49,49,0,0,0,0,348,196,148,48,0,0,4648.0,0.0,20,2,2,Not run
+Reference,43,Hybrid,50,50,0,0,0,0,336,200,132,68,0,0,4876.0,0.0,16,6,6,Feasible
+Reference,43,Greedy,50,50,0,0,0,0,336,200,136,64,0,0,4848.0,0.0,16,6,6,Not run
+Reference,43,Regular-first,50,50,0,0,0,0,336,200,148,48,4,0,4780.0,132.0,24,2,2,Not run
+Reference,44,Hybrid,50,50,0,0,0,0,308,200,136,64,0,0,4848.0,0.0,16,5,5,Feasible
+Reference,44,Greedy,50,50,0,0,0,0,308,200,128,72,0,0,4904.0,0.0,16,7,7,Not run
+Reference,44,Regular-first,50,50,0,0,0,0,308,200,148,52,0,0,4764.0,0.0,20,8,8,Not run
+Reference,45,Hybrid,52,52,0,0,0,0,348,208,132,76,0,0,5108.0,0.0,16,4,4,Feasible
+Reference,45,Greedy,52,52,0,0,0,0,348,208,136,72,0,0,5080.0,0.0,12,4,4,Not run
+Reference,45,Regular-first,52,52,0,0,0,0,348,208,144,56,8,0,5056.0,264.0,24,3,3,Not run
+Reference,46,Hybrid,49,48,1,0,1,1,304,192,140,52,0,0,4588.0,0.0,16,6,5,Feasible
+Reference,46,Greedy,49,49,0,0,0,0,304,196,136,60,0,0,4732.0,0.0,16,5,5,Not run
+Reference,46,Regular-first,49,49,0,0,0,0,304,196,148,48,0,0,4648.0,0.0,20,6,6,Not run
+Reference,47,Hybrid,52,52,0,0,0,0,336,208,156,52,0,0,4940.0,0.0,20,5,5,Feasible
+Reference,47,Greedy,52,52,0,0,0,0,336,208,148,60,0,0,4996.0,0.0,20,5,5,Not run
+Reference,47,Regular-first,52,52,0,0,0,0,336,208,160,40,4,4,4986.0,306.0,28,8,8,Not run
+Reference,48,Hybrid,49,49,0,0,0,0,360,196,132,64,0,0,4760.0,0.0,8,4,4,Optimal
+Reference,48,Greedy,49,49,0,0,0,0,360,196,136,60,0,0,4732.0,0.0,8,3,3,Not run
+Reference,48,Regular-first,49,49,0,0,0,0,360,196,152,44,0,0,4620.0,0.0,24,3,3,Not run
+Reference,49,Hybrid,48,48,0,0,0,0,344,192,132,60,0,0,4644.0,0.0,8,4,4,Feasible
+Reference,49,Greedy,48,48,0,0,0,0,344,192,132,60,0,0,4644.0,0.0,12,3,3,Not run
+Reference,49,Regular-first,48,48,0,0,0,0,344,192,148,44,0,0,4532.0,0.0,24,2,2,Not run
+Reference,50,Hybrid,49,49,0,0,0,0,352,196,132,64,0,0,4760.0,0.0,12,2,2,Feasible
+Reference,50,Greedy,49,49,0,0,0,0,352,196,132,64,0,0,4760.0,0.0,8,1,1,Not run
+Reference,50,Regular-first,49,49,0,0,0,0,352,196,156,40,0,0,4592.0,0.0,24,2,2,Not run
+Reference,51,Hybrid,52,52,0,0,0,0,348,208,140,68,0,0,5052.0,0.0,12,1,1,Feasible
+Reference,51,Greedy,52,52,0,0,0,0,348,208,140,68,0,0,5052.0,0.0,16,2,2,Not run
+Reference,51,Regular-first,52,52,0,0,0,0,348,208,152,48,8,0,5000.0,264.0,24,0,0,Not run
+Reference,52,Hybrid,49,49,0,0,0,0,348,196,136,60,0,0,4732.0,0.0,20,3,3,Feasible
+Reference,52,Greedy,49,49,0,0,0,0,348,196,132,64,0,0,4760.0,0.0,8,2,2,Not run
+Reference,52,Regular-first,49,49,0,0,0,0,348,196,144,52,0,0,4676.0,0.0,20,3,3,Not run
+Reference,53,Hybrid,52,52,0,0,0,0,332,208,144,64,0,0,5024.0,0.0,20,5,5,Feasible
+Reference,53,Greedy,52,51,1,0,1,1,332,204,140,64,0,0,4936.0,0.0,16,7,6,Not run
+Reference,53,Regular-first,52,52,0,0,0,0,332,208,152,52,4,0,4984.0,132.0,24,7,7,Not run
+Reference,54,Hybrid,52,52,0,0,0,0,332,208,148,60,0,0,4996.0,0.0,12,3,3,Feasible
+Reference,54,Greedy,52,52,0,0,0,0,332,208,144,64,0,0,5024.0,0.0,12,3,3,Not run
+Reference,54,Regular-first,52,52,0,0,0,0,332,208,156,52,0,0,4940.0,0.0,16,5,5,Not run
+Reference,55,Hybrid,50,50,0,0,0,0,336,200,136,64,0,0,4848.0,0.0,16,4,4,Feasible
+Reference,55,Greedy,50,50,0,0,0,0,336,200,140,60,0,0,4820.0,0.0,20,5,5,Not run
+Reference,55,Regular-first,50,50,0,0,0,0,336,200,152,48,0,0,4736.0,0.0,24,5,5,Not run
+Reference,56,Hybrid,49,49,0,0,0,0,376,196,132,64,0,0,4760.0,0.0,8,1,1,Optimal
+Reference,56,Greedy,49,49,0,0,0,0,376,196,132,64,0,0,4760.0,0.0,8,1,1,Not run
+Reference,56,Regular-first,49,49,0,0,0,0,376,196,148,48,0,0,4648.0,0.0,20,2,2,Not run
+Reference,57,Hybrid,51,51,0,0,0,0,352,204,136,68,0,0,4964.0,0.0,12,3,3,Feasible
+Reference,57,Greedy,51,51,0,0,0,0,352,204,136,68,0,0,4964.0,0.0,12,3,3,Not run
+Reference,57,Regular-first,51,51,0,0,0,0,352,204,156,48,0,0,4824.0,0.0,20,3,3,Not run
+Reference,58,Hybrid,51,51,0,0,0,0,352,204,136,68,0,0,4964.0,0.0,8,1,1,Feasible
+Reference,58,Greedy,51,51,0,0,0,0,352,204,136,68,0,0,4964.0,0.0,12,2,2,Not run
+Reference,58,Regular-first,51,51,0,0,0,0,352,204,164,40,0,0,4768.0,0.0,24,2,2,Not run
+Reference,59,Hybrid,52,52,0,0,0,0,348,208,148,60,0,0,4996.0,0.0,16,2,2,Feasible
+Reference,59,Greedy,52,52,0,0,0,0,348,208,144,64,0,0,5024.0,0.0,12,2,2,Not run
+Reference,59,Regular-first,52,52,0,0,0,0,348,208,164,44,0,0,4884.0,0.0,20,2,2,Not run
+Reference,60,Hybrid,52,52,0,0,0,0,336,208,136,68,0,4,5138.0,174.0,16,3,3,Feasible
+Reference,60,Greedy,52,52,0,0,0,0,336,208,144,60,0,4,5082.0,174.0,16,5,5,Not run
+Reference,60,Regular-first,52,52,0,0,0,0,336,208,152,40,8,8,5116.0,612.0,28,7,7,Not run
+Reference,61,Hybrid,52,51,1,1,0,1,344,204,140,64,0,0,4936.0,0.0,4,1,0,Feasible
+Reference,61,Greedy,52,51,1,1,0,1,344,204,136,68,0,0,4964.0,0.0,12,1,0,Not run
+Reference,61,Regular-first,52,51,1,1,0,1,344,204,156,44,4,0,4840.0,132.0,24,1,0,Not run
+Reference,62,Hybrid,48,48,0,0,0,0,328,192,128,64,0,0,4672.0,0.0,16,4,4,Optimal
+Reference,62,Greedy,48,48,0,0,0,0,328,192,128,64,0,0,4672.0,0.0,12,3,3,Not run
+Reference,62,Regular-first,48,48,0,0,0,0,328,192,140,44,8,0,4620.0,264.0,32,6,6,Not run
+Reference,63,Hybrid,50,50,0,0,0,0,356,200,140,60,0,0,4820.0,0.0,12,4,4,Feasible
+Reference,63,Greedy,50,50,0,0,0,0,356,200,140,60,0,0,4820.0,0.0,12,3,3,Not run
+Reference,63,Regular-first,50,50,0,0,0,0,356,200,152,48,0,0,4736.0,0.0,24,3,3,Not run
+Reference,64,Hybrid,52,52,0,0,0,0,356,208,144,64,0,0,5024.0,0.0,16,6,6,Feasible
+Reference,64,Greedy,52,52,0,0,0,0,356,208,140,68,0,0,5052.0,0.0,12,3,3,Not run
+Reference,64,Regular-first,52,52,0,0,0,0,356,208,160,48,0,0,4912.0,0.0,20,6,6,Not run
+Reference,65,Hybrid,50,50,0,0,0,0,360,200,132,68,0,0,4876.0,0.0,12,2,2,Feasible
+Reference,65,Greedy,50,50,0,0,0,0,360,200,136,64,0,0,4848.0,0.0,16,3,3,Not run
+Reference,65,Regular-first,50,50,0,0,0,0,360,200,152,48,0,0,4736.0,0.0,20,3,3,Not run
+Reference,66,Hybrid,52,52,0,0,0,0,340,208,140,68,0,0,5052.0,0.0,12,3,3,Feasible
+Reference,66,Greedy,52,52,0,0,0,0,340,208,136,72,0,0,5080.0,0.0,12,5,5,Not run
+Reference,66,Regular-first,52,52,0,0,0,0,340,208,152,56,0,0,4968.0,0.0,16,7,7,Not run
+Reference,67,Hybrid,52,52,0,0,0,0,332,208,136,72,0,0,5080.0,0.0,20,6,6,Feasible
+Reference,67,Greedy,52,52,0,0,0,0,332,208,136,72,0,0,5080.0,0.0,16,7,7,Not run
+Reference,67,Regular-first,52,52,0,0,0,0,332,208,152,56,0,0,4968.0,0.0,20,8,8,Not run
+Reference,68,Hybrid,49,48,1,1,0,1,344,192,128,64,0,0,4672.0,0.0,20,7,6,Optimal
+Reference,68,Greedy,49,48,1,1,0,1,344,192,128,64,0,0,4672.0,0.0,20,7,6,Not run
+Reference,68,Regular-first,49,48,1,1,0,1,344,192,140,52,0,0,4588.0,0.0,24,6,5,Not run
+Reference,69,Hybrid,52,52,0,0,0,0,344,208,136,72,0,0,5080.0,0.0,12,4,4,Feasible
+Reference,69,Greedy,52,52,0,0,0,0,344,208,132,76,0,0,5108.0,0.0,12,5,5,Not run
+Reference,69,Regular-first,52,52,0,0,0,0,344,208,152,56,0,0,4968.0,0.0,20,7,7,Not run
+Reference,70,Hybrid,49,49,0,0,0,0,348,196,128,68,0,0,4788.0,0.0,12,3,3,Feasible
+Reference,70,Greedy,49,49,0,0,0,0,348,196,128,68,0,0,4788.0,0.0,8,2,2,Not run
+Reference,70,Regular-first,49,49,0,0,0,0,348,196,148,48,0,0,4648.0,0.0,24,3,3,Not run
+Reference,71,Hybrid,49,49,0,0,0,0,324,196,136,60,0,0,4732.0,0.0,20,4,4,Feasible
+Reference,71,Greedy,49,49,0,0,0,0,324,196,136,60,0,0,4732.0,0.0,20,4,4,Not run
+Reference,71,Regular-first,49,49,0,0,0,0,324,196,152,44,0,0,4620.0,0.0,20,4,4,Not run
+Reference,72,Hybrid,51,51,0,0,0,0,344,204,140,64,0,0,4936.0,0.0,8,4,4,Feasible
+Reference,72,Greedy,51,51,0,0,0,0,344,204,140,64,0,0,4936.0,0.0,12,3,3,Not run
+Reference,72,Regular-first,51,51,0,0,0,0,344,204,160,44,0,0,4796.0,0.0,24,3,3,Not run
+Reference,73,Hybrid,49,49,0,0,0,0,360,196,132,64,0,0,4760.0,0.0,12,1,1,Optimal
+Reference,73,Greedy,49,49,0,0,0,0,360,196,132,64,0,0,4760.0,0.0,4,1,1,Not run
+Reference,73,Regular-first,49,49,0,0,0,0,360,196,156,40,0,0,4592.0,0.0,24,1,1,Not run
+Reference,74,Hybrid,51,51,0,0,0,0,336,204,136,68,0,0,4964.0,0.0,8,2,2,Feasible
+Reference,74,Greedy,51,51,0,0,0,0,336,204,140,64,0,0,4936.0,0.0,12,2,2,Not run
+Reference,74,Regular-first,51,51,0,0,0,0,336,204,156,48,0,0,4824.0,0.0,24,3,3,Not run
+Reference,75,Hybrid,53,53,0,0,0,0,348,212,144,68,0,0,5140.0,0.0,12,2,2,Feasible
+Reference,75,Greedy,53,53,0,0,0,0,348,212,144,68,0,0,5140.0,0.0,8,0,0,Not run
+Reference,75,Regular-first,53,53,0,0,0,0,348,212,160,52,0,0,5028.0,0.0,24,0,0,Not run
+Reference,76,Hybrid,49,49,0,0,0,0,372,196,128,68,0,0,4788.0,0.0,16,3,3,Optimal
+Reference,76,Greedy,49,49,0,0,0,0,372,196,132,64,0,0,4760.0,0.0,12,1,1,Not run
+Reference,76,Regular-first,49,49,0,0,0,0,372,196,148,48,0,0,4648.0,0.0,20,1,1,Not run
+Reference,77,Hybrid,49,48,1,1,0,1,328,192,128,64,0,0,4672.0,0.0,8,1,1,Optimal
+Reference,77,Greedy,49,47,2,1,1,2,328,188,128,60,0,0,4556.0,0.0,8,3,2,Not run
+Reference,77,Regular-first,49,48,1,0,1,1,328,192,148,44,0,0,4532.0,0.0,24,2,2,Not run
+Reference,78,Hybrid,47,47,0,0,0,0,348,188,132,56,0,0,4528.0,0.0,16,5,5,Feasible
+Reference,78,Greedy,47,47,0,0,0,0,348,188,124,64,0,0,4584.0,0.0,12,4,4,Not run
+Reference,78,Regular-first,47,47,0,0,0,0,348,188,148,40,0,0,4416.0,0.0,24,4,4,Not run
+Reference,79,Hybrid,51,50,1,0,1,1,340,200,140,60,0,0,4820.0,0.0,8,1,0,Feasible
+Reference,79,Greedy,51,50,1,0,1,1,340,200,140,60,0,0,4820.0,0.0,8,1,0,Not run
+Reference,79,Regular-first,51,51,0,0,0,0,340,204,160,44,0,0,4796.0,0.0,24,2,2,Not run
+Reference,80,Hybrid,53,53,0,0,0,0,352,212,148,64,0,0,5112.0,0.0,12,6,6,Feasible
+Reference,80,Greedy,53,53,0,0,0,0,352,212,136,76,0,0,5196.0,0.0,12,3,3,Not run
+Reference,80,Regular-first,53,53,0,0,0,0,352,212,172,40,0,0,4944.0,0.0,24,7,7,Not run
+Demand surge,1,Hybrid,61,61,0,0,0,0,320,244,160,84,0,0,5956.0,0.0,12,6,6,Feasible
+Demand surge,1,Greedy,61,61,0,0,0,0,320,244,160,84,0,0,5956.0,0.0,12,6,6,Not run
+Demand surge,1,Regular-first,61,61,0,0,0,0,320,244,184,56,4,0,5804.0,132.0,24,2,2,Not run
+Demand surge,2,Hybrid,59,57,2,1,1,2,320,228,160,68,0,0,5492.0,0.0,16,7,6,Feasible
+Demand surge,2,Greedy,59,57,2,1,1,2,320,228,160,68,0,0,5492.0,0.0,12,4,3,Not run
+Demand surge,2,Regular-first,59,57,2,0,2,2,320,228,164,60,4,0,5480.0,132.0,20,4,2,Not run
+Demand surge,3,Hybrid,62,61,1,1,0,1,336,244,164,80,0,0,5928.0,0.0,8,4,4,Feasible
+Demand surge,3,Greedy,62,60,2,1,1,2,336,240,164,76,0,0,5812.0,0.0,8,3,2,Not run
+Demand surge,3,Regular-first,62,61,1,0,1,1,336,244,180,60,4,0,5832.0,132.0,20,6,6,Not run
+Demand surge,4,Hybrid,60,58,2,2,0,2,340,232,152,76,4,0,5680.0,132.0,20,6,4,Optimal
+Demand surge,4,Greedy,60,58,2,2,0,2,340,232,152,80,0,0,5664.0,0.0,12,5,3,Not run
+Demand surge,4,Regular-first,60,58,2,2,0,2,340,232,164,60,8,0,5612.0,264.0,20,4,2,Not run
+Demand surge,5,Hybrid,67,66,1,1,0,1,324,264,180,84,0,0,6396.0,0.0,8,6,5,Feasible
+Demand surge,5,Greedy,67,66,1,1,0,1,324,264,180,76,4,4,6470.0,306.0,20,6,5,Not run
+Demand surge,5,Regular-first,67,66,1,1,0,1,324,264,176,72,16,0,6488.0,528.0,28,5,4,Not run
+Demand surge,6,Hybrid,62,60,2,1,1,2,320,240,168,72,0,0,5784.0,0.0,12,6,4,Feasible
+Demand surge,6,Greedy,62,60,2,1,1,2,320,240,152,84,0,4,5954.0,174.0,20,5,3,Not run
+Demand surge,6,Regular-first,62,60,2,1,1,2,320,240,168,68,4,0,5800.0,132.0,20,6,4,Not run
+Demand surge,7,Hybrid,60,60,0,0,0,0,368,240,160,80,0,0,5840.0,0.0,8,1,1,Feasible
+Demand surge,7,Greedy,60,60,0,0,0,0,368,240,160,80,0,0,5840.0,0.0,12,2,2,Not run
+Demand surge,7,Regular-first,60,60,0,0,0,0,368,240,172,60,8,0,5788.0,264.0,24,1,1,Not run
+Demand surge,8,Hybrid,59,58,1,0,1,1,344,232,160,72,0,0,5608.0,0.0,12,5,4,Feasible
+Demand surge,8,Greedy,59,59,0,0,0,0,344,236,156,80,0,0,5752.0,0.0,12,7,7,Not run
+Demand surge,8,Regular-first,59,59,0,0,0,0,344,236,168,64,4,0,5684.0,132.0,20,3,3,Not run
+Demand surge,9,Hybrid,61,61,0,0,0,0,328,244,156,84,4,0,6000.0,132.0,16,10,10,Feasible
+Demand surge,9,Greedy,61,60,1,0,1,1,328,240,164,76,0,0,5812.0,0.0,8,7,6,Not run
+Demand surge,9,Regular-first,61,61,0,0,0,0,328,244,168,64,12,0,5948.0,396.0,24,8,8,Not run
+Demand surge,10,Hybrid,60,60,0,0,0,0,376,240,160,80,0,0,5840.0,0.0,0,0,0,Optimal
+Demand surge,10,Greedy,60,60,0,0,0,0,376,240,164,76,0,0,5812.0,0.0,8,1,1,Not run
+Demand surge,10,Regular-first,60,59,1,0,1,1,376,236,164,72,0,0,5696.0,0.0,12,1,1,Not run
+Demand surge,11,Hybrid,62,62,0,0,0,0,380,248,168,80,0,0,6016.0,0.0,4,1,1,Feasible
+Demand surge,11,Greedy,62,62,0,0,0,0,380,248,168,80,0,0,6016.0,0.0,8,0,0,Not run
+Demand surge,11,Regular-first,62,62,0,0,0,0,380,248,168,64,16,0,6080.0,528.0,28,1,1,Not run
+Demand surge,12,Hybrid,62,61,1,1,0,1,352,244,164,80,0,0,5928.0,0.0,8,5,4,Optimal
+Demand surge,12,Greedy,62,61,1,0,1,1,352,244,168,76,0,0,5900.0,0.0,8,5,4,Not run
+Demand surge,12,Regular-first,62,61,1,0,1,1,352,244,172,68,4,0,5888.0,132.0,16,3,2,Not run
+Demand surge,13,Hybrid,66,64,2,1,1,1,368,256,168,88,0,0,6248.0,0.0,8,3,3,Feasible
+Demand surge,13,Greedy,66,64,2,2,0,1,368,256,172,84,0,0,6220.0,0.0,8,2,2,Not run
+Demand surge,13,Regular-first,66,64,2,0,2,1,368,256,184,64,8,0,6168.0,264.0,24,2,2,Not run
+Demand surge,14,Hybrid,60,60,0,0,0,0,324,240,156,84,0,0,5868.0,0.0,12,6,6,Optimal
+Demand surge,14,Greedy,60,60,0,0,0,0,324,240,152,84,0,4,5954.0,174.0,12,3,3,Not run
+Demand surge,14,Regular-first,60,60,0,0,0,0,324,240,168,64,8,0,5816.0,264.0,24,5,5,Not run
+Demand surge,15,Hybrid,66,61,5,3,2,2,332,244,172,72,0,0,5872.0,0.0,12,4,2,Feasible
+Demand surge,15,Greedy,66,61,5,4,1,2,332,244,164,80,0,0,5928.0,0.0,8,3,1,Not run
+Demand surge,15,Regular-first,66,61,5,4,1,2,332,244,180,56,8,0,5848.0,264.0,24,4,2,Not run
+Demand surge,16,Hybrid,63,60,3,1,2,2,316,240,168,72,0,0,5784.0,0.0,8,5,4,Feasible
+Demand surge,16,Greedy,63,61,2,1,1,1,316,244,172,72,0,0,5872.0,0.0,8,6,6,Not run
+Demand surge,16,Regular-first,63,61,2,1,1,1,316,244,172,60,12,0,5920.0,396.0,28,6,6,Not run
+Demand surge,17,Hybrid,63,61,2,1,1,2,368,244,172,72,0,0,5872.0,0.0,12,3,2,Feasible
+Demand surge,17,Greedy,63,62,1,1,0,1,368,248,168,80,0,0,6016.0,0.0,8,1,1,Not run
+Demand surge,17,Regular-first,63,62,1,1,0,1,368,248,180,56,4,8,6064.0,480.0,24,2,2,Not run
+Demand surge,18,Hybrid,62,60,2,1,1,2,360,240,164,76,0,0,5812.0,0.0,8,2,1,Feasible
+Demand surge,18,Greedy,62,60,2,0,2,2,360,240,164,76,0,0,5812.0,0.0,8,4,3,Not run
+Demand surge,18,Regular-first,62,60,2,0,2,2,360,240,172,64,4,0,5772.0,132.0,24,2,1,Not run
+Demand surge,19,Hybrid,63,60,3,3,0,1,328,240,160,80,0,0,5840.0,0.0,8,3,2,Optimal
+Demand surge,19,Greedy,63,60,3,3,0,1,328,240,152,88,0,0,5896.0,0.0,8,4,3,Not run
+Demand surge,19,Regular-first,63,60,3,1,2,1,328,240,160,80,0,0,5840.0,0.0,20,5,4,Not run
+Demand surge,20,Hybrid,65,62,3,3,0,3,352,248,168,80,0,0,6016.0,0.0,8,3,1,Feasible
+Demand surge,20,Greedy,65,62,3,3,0,3,352,248,172,76,0,0,5988.0,0.0,12,4,2,Not run
+Demand surge,20,Regular-first,65,62,3,2,1,3,352,248,176,56,12,4,6066.0,570.0,24,3,0,Not run
+Demand surge,21,Hybrid,65,65,0,0,0,0,352,260,180,76,4,0,6296.0,132.0,16,3,3,Feasible
+Demand surge,21,Greedy,65,65,0,0,0,0,352,260,176,84,0,0,6308.0,0.0,8,0,0,Not run
+Demand surge,21,Regular-first,65,65,0,0,0,0,352,260,180,72,8,0,6312.0,264.0,24,0,0,Not run
+Demand surge,22,Hybrid,65,64,1,0,1,1,336,256,164,92,0,0,6276.0,0.0,8,5,4,Feasible
+Demand surge,22,Greedy,65,65,0,0,0,0,336,260,172,84,4,0,6352.0,132.0,12,6,6,Not run
+Demand surge,22,Regular-first,65,65,0,0,0,0,336,260,180,68,8,4,6370.0,438.0,24,5,5,Not run
+Demand surge,23,Hybrid,66,65,1,0,1,1,360,260,172,84,0,4,6394.0,174.0,8,3,2,Feasible
+Demand surge,23,Greedy,66,65,1,0,1,1,360,260,172,84,0,4,6394.0,174.0,12,7,6,Not run
+Demand surge,23,Regular-first,66,65,1,1,0,1,360,260,184,60,16,0,6316.0,528.0,28,5,4,Not run
+Demand surge,24,Hybrid,61,61,0,0,0,0,356,244,164,80,0,0,5928.0,0.0,12,3,3,Optimal
+Demand surge,24,Greedy,61,61,0,0,0,0,356,244,164,80,0,0,5928.0,0.0,12,4,4,Not run
+Demand surge,24,Regular-first,61,61,0,0,0,0,356,244,160,68,12,4,6062.0,570.0,28,4,4,Not run
+Demand surge,25,Hybrid,60,60,0,0,0,0,356,240,160,80,0,0,5840.0,0.0,8,0,0,Feasible
+Demand surge,25,Greedy,60,59,1,0,1,1,356,236,164,72,0,0,5696.0,0.0,16,2,1,Not run
+Demand surge,25,Regular-first,60,60,0,0,0,0,356,240,172,60,8,0,5788.0,264.0,24,1,1,Not run
+Demand surge,26,Hybrid,58,56,2,2,0,1,340,224,152,72,0,0,5432.0,0.0,12,3,3,Feasible
+Demand surge,26,Greedy,58,56,2,2,0,1,340,224,148,76,0,0,5460.0,0.0,8,2,2,Not run
+Demand surge,26,Regular-first,58,56,2,0,2,1,340,224,160,64,0,0,5376.0,0.0,16,4,4,Not run
+Demand surge,27,Hybrid,66,65,1,1,0,1,344,260,164,92,0,4,6450.0,174.0,12,9,8,Feasible
+Demand surge,27,Greedy,66,65,1,0,1,1,344,260,164,92,0,4,6450.0,174.0,16,10,9,Not run
+Demand surge,27,Regular-first,66,65,1,1,0,1,344,260,160,92,8,0,6452.0,264.0,24,11,10,Not run
+Demand surge,28,Hybrid,61,56,5,4,1,2,344,224,152,72,0,0,5432.0,0.0,12,5,2,Optimal
+Demand surge,28,Greedy,61,56,5,5,0,2,344,224,148,76,0,0,5460.0,0.0,12,6,3,Not run
+Demand surge,28,Regular-first,61,56,5,5,0,2,344,224,168,56,0,0,5320.0,0.0,16,5,2,Not run
+Demand surge,29,Hybrid,56,56,0,0,0,0,368,224,144,80,0,0,5488.0,0.0,8,1,1,Feasible
+Demand surge,29,Greedy,56,56,0,0,0,0,368,224,148,76,0,0,5460.0,0.0,12,1,1,Not run
+Demand surge,29,Regular-first,56,56,0,0,0,0,368,224,164,60,0,0,5348.0,0.0,20,0,0,Not run
+Demand surge,30,Hybrid,65,64,1,1,0,1,364,256,164,92,0,0,6276.0,0.0,8,4,3,Feasible
+Demand surge,30,Greedy,65,64,1,1,0,1,364,256,168,88,0,0,6248.0,0.0,8,5,4,Not run
+Demand surge,30,Regular-first,65,64,1,1,0,1,364,256,176,68,12,0,6240.0,396.0,20,2,1,Not run
+Demand surge,31,Hybrid,62,59,3,2,1,1,344,236,164,72,0,0,5696.0,0.0,12,3,2,Feasible
+Demand surge,31,Greedy,62,59,3,2,1,1,344,236,164,72,0,0,5696.0,0.0,12,2,1,Not run
+Demand surge,31,Regular-first,62,59,3,1,2,1,344,236,172,64,0,0,5640.0,0.0,20,1,0,Not run
+Demand surge,32,Hybrid,67,66,1,1,0,1,360,264,176,88,0,0,6424.0,0.0,8,0,0,Optimal
+Demand surge,32,Greedy,67,66,1,1,0,1,360,264,180,80,0,4,6454.0,174.0,16,3,3,Not run
+Demand surge,32,Regular-first,67,66,1,0,1,1,360,264,184,72,8,0,6400.0,264.0,20,4,4,Not run
+Demand surge,33,Hybrid,63,63,0,0,0,0,344,252,164,84,4,0,6176.0,132.0,12,3,3,Feasible
+Demand surge,33,Greedy,63,63,0,0,0,0,344,252,160,88,0,4,6246.0,174.0,12,4,4,Not run
+Demand surge,33,Regular-first,63,63,0,0,0,0,344,252,176,72,4,0,6092.0,132.0,24,3,3,Not run
+Demand surge,34,Hybrid,67,62,5,2,3,3,336,248,180,68,0,0,5932.0,0.0,8,6,4,Feasible
+Demand surge,34,Greedy,67,63,4,3,1,2,336,252,168,84,0,0,6132.0,0.0,8,4,3,Not run
+Demand surge,34,Regular-first,67,63,4,1,3,2,336,252,184,60,8,0,6052.0,264.0,28,4,3,Not run
+Demand surge,35,Hybrid,62,61,1,0,1,1,356,244,164,80,0,0,5928.0,0.0,8,2,1,Optimal
+Demand surge,35,Greedy,62,61,1,0,1,1,356,244,160,84,0,0,5956.0,0.0,8,2,1,Not run
+Demand surge,35,Regular-first,62,61,1,1,0,1,356,244,180,56,8,0,5848.0,264.0,24,2,2,Not run
+Demand surge,36,Hybrid,65,65,0,0,0,0,360,260,172,88,0,0,6336.0,0.0,8,3,3,Feasible
+Demand surge,36,Greedy,65,65,0,0,0,0,360,260,176,80,0,4,6366.0,174.0,16,6,6,Not run
+Demand surge,36,Regular-first,65,65,0,0,0,0,360,260,184,56,16,4,6374.0,702.0,28,3,3,Not run
+Demand surge,37,Hybrid,64,63,1,1,0,1,348,252,168,84,0,0,6132.0,0.0,8,4,4,Feasible
+Demand surge,37,Greedy,64,63,1,1,0,1,348,252,172,80,0,0,6104.0,0.0,8,2,2,Not run
+Demand surge,37,Regular-first,64,63,1,0,1,1,348,252,188,60,4,0,6008.0,132.0,20,4,4,Not run
+Demand surge,38,Hybrid,63,61,2,0,2,2,336,244,164,80,0,0,5928.0,0.0,12,4,2,Optimal
+Demand surge,38,Greedy,63,61,2,1,1,2,336,244,164,80,0,0,5928.0,0.0,12,4,2,Not run
+Demand surge,38,Regular-first,63,61,2,0,2,2,336,244,176,60,8,0,5876.0,264.0,20,4,2,Not run
+Demand surge,39,Hybrid,65,65,0,0,0,0,344,260,168,84,8,0,6396.0,264.0,16,5,5,Feasible
+Demand surge,39,Greedy,65,65,0,0,0,0,344,260,176,84,0,0,6308.0,0.0,8,5,5,Not run
+Demand surge,39,Regular-first,65,65,0,0,0,0,344,260,168,72,16,4,6486.0,702.0,20,4,4,Not run
+Demand surge,40,Hybrid,64,64,0,0,0,0,360,256,176,80,0,0,6192.0,0.0,8,1,1,Feasible
+Demand surge,40,Greedy,64,64,0,0,0,0,360,256,172,80,4,0,6236.0,132.0,16,5,5,Not run
+Demand surge,40,Regular-first,64,64,0,0,0,0,360,256,176,64,12,4,6298.0,570.0,28,6,6,Not run
+Demand surge,41,Hybrid,64,62,2,1,1,2,324,248,168,80,0,0,6016.0,0.0,8,5,3,Feasible
+Demand surge,41,Greedy,64,62,2,1,1,2,324,248,168,80,0,0,6016.0,0.0,12,5,3,Not run
+Demand surge,41,Regular-first,64,62,2,1,1,2,324,248,180,52,16,0,5996.0,528.0,28,6,4,Not run
+Demand surge,42,Hybrid,59,59,0,0,0,0,348,236,160,76,0,0,5724.0,0.0,12,2,2,Feasible
+Demand surge,42,Greedy,59,59,0,0,0,0,348,236,160,76,0,0,5724.0,0.0,12,3,3,Not run
+Demand surge,42,Regular-first,59,59,0,0,0,0,348,236,160,72,4,0,5740.0,132.0,16,3,3,Not run
+Demand surge,43,Hybrid,62,61,1,1,0,1,336,244,160,84,0,0,5956.0,0.0,12,3,2,Feasible
+Demand surge,43,Greedy,62,61,1,1,0,1,336,244,160,84,0,0,5956.0,0.0,12,5,4,Not run
+Demand surge,43,Regular-first,62,61,1,1,0,1,336,244,176,60,4,4,5918.0,306.0,20,1,0,Not run
+Demand surge,44,Hybrid,60,59,1,0,1,1,308,236,152,80,0,4,5838.0,174.0,16,6,5,Feasible
+Demand surge,44,Greedy,60,59,1,0,1,1,308,236,156,80,0,0,5752.0,0.0,12,7,6,Not run
+Demand surge,44,Regular-first,60,58,2,0,2,2,308,232,168,64,0,0,5552.0,0.0,16,8,7,Not run
+Demand surge,45,Hybrid,64,64,0,0,0,0,348,256,168,88,0,0,6248.0,0.0,8,5,5,Feasible
+Demand surge,45,Greedy,64,64,0,0,0,0,348,256,160,92,0,4,6362.0,174.0,12,4,4,Not run
+Demand surge,45,Regular-first,64,64,0,0,0,0,348,256,164,72,12,8,6440.0,744.0,24,6,6,Not run
+Demand surge,46,Hybrid,61,61,0,0,0,0,304,244,168,76,0,0,5900.0,0.0,16,6,6,Feasible
+Demand surge,46,Greedy,61,60,1,0,1,1,304,240,160,72,8,0,5872.0,264.0,20,6,5,Not run
+Demand surge,46,Regular-first,61,60,1,0,1,1,304,240,160,60,20,0,5920.0,660.0,24,7,6,Not run
+Demand surge,47,Hybrid,66,66,0,0,0,0,336,264,176,80,4,4,6498.0,306.0,20,8,8,Feasible
+Demand surge,47,Greedy,66,65,1,0,1,1,336,260,176,76,4,4,6382.0,306.0,16,8,7,Not run
+Demand surge,47,Regular-first,66,66,0,0,0,0,336,264,188,60,12,4,6446.0,570.0,28,9,9,Not run
+Demand surge,48,Hybrid,59,57,2,0,2,1,360,228,156,72,0,0,5520.0,0.0,8,3,3,Feasible
+Demand surge,48,Greedy,59,57,2,2,0,1,360,228,156,72,0,0,5520.0,0.0,8,2,2,Not run
+Demand surge,48,Regular-first,59,57,2,0,2,1,360,228,176,52,0,0,5380.0,0.0,20,3,3,Not run
+Demand surge,49,Hybrid,59,59,0,0,0,0,344,236,168,68,0,0,5668.0,0.0,12,5,5,Feasible
+Demand surge,49,Greedy,59,57,2,0,2,2,344,228,160,68,0,0,5492.0,0.0,12,5,3,Not run
+Demand surge,49,Regular-first,59,59,0,0,0,0,344,236,176,52,8,0,5644.0,264.0,24,2,2,Not run
+Demand surge,50,Hybrid,60,60,0,0,0,0,352,240,164,76,0,0,5812.0,0.0,8,4,4,Optimal
+Demand surge,50,Greedy,60,60,0,0,0,0,352,240,160,80,0,0,5840.0,0.0,8,1,1,Not run
+Demand surge,50,Regular-first,60,60,0,0,0,0,352,240,184,56,0,0,5672.0,0.0,20,2,2,Not run
+Demand surge,51,Hybrid,64,63,1,0,1,1,348,252,172,80,0,0,6104.0,0.0,8,2,2,Optimal
+Demand surge,51,Greedy,64,63,1,0,1,1,348,252,168,80,4,0,6148.0,132.0,12,1,1,Not run
+Demand surge,51,Regular-first,64,63,1,0,1,1,348,252,172,64,16,0,6168.0,528.0,28,0,0,Not run
+Demand surge,52,Hybrid,61,60,1,1,0,1,348,240,164,76,0,0,5812.0,0.0,12,4,4,Optimal
+Demand surge,52,Greedy,61,60,1,1,0,1,348,240,160,80,0,0,5840.0,0.0,12,2,2,Not run
+Demand surge,52,Regular-first,61,60,1,1,0,1,348,240,168,64,8,0,5816.0,264.0,16,3,3,Not run
+Demand surge,53,Hybrid,64,61,3,3,0,2,332,244,160,72,4,8,6088.0,480.0,24,8,6,Feasible
+Demand surge,53,Greedy,64,60,4,3,1,3,332,240,160,76,4,0,5856.0,132.0,16,6,3,Not run
+Demand surge,53,Regular-first,64,61,3,3,0,2,332,244,172,64,8,0,5904.0,264.0,24,7,5,Not run
+Demand surge,54,Hybrid,63,63,0,0,0,0,332,252,180,72,0,0,6048.0,0.0,12,4,4,Feasible
+Demand surge,54,Greedy,63,63,0,0,0,0,332,252,164,84,4,0,6176.0,132.0,16,4,4,Not run
+Demand surge,54,Regular-first,63,63,0,0,0,0,332,252,176,72,4,0,6092.0,132.0,16,5,5,Not run
+Demand surge,55,Hybrid,63,63,0,0,0,0,336,252,168,84,0,0,6132.0,0.0,16,5,5,Optimal
+Demand surge,55,Greedy,63,63,0,0,0,0,336,252,164,84,4,0,6176.0,132.0,24,6,6,Not run
+Demand surge,55,Regular-first,63,63,0,0,0,0,336,252,176,76,0,0,6076.0,0.0,16,2,2,Not run
+Demand surge,56,Hybrid,60,60,0,0,0,0,376,240,160,80,0,0,5840.0,0.0,8,2,2,Optimal
+Demand surge,56,Greedy,60,60,0,0,0,0,376,240,160,80,0,0,5840.0,0.0,8,2,2,Not run
+Demand surge,56,Regular-first,60,60,0,0,0,0,376,240,168,72,0,0,5784.0,0.0,16,3,3,Not run
+Demand surge,57,Hybrid,64,63,1,0,1,1,352,252,172,80,0,0,6104.0,0.0,8,3,2,Feasible
+Demand surge,57,Greedy,64,63,1,0,1,1,352,252,172,80,0,0,6104.0,0.0,8,3,2,Not run
+Demand surge,57,Regular-first,64,63,1,1,0,1,352,252,180,68,4,0,6064.0,132.0,20,3,2,Not run
+Demand surge,58,Hybrid,63,63,0,0,0,0,352,252,156,92,0,4,6274.0,174.0,12,1,1,Feasible
+Demand surge,58,Greedy,63,63,0,0,0,0,352,252,168,84,0,0,6132.0,0.0,8,3,3,Not run
+Demand surge,58,Regular-first,63,63,0,0,0,0,352,252,176,68,8,0,6108.0,264.0,20,3,3,Not run
+Demand surge,59,Hybrid,64,64,0,0,0,0,348,256,168,84,0,4,6306.0,174.0,16,2,2,Feasible
+Demand surge,59,Greedy,64,64,0,0,0,0,348,256,180,76,0,0,6164.0,0.0,12,3,3,Not run
+Demand surge,59,Regular-first,64,64,0,0,0,0,348,256,176,68,12,0,6240.0,396.0,20,2,2,Not run
+Demand surge,60,Hybrid,64,63,1,0,1,1,336,252,172,68,8,4,6194.0,438.0,16,9,8,Optimal
+Demand surge,60,Greedy,64,64,0,0,0,0,336,256,172,76,0,8,6336.0,348.0,16,7,7,Not run
+Demand surge,60,Regular-first,64,64,0,0,0,0,336,256,168,56,24,8,6460.0,1140.0,24,9,9,Not run
+Demand surge,61,Hybrid,65,61,4,3,1,1,344,244,164,80,0,0,5928.0,0.0,12,3,2,Feasible
+Demand surge,61,Greedy,65,61,4,3,1,1,344,244,168,76,0,0,5900.0,0.0,8,2,1,Not run
+Demand surge,61,Regular-first,65,61,4,2,2,1,344,244,172,56,16,0,5936.0,528.0,24,1,0,Not run
+Demand surge,62,Hybrid,57,57,0,0,0,0,328,228,152,76,0,0,5548.0,0.0,12,6,6,Feasible
+Demand surge,62,Greedy,57,57,0,0,0,0,328,228,144,80,4,0,5620.0,132.0,16,4,4,Not run
+Demand surge,62,Regular-first,57,57,0,0,0,0,328,228,152,64,12,0,5596.0,396.0,28,7,7,Not run
+Demand surge,63,Hybrid,61,60,1,0,1,1,356,240,164,76,0,0,5812.0,0.0,12,3,3,Feasible
+Demand surge,63,Greedy,61,60,1,1,0,1,356,240,172,68,0,0,5756.0,0.0,12,4,4,Not run
+Demand surge,63,Regular-first,61,60,1,0,1,1,356,240,168,68,4,0,5800.0,132.0,24,4,4,Not run
+Demand surge,64,Hybrid,63,62,1,0,1,1,356,248,168,76,0,4,6074.0,174.0,16,7,6,Feasible
+Demand surge,64,Greedy,63,63,0,0,0,0,356,252,164,84,0,4,6218.0,174.0,16,5,5,Not run
+Demand surge,64,Regular-first,63,63,0,0,0,0,356,252,176,72,4,0,6092.0,132.0,20,6,6,Not run
+Demand surge,65,Hybrid,61,60,1,1,0,1,360,240,168,72,0,0,5784.0,0.0,12,5,5,Optimal
+Demand surge,65,Greedy,61,60,1,1,0,1,360,240,160,80,0,0,5840.0,0.0,8,3,3,Not run
+Demand surge,65,Regular-first,61,60,1,1,0,1,360,240,176,60,4,0,5744.0,132.0,24,3,3,Not run
+Demand surge,66,Hybrid,64,62,2,2,0,2,340,248,156,92,0,0,6100.0,0.0,8,7,6,Feasible
+Demand surge,66,Greedy,64,62,2,2,0,2,340,248,156,88,0,4,6158.0,174.0,16,9,8,Not run
+Demand surge,66,Regular-first,64,62,2,2,0,2,340,248,172,76,0,0,5988.0,0.0,8,8,7,Not run
+Demand surge,67,Hybrid,63,62,1,0,1,1,332,248,168,80,0,0,6016.0,0.0,12,4,3,Feasible
+Demand surge,67,Greedy,63,62,1,0,1,1,332,248,164,80,4,0,6060.0,132.0,20,8,7,Not run
+Demand surge,67,Regular-first,63,61,2,1,1,2,332,244,172,64,8,0,5904.0,264.0,16,10,8,Not run
+Demand surge,68,Hybrid,61,57,4,4,0,2,344,228,152,76,0,0,5548.0,0.0,16,7,3,Optimal
+Demand surge,68,Greedy,61,57,4,4,0,2,344,228,144,80,0,4,5662.0,174.0,24,7,3,Not run
+Demand surge,68,Regular-first,61,57,4,4,0,2,344,228,152,72,4,0,5564.0,132.0,20,8,4,Not run
+Demand surge,69,Hybrid,65,64,1,1,0,1,344,256,164,92,0,0,6276.0,0.0,12,7,7,Feasible
+Demand surge,69,Greedy,65,64,1,1,0,1,344,256,164,88,0,4,6334.0,174.0,12,7,7,Not run
+Demand surge,69,Regular-first,65,64,1,1,0,1,344,256,168,84,0,4,6306.0,174.0,16,8,8,Not run
+Demand surge,70,Hybrid,60,60,0,0,0,0,348,240,160,80,0,0,5840.0,0.0,12,2,2,Optimal
+Demand surge,70,Greedy,60,60,0,0,0,0,348,240,168,72,0,0,5784.0,0.0,12,3,3,Not run
+Demand surge,70,Regular-first,60,60,0,0,0,0,348,240,172,64,4,0,5772.0,132.0,20,3,3,Not run
+Demand surge,71,Hybrid,61,60,1,0,1,1,324,240,164,76,0,0,5812.0,0.0,12,5,4,Optimal
+Demand surge,71,Greedy,61,60,1,0,1,1,324,240,164,76,0,0,5812.0,0.0,12,4,3,Not run
+Demand surge,71,Regular-first,61,60,1,0,1,1,324,240,172,64,4,0,5772.0,132.0,20,5,4,Not run
+Demand surge,72,Hybrid,64,63,1,1,0,1,344,252,164,88,0,0,6160.0,0.0,8,3,3,Feasible
+Demand surge,72,Greedy,64,63,1,1,0,1,344,252,168,84,0,0,6132.0,0.0,8,3,3,Not run
+Demand surge,72,Regular-first,64,63,1,0,1,1,344,252,172,72,8,0,6136.0,264.0,16,4,4,Not run
+Demand surge,73,Hybrid,61,61,0,0,0,0,360,244,164,80,0,0,5928.0,0.0,4,1,1,Optimal
+Demand surge,73,Greedy,61,61,0,0,0,0,360,244,164,80,0,0,5928.0,0.0,8,1,1,Not run
+Demand surge,73,Regular-first,61,61,0,0,0,0,360,244,184,60,0,0,5788.0,0.0,20,1,1,Not run
+Demand surge,74,Hybrid,62,62,0,0,0,0,336,248,160,84,0,4,6130.0,174.0,12,6,6,Feasible
+Demand surge,74,Greedy,62,62,0,0,0,0,336,248,168,80,0,0,6016.0,0.0,8,4,4,Not run
+Demand surge,74,Regular-first,62,62,0,0,0,0,336,248,168,76,4,0,6032.0,132.0,16,3,3,Not run
+Demand surge,75,Hybrid,66,65,1,0,1,1,348,260,180,80,0,0,6280.0,0.0,12,2,2,Feasible
+Demand surge,75,Greedy,66,65,1,1,0,1,348,260,176,84,0,0,6308.0,0.0,4,0,0,Not run
+Demand surge,75,Regular-first,66,65,1,0,1,1,348,260,184,76,0,0,6252.0,0.0,12,0,0,Not run
+Demand surge,76,Hybrid,60,60,0,0,0,0,372,240,160,80,0,0,5840.0,0.0,12,4,4,Optimal
+Demand surge,76,Greedy,60,60,0,0,0,0,372,240,156,84,0,0,5868.0,0.0,8,1,1,Not run
+Demand surge,76,Regular-first,60,60,0,0,0,0,372,240,172,60,8,0,5788.0,264.0,28,1,1,Not run
+Demand surge,77,Hybrid,62,57,5,4,1,2,328,228,152,76,0,0,5548.0,0.0,4,2,1,Feasible
+Demand surge,77,Greedy,62,57,5,5,0,2,328,228,148,80,0,0,5576.0,0.0,12,2,1,Not run
+Demand surge,77,Regular-first,62,57,5,4,1,2,328,228,164,64,0,0,5464.0,0.0,16,2,1,Not run
+Demand surge,78,Hybrid,59,59,0,0,0,0,348,236,156,80,0,0,5752.0,0.0,8,4,4,Feasible
+Demand surge,78,Greedy,59,59,0,0,0,0,348,236,156,80,0,0,5752.0,0.0,12,4,4,Not run
+Demand surge,78,Regular-first,59,59,0,0,0,0,348,236,176,60,0,0,5612.0,0.0,24,5,5,Not run
+Demand surge,79,Hybrid,64,63,1,0,1,1,340,252,176,76,0,0,6076.0,0.0,8,1,0,Feasible
+Demand surge,79,Greedy,64,63,1,0,1,1,340,252,180,72,0,0,6048.0,0.0,8,1,0,Not run
+Demand surge,79,Regular-first,64,64,0,0,0,0,340,256,184,60,12,0,6184.0,396.0,20,2,2,Not run
+Demand surge,80,Hybrid,64,64,0,0,0,0,352,256,168,88,0,0,6248.0,0.0,8,6,6,Feasible
+Demand surge,80,Greedy,64,64,0,0,0,0,352,256,172,84,0,0,6220.0,0.0,8,7,7,Not run
+Demand surge,80,Regular-first,64,64,0,0,0,0,352,256,184,72,0,0,6136.0,0.0,20,7,7,Not run
+Lower availability,1,Hybrid,50,50,0,0,0,0,272,200,132,68,0,0,4876.0,0.0,12,2,2,Feasible
+Lower availability,1,Greedy,50,50,0,0,0,0,272,200,128,72,0,0,4904.0,0.0,12,3,3,Not run
+Lower availability,1,Regular-first,50,50,0,0,0,0,272,200,152,48,0,0,4736.0,0.0,24,2,2,Not run
+Lower availability,2,Hybrid,49,47,2,0,2,2,276,188,132,56,0,0,4528.0,0.0,8,2,1,Optimal
+Lower availability,2,Greedy,49,47,2,1,1,2,276,188,132,56,0,0,4528.0,0.0,20,3,3,Not run
+Lower availability,2,Regular-first,49,46,3,1,2,3,276,184,124,56,4,0,4484.0,132.0,28,2,2,Not run
+Lower availability,3,Hybrid,49,45,4,2,2,3,280,180,124,56,0,0,4352.0,0.0,20,5,3,Feasible
+Lower availability,3,Greedy,49,46,3,2,1,2,280,184,128,56,0,0,4440.0,0.0,8,3,2,Not run
+Lower availability,3,Regular-first,49,46,3,1,2,2,280,184,144,40,0,0,4328.0,0.0,24,4,3,Not run
+Lower availability,4,Hybrid,48,48,0,0,0,0,316,192,120,72,0,0,4728.0,0.0,20,6,6,Feasible
+Lower availability,4,Greedy,48,48,0,0,0,0,316,192,120,68,4,0,4744.0,132.0,24,5,5,Not run
+Lower availability,4,Regular-first,48,48,0,0,0,0,316,192,140,52,0,0,4588.0,0.0,20,3,3,Not run
+Lower availability,5,Hybrid,54,51,3,1,2,3,284,204,148,56,0,0,4880.0,0.0,16,8,6,Feasible
+Lower availability,5,Greedy,54,51,3,1,2,3,284,204,144,60,0,0,4908.0,0.0,16,6,4,Not run
+Lower availability,5,Regular-first,54,51,3,0,3,3,284,204,148,52,4,0,4896.0,132.0,28,6,5,Not run
+Lower availability,6,Hybrid,50,49,1,0,1,1,276,196,140,56,0,0,4704.0,0.0,12,6,5,Feasible
+Lower availability,6,Greedy,50,49,1,0,1,1,276,196,132,64,0,0,4760.0,0.0,16,5,4,Not run
+Lower availability,6,Regular-first,50,49,1,0,1,1,276,196,152,44,0,0,4620.0,0.0,24,6,5,Not run
+Lower availability,7,Hybrid,49,49,0,0,0,0,316,196,132,64,0,0,4760.0,0.0,12,2,2,Optimal
+Lower availability,7,Greedy,49,49,0,0,0,0,316,196,132,64,0,0,4760.0,0.0,12,2,2,Not run
+Lower availability,7,Regular-first,49,49,0,0,0,0,316,196,144,52,0,0,4676.0,0.0,24,2,2,Not run
+Lower availability,8,Hybrid,49,47,2,0,2,2,284,188,128,60,0,0,4556.0,0.0,20,5,4,Optimal
+Lower availability,8,Greedy,49,48,1,0,1,1,284,192,128,64,0,0,4672.0,0.0,16,4,4,Not run
+Lower availability,8,Regular-first,49,48,1,0,1,1,284,192,140,52,0,0,4588.0,0.0,24,2,2,Not run
+Lower availability,9,Hybrid,49,49,0,0,0,0,260,196,140,56,0,0,4704.0,0.0,16,7,7,Feasible
+Lower availability,9,Greedy,49,49,0,0,0,0,260,196,136,60,0,0,4732.0,0.0,16,9,9,Not run
+Lower availability,9,Regular-first,49,49,0,0,0,0,260,196,140,56,0,0,4704.0,0.0,20,5,5,Not run
+Lower availability,10,Hybrid,49,48,1,1,0,1,320,192,128,64,0,0,4672.0,0.0,0,0,0,Optimal
+Lower availability,10,Greedy,49,48,1,1,0,1,320,192,128,64,0,0,4672.0,0.0,0,0,0,Not run
+Lower availability,10,Regular-first,49,48,1,0,1,1,320,192,148,44,0,0,4532.0,0.0,24,0,0,Not run
+Lower availability,11,Hybrid,51,51,0,0,0,0,344,204,136,68,0,0,4964.0,0.0,4,1,1,Feasible
+Lower availability,11,Greedy,51,51,0,0,0,0,344,204,140,64,0,0,4936.0,0.0,8,1,1,Not run
+Lower availability,11,Regular-first,51,51,0,0,0,0,344,204,152,44,8,0,4884.0,264.0,32,0,0,Not run
+Lower availability,12,Hybrid,50,50,0,0,0,0,308,200,132,68,0,0,4876.0,0.0,8,3,3,Feasible
+Lower availability,12,Greedy,50,50,0,0,0,0,308,200,136,64,0,0,4848.0,0.0,16,3,3,Not run
+Lower availability,12,Regular-first,50,50,0,0,0,0,308,200,152,48,0,0,4736.0,0.0,20,3,3,Not run
+Lower availability,13,Hybrid,53,51,2,2,0,1,304,204,140,64,0,0,4936.0,0.0,8,2,2,Feasible
+Lower availability,13,Greedy,53,51,2,2,0,1,304,204,132,72,0,0,4992.0,0.0,12,3,3,Not run
+Lower availability,13,Regular-first,53,51,2,1,1,1,304,204,152,48,4,0,4868.0,132.0,20,3,3,Not run
+Lower availability,14,Hybrid,50,50,0,0,0,0,264,200,128,72,0,0,4904.0,0.0,16,2,2,Feasible
+Lower availability,14,Greedy,50,50,0,0,0,0,264,200,124,76,0,0,4932.0,0.0,16,3,3,Not run
+Lower availability,14,Regular-first,50,50,0,0,0,0,264,200,132,64,4,0,4892.0,132.0,24,4,4,Not run
+Lower availability,15,Hybrid,53,49,4,3,1,2,248,196,136,60,0,0,4732.0,0.0,16,4,3,Feasible
+Lower availability,15,Greedy,53,49,4,3,1,2,248,196,132,64,0,0,4760.0,0.0,8,3,2,Not run
+Lower availability,15,Regular-first,53,49,4,2,2,2,248,196,144,52,0,0,4676.0,0.0,16,4,3,Not run
+Lower availability,16,Hybrid,51,50,1,0,1,1,272,200,140,60,0,0,4820.0,0.0,16,6,6,Optimal
+Lower availability,16,Greedy,51,49,2,0,2,2,272,196,136,60,0,0,4732.0,0.0,16,5,4,Not run
+Lower availability,16,Regular-first,51,50,1,0,1,1,272,200,156,40,4,0,4724.0,132.0,28,6,6,Not run
+Lower availability,17,Hybrid,50,49,1,0,1,1,308,196,144,52,0,0,4676.0,0.0,12,2,1,Feasible
+Lower availability,17,Greedy,50,49,1,0,1,1,308,196,140,56,0,0,4704.0,0.0,12,2,1,Not run
+Lower availability,17,Regular-first,50,49,1,0,1,1,308,196,160,36,0,0,4564.0,0.0,24,3,2,Not run
+Lower availability,18,Hybrid,49,49,0,0,0,0,328,196,132,64,0,0,4760.0,0.0,12,3,3,Feasible
+Lower availability,18,Greedy,49,49,0,0,0,0,328,196,132,64,0,0,4760.0,0.0,12,3,3,Not run
+Lower availability,18,Regular-first,49,49,0,0,0,0,328,196,156,40,0,0,4592.0,0.0,24,1,1,Not run
+Lower availability,19,Hybrid,52,49,3,3,0,2,256,196,132,64,0,0,4760.0,0.0,16,5,4,Feasible
+Lower availability,19,Greedy,52,49,3,3,0,2,256,196,128,68,0,0,4788.0,0.0,16,4,3,Not run
+Lower availability,19,Regular-first,52,49,3,2,1,2,256,196,132,60,4,0,4776.0,132.0,24,6,5,Not run
+Lower availability,20,Hybrid,51,47,4,3,1,2,284,188,132,56,0,0,4528.0,0.0,12,5,3,Optimal
+Lower availability,20,Greedy,51,47,4,3,1,2,284,188,136,52,0,0,4500.0,0.0,16,5,3,Not run
+Lower availability,20,Regular-first,51,46,5,2,3,3,284,184,140,40,4,0,4372.0,132.0,28,4,2,Not run
+Lower availability,21,Hybrid,52,46,6,4,2,3,272,184,128,56,0,0,4440.0,0.0,16,2,1,Optimal
+Lower availability,21,Greedy,52,46,6,4,2,3,272,184,124,60,0,0,4468.0,0.0,8,1,0,Not run
+Lower availability,21,Regular-first,52,46,6,3,3,3,272,184,144,36,4,0,4344.0,132.0,28,2,1,Not run
+Lower availability,22,Hybrid,52,50,2,1,1,2,296,200,136,64,0,0,4848.0,0.0,4,4,2,Feasible
+Lower availability,22,Greedy,52,51,1,1,0,1,296,204,132,72,0,0,4992.0,0.0,12,5,4,Not run
+Lower availability,22,Regular-first,52,51,1,1,0,1,296,204,156,48,0,0,4824.0,0.0,20,5,4,Not run
+Lower availability,23,Hybrid,53,52,1,1,0,1,300,208,140,68,0,0,5052.0,0.0,12,2,2,Feasible
+Lower availability,23,Greedy,53,52,1,1,0,1,300,208,140,68,0,0,5052.0,0.0,12,3,3,Not run
+Lower availability,23,Regular-first,53,52,1,1,0,1,300,208,160,48,0,0,4912.0,0.0,24,3,3,Not run
+Lower availability,24,Hybrid,49,49,0,0,0,0,312,196,128,68,0,0,4788.0,0.0,16,4,4,Optimal
+Lower availability,24,Greedy,49,49,0,0,0,0,312,196,124,72,0,0,4816.0,0.0,16,5,5,Not run
+Lower availability,24,Regular-first,49,49,0,0,0,0,312,196,128,52,12,4,4894.0,570.0,32,4,4,Not run
+Lower availability,25,Hybrid,49,49,0,0,0,0,312,196,132,64,0,0,4760.0,0.0,4,0,0,Optimal
+Lower availability,25,Greedy,49,49,0,0,0,0,312,196,132,64,0,0,4760.0,0.0,8,1,1,Not run
+Lower availability,25,Regular-first,49,49,0,0,0,0,312,196,148,48,0,0,4648.0,0.0,24,0,0,Not run
+Lower availability,26,Hybrid,48,46,2,1,1,1,292,184,120,64,0,0,4496.0,0.0,16,3,3,Feasible
+Lower availability,26,Greedy,48,46,2,2,0,1,292,184,124,60,0,0,4468.0,0.0,12,2,2,Not run
+Lower availability,26,Regular-first,48,46,2,1,1,1,292,184,128,56,0,0,4440.0,0.0,24,3,3,Not run
+Lower availability,27,Hybrid,52,52,0,0,0,0,300,208,144,64,0,0,5024.0,0.0,12,5,5,Feasible
+Lower availability,27,Greedy,52,52,0,0,0,0,300,208,132,76,0,0,5108.0,0.0,12,7,7,Not run
+Lower availability,27,Regular-first,52,52,0,0,0,0,300,208,152,56,0,0,4968.0,0.0,24,9,9,Not run
+Lower availability,28,Hybrid,51,46,5,5,0,2,296,184,124,60,0,0,4468.0,0.0,16,4,1,Feasible
+Lower availability,28,Greedy,51,46,5,5,0,2,296,184,120,64,0,0,4496.0,0.0,16,4,1,Not run
+Lower availability,28,Regular-first,51,46,5,4,1,2,296,184,136,44,4,0,4400.0,132.0,24,4,1,Not run
+Lower availability,29,Hybrid,47,47,0,0,0,0,328,188,124,64,0,0,4584.0,0.0,4,0,0,Feasible
+Lower availability,29,Greedy,47,47,0,0,0,0,328,188,124,64,0,0,4584.0,0.0,4,0,0,Not run
+Lower availability,29,Regular-first,47,47,0,0,0,0,328,188,144,40,0,4,4502.0,174.0,28,0,0,Not run
+Lower availability,30,Hybrid,53,51,2,2,0,2,276,204,136,68,0,0,4964.0,0.0,12,3,1,Feasible
+Lower availability,30,Greedy,53,51,2,2,0,2,276,204,136,68,0,0,4964.0,0.0,12,6,4,Not run
+Lower availability,30,Regular-first,53,51,2,1,1,2,276,204,144,60,0,0,4908.0,0.0,16,5,4,Not run
+Lower availability,31,Hybrid,51,50,1,1,0,1,316,200,140,60,0,0,4820.0,0.0,12,2,2,Optimal
+Lower availability,31,Greedy,51,50,1,1,0,1,316,200,136,64,0,0,4848.0,0.0,8,1,1,Not run
+Lower availability,31,Regular-first,51,50,1,0,1,1,316,200,140,52,8,0,4852.0,264.0,28,0,0,Not run
+Lower availability,32,Hybrid,53,48,5,5,0,3,300,192,128,64,0,0,4672.0,0.0,8,1,1,Optimal
+Lower availability,32,Greedy,53,48,5,5,0,3,300,192,132,60,0,0,4644.0,0.0,8,2,2,Not run
+Lower availability,32,Regular-first,53,48,5,2,3,3,300,192,148,44,0,0,4532.0,0.0,24,2,2,Not run
+Lower availability,33,Hybrid,51,51,0,0,0,0,292,204,132,72,0,0,4992.0,0.0,12,2,2,Feasible
+Lower availability,33,Greedy,51,51,0,0,0,0,292,204,124,80,0,0,5048.0,0.0,12,3,3,Not run
+Lower availability,33,Regular-first,51,51,0,0,0,0,292,204,148,56,0,0,4880.0,0.0,16,3,3,Not run
+Lower availability,34,Hybrid,54,52,2,1,1,2,292,208,152,56,0,0,4968.0,0.0,12,3,2,Feasible
+Lower availability,34,Greedy,54,52,2,1,1,2,292,208,140,68,0,0,5052.0,0.0,12,4,3,Not run
+Lower availability,34,Regular-first,54,52,2,1,1,2,292,208,156,52,0,0,4940.0,0.0,24,2,1,Not run
+Lower availability,35,Hybrid,51,50,1,0,1,1,304,200,140,60,0,0,4820.0,0.0,16,1,0,Feasible
+Lower availability,35,Greedy,51,50,1,0,1,1,304,200,132,68,0,0,4876.0,0.0,8,1,0,Not run
+Lower availability,35,Regular-first,51,50,1,1,0,1,304,200,160,40,0,0,4680.0,0.0,24,0,0,Not run
+Lower availability,36,Hybrid,53,53,0,0,0,0,324,212,148,64,0,0,5112.0,0.0,16,3,3,Feasible
+Lower availability,36,Greedy,53,53,0,0,0,0,324,212,140,72,0,0,5168.0,0.0,12,2,2,Not run
+Lower availability,36,Regular-first,53,53,0,0,0,0,324,212,164,44,0,4,5058.0,174.0,28,3,3,Not run
+Lower availability,37,Hybrid,51,49,2,1,1,1,284,196,140,56,0,0,4704.0,0.0,16,3,2,Feasible
+Lower availability,37,Greedy,51,49,2,1,1,1,284,196,136,60,0,0,4732.0,0.0,12,2,1,Not run
+Lower availability,37,Regular-first,51,49,2,1,1,1,284,196,140,52,4,0,4720.0,132.0,20,5,4,Not run
+Lower availability,38,Hybrid,50,48,2,1,1,2,288,192,132,60,0,0,4644.0,0.0,12,2,0,Feasible
+Lower availability,38,Greedy,50,49,1,0,1,1,288,196,136,60,0,0,4732.0,0.0,16,3,2,Not run
+Lower availability,38,Regular-first,50,49,1,0,1,1,288,196,144,48,0,4,4734.0,174.0,28,2,1,Not run
+Lower availability,39,Hybrid,52,51,1,1,0,1,276,204,124,80,0,0,5048.0,0.0,16,4,3,Feasible
+Lower availability,39,Greedy,52,51,1,1,0,1,276,204,128,76,0,0,5020.0,0.0,16,6,5,Not run
+Lower availability,39,Regular-first,52,50,2,1,1,2,276,200,140,56,4,0,4836.0,132.0,20,6,4,Not run
+Lower availability,40,Hybrid,52,52,0,0,0,0,328,208,148,60,0,0,4996.0,0.0,12,4,4,Feasible
+Lower availability,40,Greedy,52,51,1,0,1,1,328,204,140,64,0,0,4936.0,0.0,16,4,3,Not run
+Lower availability,40,Regular-first,52,52,0,0,0,0,328,208,156,48,4,0,4956.0,132.0,28,4,4,Not run
+Lower availability,41,Hybrid,50,48,2,0,2,2,260,192,132,60,0,0,4644.0,0.0,12,6,5,Feasible
+Lower availability,41,Greedy,50,48,2,0,2,2,260,192,128,64,0,0,4672.0,0.0,12,5,4,Not run
+Lower availability,41,Regular-first,50,48,2,1,1,2,260,192,148,44,0,0,4532.0,0.0,24,4,3,Not run
+Lower availability,42,Hybrid,49,47,2,1,1,1,280,188,128,60,0,0,4556.0,0.0,4,0,0,Feasible
+Lower availability,42,Greedy,49,47,2,2,0,1,280,188,124,64,0,0,4584.0,0.0,8,1,1,Not run
+Lower availability,42,Regular-first,49,47,2,1,1,1,280,188,132,52,4,0,4544.0,132.0,24,2,2,Not run
+Lower availability,43,Hybrid,50,48,2,1,1,2,284,192,128,64,0,0,4672.0,0.0,8,4,2,Feasible
+Lower availability,43,Greedy,50,48,2,0,2,2,284,192,132,60,0,0,4644.0,0.0,12,5,3,Not run
+Lower availability,43,Regular-first,50,49,1,0,1,1,284,196,152,44,0,0,4620.0,0.0,24,2,1,Not run
+Lower availability,44,Hybrid,50,49,1,0,1,1,272,196,136,60,0,0,4732.0,0.0,16,5,4,Feasible
+Lower availability,44,Greedy,50,49,1,0,1,1,272,196,128,68,0,0,4788.0,0.0,16,6,5,Not run
+Lower availability,44,Regular-first,50,49,1,1,0,1,272,196,136,60,0,0,4732.0,0.0,20,8,8,Not run
+Lower availability,45,Hybrid,52,51,1,1,0,1,288,204,140,64,0,0,4936.0,0.0,12,5,5,Feasible
+Lower availability,45,Greedy,52,51,1,1,0,1,288,204,128,76,0,0,5020.0,0.0,12,5,5,Not run
+Lower availability,45,Regular-first,52,51,1,1,0,1,288,204,136,60,4,4,5038.0,306.0,24,4,4,Not run
+Lower availability,46,Hybrid,49,48,1,1,0,1,276,192,132,60,0,0,4644.0,0.0,20,6,5,Feasible
+Lower availability,46,Greedy,49,47,2,1,1,2,276,188,132,56,0,0,4528.0,0.0,16,7,5,Not run
+Lower availability,46,Regular-first,49,48,1,1,0,1,276,192,144,48,0,0,4560.0,0.0,20,5,4,Not run
+Lower availability,47,Hybrid,52,51,1,1,0,1,252,204,140,64,0,0,4936.0,0.0,16,4,3,Optimal
+Lower availability,47,Greedy,52,51,1,0,1,1,252,204,140,64,0,0,4936.0,0.0,20,4,3,Not run
+Lower availability,47,Regular-first,52,51,1,1,0,1,252,204,148,52,4,0,4896.0,132.0,20,5,4,Not run
+Lower availability,48,Hybrid,49,49,0,0,0,0,304,196,136,60,0,0,4732.0,0.0,8,2,2,Optimal
+Lower availability,48,Greedy,49,48,1,0,1,1,304,192,136,56,0,0,4616.0,0.0,16,3,2,Not run
+Lower availability,48,Regular-first,49,49,0,0,0,0,304,196,152,44,0,0,4620.0,0.0,24,3,3,Not run
+Lower availability,49,Hybrid,48,47,1,1,0,1,288,188,132,56,0,0,4528.0,0.0,12,2,2,Optimal
+Lower availability,49,Greedy,48,46,2,1,1,2,288,184,124,60,0,0,4468.0,0.0,8,3,2,Not run
+Lower availability,49,Regular-first,48,47,1,1,0,1,288,188,148,40,0,0,4416.0,0.0,24,4,4,Not run
+Lower availability,50,Hybrid,49,49,0,0,0,0,280,196,132,64,0,0,4760.0,0.0,16,4,4,Feasible
+Lower availability,50,Greedy,49,49,0,0,0,0,280,196,132,64,0,0,4760.0,0.0,12,4,4,Not run
+Lower availability,50,Regular-first,49,49,0,0,0,0,280,196,148,48,0,0,4648.0,0.0,20,4,4,Not run
+Lower availability,51,Hybrid,52,50,2,1,1,2,316,200,136,64,0,0,4848.0,0.0,12,2,2,Optimal
+Lower availability,51,Greedy,52,50,2,1,1,2,316,200,132,68,0,0,4876.0,0.0,8,0,0,Not run
+Lower availability,51,Regular-first,52,50,2,1,1,2,316,200,144,56,0,0,4792.0,0.0,20,1,1,Not run
+Lower availability,52,Hybrid,49,47,2,1,1,2,260,188,128,60,0,0,4556.0,0.0,8,1,1,Feasible
+Lower availability,52,Greedy,49,47,2,1,1,2,260,188,124,64,0,0,4584.0,0.0,12,2,2,Not run
+Lower availability,52,Regular-first,49,47,2,1,1,2,260,188,136,48,4,0,4516.0,132.0,24,2,2,Not run
+Lower availability,53,Hybrid,52,51,1,0,1,1,276,204,132,72,0,0,4992.0,0.0,20,6,5,Feasible
+Lower availability,53,Greedy,52,51,1,0,1,1,276,204,132,72,0,0,4992.0,0.0,20,7,6,Not run
+Lower availability,53,Regular-first,52,51,1,0,1,1,276,204,140,60,4,0,4952.0,132.0,20,8,7,Not run
+Lower availability,54,Hybrid,52,52,0,0,0,0,292,208,144,64,0,0,5024.0,0.0,12,3,3,Feasible
+Lower availability,54,Greedy,52,51,1,0,1,1,292,204,148,56,0,0,4880.0,0.0,16,2,1,Not run
+Lower availability,54,Regular-first,52,52,0,0,0,0,292,208,160,48,0,0,4912.0,0.0,16,2,2,Not run
+Lower availability,55,Hybrid,50,50,0,0,0,0,280,200,136,64,0,0,4848.0,0.0,16,3,3,Feasible
+Lower availability,55,Greedy,50,50,0,0,0,0,280,200,132,68,0,0,4876.0,0.0,16,3,3,Not run
+Lower availability,55,Regular-first,50,50,0,0,0,0,280,200,148,52,0,0,4764.0,0.0,24,3,3,Not run
+Lower availability,56,Hybrid,49,48,1,1,0,1,316,192,128,64,0,0,4672.0,0.0,16,2,2,Optimal
+Lower availability,56,Greedy,49,48,1,1,0,1,316,192,128,64,0,0,4672.0,0.0,16,2,2,Not run
+Lower availability,56,Regular-first,49,48,1,0,1,1,316,192,140,44,4,4,4662.0,306.0,28,2,2,Not run
+Lower availability,57,Hybrid,51,49,2,1,1,1,300,196,128,68,0,0,4788.0,0.0,8,1,1,Feasible
+Lower availability,57,Greedy,51,49,2,2,0,1,300,196,132,64,0,0,4760.0,0.0,16,2,2,Not run
+Lower availability,57,Regular-first,51,49,2,1,1,1,300,196,144,52,0,0,4676.0,0.0,20,2,2,Not run
+Lower availability,58,Hybrid,51,51,0,0,0,0,312,204,140,64,0,0,4936.0,0.0,4,1,1,Feasible
+Lower availability,58,Greedy,51,51,0,0,0,0,312,204,140,64,0,0,4936.0,0.0,12,3,3,Not run
+Lower availability,58,Regular-first,51,51,0,0,0,0,312,204,156,48,0,0,4824.0,0.0,20,2,2,Not run
+Lower availability,59,Hybrid,52,51,1,1,0,1,300,204,136,68,0,0,4964.0,0.0,4,1,1,Feasible
+Lower availability,59,Greedy,52,51,1,1,0,1,300,204,136,68,0,0,4964.0,0.0,4,1,1,Not run
+Lower availability,59,Regular-first,52,51,1,1,0,1,300,204,152,52,0,0,4852.0,0.0,20,2,2,Not run
+Lower availability,60,Hybrid,52,51,1,1,0,1,276,204,140,64,0,0,4936.0,0.0,12,6,6,Feasible
+Lower availability,60,Greedy,52,51,1,1,0,1,276,204,140,60,0,4,4994.0,174.0,20,6,6,Not run
+Lower availability,60,Regular-first,52,51,1,1,0,1,276,204,148,48,0,8,4996.0,348.0,32,5,5,Not run
+Lower availability,61,Hybrid,52,47,5,4,1,3,280,188,128,60,0,0,4556.0,0.0,12,3,1,Optimal
+Lower availability,61,Greedy,52,48,4,4,0,2,280,192,128,64,0,0,4672.0,0.0,8,3,2,Not run
+Lower availability,61,Regular-first,52,47,5,2,3,3,280,188,136,48,4,0,4516.0,132.0,24,3,1,Not run
+Lower availability,62,Hybrid,48,47,1,0,1,1,276,188,124,64,0,0,4584.0,0.0,12,3,2,Optimal
+Lower availability,62,Greedy,48,48,0,0,0,0,276,192,120,72,0,0,4728.0,0.0,16,4,4,Not run
+Lower availability,62,Regular-first,48,48,0,0,0,0,276,192,132,56,4,0,4660.0,132.0,24,6,6,Not run
+Lower availability,63,Hybrid,50,50,0,0,0,0,332,200,136,64,0,0,4848.0,0.0,8,4,4,Feasible
+Lower availability,63,Greedy,50,50,0,0,0,0,332,200,140,60,0,0,4820.0,0.0,8,2,2,Not run
+Lower availability,63,Regular-first,50,50,0,0,0,0,332,200,148,52,0,0,4764.0,0.0,24,4,4,Not run
+Lower availability,64,Hybrid,52,51,1,1,0,1,288,204,136,68,0,0,4964.0,0.0,16,4,3,Feasible
+Lower availability,64,Greedy,52,51,1,1,0,1,288,204,136,68,0,0,4964.0,0.0,12,4,3,Not run
+Lower availability,64,Regular-first,52,51,1,1,0,1,288,204,156,48,0,0,4824.0,0.0,24,5,4,Not run
+Lower availability,65,Hybrid,50,50,0,0,0,0,300,200,136,64,0,0,4848.0,0.0,12,4,4,Feasible
+Lower availability,65,Greedy,50,50,0,0,0,0,300,200,132,68,0,0,4876.0,0.0,8,1,1,Not run
+Lower availability,65,Regular-first,50,50,0,0,0,0,300,200,152,44,0,4,4794.0,174.0,28,2,2,Not run
+Lower availability,66,Hybrid,52,50,2,1,1,2,288,200,132,68,0,0,4876.0,0.0,8,6,5,Feasible
+Lower availability,66,Greedy,52,50,2,1,1,2,288,200,124,76,0,0,4932.0,0.0,16,8,7,Not run
+Lower availability,66,Regular-first,52,50,2,1,1,2,288,200,136,64,0,0,4848.0,0.0,16,8,7,Not run
+Lower availability,67,Hybrid,52,50,2,1,1,1,272,200,144,56,0,0,4792.0,0.0,20,5,3,Feasible
+Lower availability,67,Greedy,52,50,2,1,1,1,272,200,136,64,0,0,4848.0,0.0,16,6,4,Not run
+Lower availability,67,Regular-first,52,50,2,1,1,1,272,200,152,48,0,0,4736.0,0.0,20,6,4,Not run
+Lower availability,68,Hybrid,49,43,6,4,2,3,284,172,112,60,0,0,4204.0,0.0,12,6,2,Feasible
+Lower availability,68,Greedy,49,43,6,6,0,3,284,172,104,68,0,0,4260.0,0.0,20,5,1,Not run
+Lower availability,68,Regular-first,49,43,6,5,1,3,284,172,112,60,0,0,4204.0,0.0,20,7,3,Not run
+Lower availability,69,Hybrid,52,51,1,1,0,1,272,204,128,76,0,0,5020.0,0.0,12,6,5,Feasible
+Lower availability,69,Greedy,52,51,1,1,0,1,272,204,128,76,0,0,5020.0,0.0,16,7,6,Not run
+Lower availability,69,Regular-first,52,51,1,1,0,1,272,204,144,60,0,0,4908.0,0.0,16,8,7,Not run
+Lower availability,70,Hybrid,49,49,0,0,0,0,304,196,132,64,0,0,4760.0,0.0,8,1,1,Feasible
+Lower availability,70,Greedy,49,49,0,0,0,0,304,196,128,68,0,0,4788.0,0.0,8,2,2,Not run
+Lower availability,70,Regular-first,49,49,0,0,0,0,304,196,148,44,4,0,4664.0,132.0,20,2,2,Not run
+Lower availability,71,Hybrid,49,48,1,1,0,1,288,192,132,60,0,0,4644.0,0.0,20,4,3,Optimal
+Lower availability,71,Greedy,49,48,1,1,0,1,288,192,140,52,0,0,4588.0,0.0,12,4,3,Not run
+Lower availability,71,Regular-first,49,48,1,1,0,1,288,192,148,44,0,0,4532.0,0.0,20,4,3,Not run
+Lower availability,72,Hybrid,51,50,1,0,1,1,292,200,132,68,0,0,4876.0,0.0,12,4,3,Feasible
+Lower availability,72,Greedy,51,50,1,1,0,1,292,200,136,64,0,0,4848.0,0.0,12,4,3,Not run
+Lower availability,72,Regular-first,51,50,1,1,0,1,292,200,140,60,0,0,4820.0,0.0,24,3,2,Not run
+Lower availability,73,Hybrid,49,48,1,1,0,1,312,192,132,60,0,0,4644.0,0.0,8,0,0,Feasible
+Lower availability,73,Greedy,49,48,1,1,0,1,312,192,132,60,0,0,4644.0,0.0,8,0,0,Not run
+Lower availability,73,Regular-first,49,48,1,0,1,1,312,192,144,48,0,0,4560.0,0.0,20,0,0,Not run
+Lower availability,74,Hybrid,51,50,1,1,0,1,288,200,136,64,0,0,4848.0,0.0,12,3,3,Feasible
+Lower availability,74,Greedy,51,50,1,1,0,1,288,200,132,68,0,0,4876.0,0.0,12,3,3,Not run
+Lower availability,74,Regular-first,51,50,1,0,1,1,288,200,148,52,0,0,4764.0,0.0,20,3,3,Not run
+Lower availability,75,Hybrid,53,52,1,0,1,1,288,208,148,60,0,0,4996.0,0.0,12,2,1,Feasible
+Lower availability,75,Greedy,53,52,1,0,1,1,288,208,144,64,0,0,5024.0,0.0,16,2,1,Not run
+Lower availability,75,Regular-first,53,52,1,0,1,1,288,208,160,48,0,0,4912.0,0.0,24,1,0,Not run
+Lower availability,76,Hybrid,49,49,0,0,0,0,320,196,128,68,0,0,4788.0,0.0,8,2,2,Feasible
+Lower availability,76,Greedy,49,49,0,0,0,0,320,196,124,72,0,0,4816.0,0.0,8,2,2,Not run
+Lower availability,76,Regular-first,49,49,0,0,0,0,320,196,144,48,4,0,4692.0,132.0,24,2,2,Not run
+Lower availability,77,Hybrid,49,45,4,4,0,1,272,180,124,56,0,0,4352.0,0.0,12,4,4,Feasible
+Lower availability,77,Greedy,49,45,4,4,0,1,272,180,116,64,0,0,4408.0,0.0,4,1,1,Not run
+Lower availability,77,Regular-first,49,45,4,3,1,1,272,180,124,56,0,0,4352.0,0.0,16,2,2,Not run
+Lower availability,78,Hybrid,47,46,1,0,1,1,296,184,124,60,0,0,4468.0,0.0,12,3,3,Feasible
+Lower availability,78,Greedy,47,46,1,0,1,1,296,184,124,60,0,0,4468.0,0.0,16,4,4,Not run
+Lower availability,78,Regular-first,47,46,1,0,1,1,296,184,148,36,0,0,4300.0,0.0,24,5,5,Not run
+Lower availability,79,Hybrid,51,50,1,1,0,1,316,200,140,60,0,0,4820.0,0.0,8,1,1,Feasible
+Lower availability,79,Greedy,51,50,1,1,0,1,316,200,136,64,0,0,4848.0,0.0,8,1,1,Not run
+Lower availability,79,Regular-first,51,50,1,0,1,1,316,200,152,48,0,0,4736.0,0.0,24,1,1,Not run
+Lower availability,80,Hybrid,53,53,0,0,0,0,308,212,144,68,0,0,5140.0,0.0,8,0,0,Feasible
+Lower availability,80,Greedy,53,53,0,0,0,0,308,212,144,68,0,0,5140.0,0.0,12,2,2,Not run
+Lower availability,80,Regular-first,53,53,0,0,0,0,308,212,168,44,0,0,4972.0,0.0,24,3,3,Not run
+Two more staff,1,Hybrid,50,50,0,0,0,0,380,200,136,64,0,0,4848.0,0.0,12,2,2,Feasible
+Two more staff,1,Greedy,50,50,0,0,0,0,380,200,128,72,0,0,4904.0,0.0,12,4,4,Not run
+Two more staff,1,Regular-first,50,50,0,0,0,0,380,200,160,40,0,0,4680.0,0.0,24,1,1,Not run
+Two more staff,2,Hybrid,49,48,1,0,1,1,380,192,128,64,0,0,4672.0,0.0,12,3,2,Feasible
+Two more staff,2,Greedy,49,49,0,0,0,0,380,196,124,72,0,0,4816.0,0.0,12,4,4,Not run
+Two more staff,2,Regular-first,49,49,0,0,0,0,380,196,152,44,0,0,4620.0,0.0,24,2,2,Not run
+Two more staff,3,Hybrid,49,49,0,0,0,0,396,196,128,68,0,0,4788.0,0.0,16,4,4,Feasible
+Two more staff,3,Greedy,49,49,0,0,0,0,396,196,128,68,0,0,4788.0,0.0,12,2,2,Not run
+Two more staff,3,Regular-first,49,49,0,0,0,0,396,196,152,44,0,0,4620.0,0.0,24,5,5,Not run
+Two more staff,4,Hybrid,48,48,0,0,0,0,404,192,128,64,0,0,4672.0,0.0,20,4,4,Feasible
+Two more staff,4,Greedy,48,48,0,0,0,0,404,192,124,68,0,0,4700.0,0.0,20,5,5,Not run
+Two more staff,4,Regular-first,48,48,0,0,0,0,404,192,152,40,0,0,4504.0,0.0,24,3,3,Not run
+Two more staff,5,Hybrid,54,54,0,0,0,0,380,216,152,64,0,0,5200.0,0.0,20,8,8,Feasible
+Two more staff,5,Greedy,54,54,0,0,0,0,380,216,152,64,0,0,5200.0,0.0,20,8,8,Not run
+Two more staff,5,Regular-first,54,54,0,0,0,0,380,216,164,48,4,0,5132.0,132.0,28,4,4,Not run
+Two more staff,6,Hybrid,50,50,0,0,0,0,380,200,132,68,0,0,4876.0,0.0,20,3,3,Feasible
+Two more staff,6,Greedy,50,50,0,0,0,0,380,200,132,68,0,0,4876.0,0.0,12,3,3,Not run
+Two more staff,6,Regular-first,50,50,0,0,0,0,380,200,156,44,0,0,4708.0,0.0,24,5,5,Not run
+Two more staff,7,Hybrid,49,49,0,0,0,0,424,196,124,72,0,0,4816.0,0.0,16,3,3,Feasible
+Two more staff,7,Greedy,49,49,0,0,0,0,424,196,128,68,0,0,4788.0,0.0,16,2,2,Not run
+Two more staff,7,Regular-first,49,49,0,0,0,0,424,196,156,40,0,0,4592.0,0.0,24,2,2,Not run
+Two more staff,8,Hybrid,49,49,0,0,0,0,408,196,140,56,0,0,4704.0,0.0,12,2,2,Feasible
+Two more staff,8,Greedy,49,49,0,0,0,0,408,196,128,68,0,0,4788.0,0.0,12,4,4,Not run
+Two more staff,8,Regular-first,49,49,0,0,0,0,408,196,156,40,0,0,4592.0,0.0,24,1,1,Not run
+Two more staff,9,Hybrid,49,49,0,0,0,0,380,196,128,68,0,0,4788.0,0.0,20,8,8,Feasible
+Two more staff,9,Greedy,49,49,0,0,0,0,380,196,136,60,0,0,4732.0,0.0,16,5,5,Not run
+Two more staff,9,Regular-first,49,49,0,0,0,0,380,196,144,52,0,0,4676.0,0.0,20,7,7,Not run
+Two more staff,10,Hybrid,49,49,0,0,0,0,440,196,128,68,0,0,4788.0,0.0,16,2,2,Feasible
+Two more staff,10,Greedy,49,49,0,0,0,0,440,196,128,68,0,0,4788.0,0.0,4,0,0,Not run
+Two more staff,10,Regular-first,49,49,0,0,0,0,440,196,152,44,0,0,4620.0,0.0,24,0,0,Not run
+Two more staff,11,Hybrid,51,51,0,0,0,0,444,204,128,76,0,0,5020.0,0.0,8,0,0,Feasible
+Two more staff,11,Greedy,51,51,0,0,0,0,444,204,132,72,0,0,4992.0,0.0,8,0,0,Not run
+Two more staff,11,Regular-first,51,51,0,0,0,0,444,204,164,40,0,0,4768.0,0.0,24,0,0,Not run
+Two more staff,12,Hybrid,50,50,0,0,0,0,416,200,128,72,0,0,4904.0,0.0,12,3,3,Feasible
+Two more staff,12,Greedy,50,50,0,0,0,0,416,200,128,72,0,0,4904.0,0.0,20,4,4,Not run
+Two more staff,12,Regular-first,50,50,0,0,0,0,416,200,160,40,0,0,4680.0,0.0,24,2,2,Not run
+Two more staff,13,Hybrid,53,53,0,0,0,0,428,212,140,72,0,0,5168.0,0.0,12,3,3,Feasible
+Two more staff,13,Greedy,53,53,0,0,0,0,428,212,140,72,0,0,5168.0,0.0,12,3,3,Not run
+Two more staff,13,Regular-first,53,53,0,0,0,0,428,212,168,44,0,0,4972.0,0.0,24,3,3,Not run
+Two more staff,14,Hybrid,50,50,0,0,0,0,376,200,128,72,0,0,4904.0,0.0,8,1,1,Feasible
+Two more staff,14,Greedy,50,50,0,0,0,0,376,200,128,72,0,0,4904.0,0.0,8,1,1,Not run
+Two more staff,14,Regular-first,50,50,0,0,0,0,376,200,152,44,4,0,4752.0,132.0,28,5,5,Not run
+Two more staff,15,Hybrid,53,53,0,0,0,0,396,212,132,80,0,0,5224.0,0.0,12,1,1,Feasible
+Two more staff,15,Greedy,53,53,0,0,0,0,396,212,132,80,0,0,5224.0,0.0,12,3,3,Not run
+Two more staff,15,Regular-first,53,53,0,0,0,0,396,212,164,48,0,0,5000.0,0.0,20,4,4,Not run
+Two more staff,16,Hybrid,51,51,0,0,0,0,376,204,128,76,0,0,5020.0,0.0,16,5,5,Feasible
+Two more staff,16,Greedy,51,51,0,0,0,0,376,204,140,64,0,0,4936.0,0.0,16,5,5,Not run
+Two more staff,16,Regular-first,51,51,0,0,0,0,376,204,160,40,4,0,4812.0,132.0,28,6,6,Not run
+Two more staff,17,Hybrid,50,50,0,0,0,0,416,200,132,68,0,0,4876.0,0.0,16,4,4,Feasible
+Two more staff,17,Greedy,50,50,0,0,0,0,416,200,140,60,0,0,4820.0,0.0,16,2,2,Not run
+Two more staff,17,Regular-first,50,50,0,0,0,0,416,200,160,40,0,0,4680.0,0.0,24,2,2,Not run
+Two more staff,18,Hybrid,49,49,0,0,0,0,408,196,136,60,0,0,4732.0,0.0,16,5,5,Feasible
+Two more staff,18,Greedy,49,49,0,0,0,0,408,196,128,68,0,0,4788.0,0.0,12,4,4,Not run
+Two more staff,18,Regular-first,49,49,0,0,0,0,408,196,156,40,0,0,4592.0,0.0,24,1,1,Not run
+Two more staff,19,Hybrid,52,52,0,0,0,0,384,208,136,72,0,0,5080.0,0.0,8,2,2,Feasible
+Two more staff,19,Greedy,52,52,0,0,0,0,384,208,132,76,0,0,5108.0,0.0,12,4,4,Not run
+Two more staff,19,Regular-first,52,52,0,0,0,0,384,208,156,52,0,0,4940.0,0.0,24,4,4,Not run
+Two more staff,20,Hybrid,51,51,0,0,0,0,396,204,144,60,0,0,4908.0,0.0,12,3,3,Feasible
+Two more staff,20,Greedy,51,51,0,0,0,0,396,204,136,68,0,0,4964.0,0.0,16,5,5,Not run
+Two more staff,20,Regular-first,51,51,0,0,0,0,396,204,148,48,4,4,4954.0,306.0,24,2,2,Not run
+Two more staff,21,Hybrid,52,52,0,0,0,0,408,208,140,68,0,0,5052.0,0.0,12,2,2,Feasible
+Two more staff,21,Greedy,52,52,0,0,0,0,408,208,144,64,0,0,5024.0,0.0,16,2,2,Not run
+Two more staff,21,Regular-first,52,52,0,0,0,0,408,208,160,48,0,0,4912.0,0.0,24,0,0,Not run
+Two more staff,22,Hybrid,52,52,0,0,0,0,388,208,132,76,0,0,5108.0,0.0,16,7,7,Feasible
+Two more staff,22,Greedy,52,52,0,0,0,0,388,208,132,76,0,0,5108.0,0.0,16,7,7,Not run
+Two more staff,22,Regular-first,52,52,0,0,0,0,388,208,164,44,0,0,4884.0,0.0,24,5,5,Not run
+Two more staff,23,Hybrid,53,53,0,0,0,0,424,212,136,76,0,0,5196.0,0.0,16,4,4,Feasible
+Two more staff,23,Greedy,53,53,0,0,0,0,424,212,140,72,0,0,5168.0,0.0,16,3,3,Not run
+Two more staff,23,Regular-first,53,53,0,0,0,0,424,212,172,40,0,0,4944.0,0.0,24,3,3,Not run
+Two more staff,24,Hybrid,49,49,0,0,0,0,420,196,128,68,0,0,4788.0,0.0,12,1,1,Feasible
+Two more staff,24,Greedy,49,49,0,0,0,0,420,196,128,68,0,0,4788.0,0.0,20,3,3,Not run
+Two more staff,24,Regular-first,49,49,0,0,0,0,420,196,156,36,0,4,4650.0,174.0,28,3,3,Not run
+Two more staff,25,Hybrid,49,49,0,0,0,0,420,196,124,72,0,0,4816.0,0.0,8,1,1,Feasible
+Two more staff,25,Greedy,49,49,0,0,0,0,420,196,132,64,0,0,4760.0,0.0,12,1,1,Not run
+Two more staff,25,Regular-first,49,49,0,0,0,0,420,196,156,40,0,0,4592.0,0.0,24,0,0,Not run
+Two more staff,26,Hybrid,48,48,0,0,0,0,396,192,124,68,0,0,4700.0,0.0,20,3,3,Feasible
+Two more staff,26,Greedy,48,48,0,0,0,0,396,192,124,68,0,0,4700.0,0.0,8,1,1,Not run
+Two more staff,26,Regular-first,48,48,0,0,0,0,396,192,144,48,0,0,4560.0,0.0,24,4,4,Not run
+Two more staff,27,Hybrid,52,52,0,0,0,0,396,208,132,76,0,0,5108.0,0.0,12,7,7,Feasible
+Two more staff,27,Greedy,52,52,0,0,0,0,396,208,132,76,0,0,5108.0,0.0,12,7,7,Not run
+Two more staff,27,Regular-first,52,52,0,0,0,0,396,208,168,40,0,0,4856.0,0.0,24,10,10,Not run
+Two more staff,28,Hybrid,51,51,0,0,0,0,408,204,136,68,0,0,4964.0,0.0,12,4,4,Feasible
+Two more staff,28,Greedy,51,51,0,0,0,0,408,204,128,76,0,0,5020.0,0.0,8,3,3,Not run
+Two more staff,28,Regular-first,51,51,0,0,0,0,408,204,156,48,0,0,4824.0,0.0,24,4,4,Not run
+Two more staff,29,Hybrid,47,47,0,0,0,0,416,188,124,64,0,0,4584.0,0.0,16,2,2,Feasible
+Two more staff,29,Greedy,47,47,0,0,0,0,416,188,124,64,0,0,4584.0,0.0,4,0,0,Not run
+Two more staff,29,Regular-first,47,47,0,0,0,0,416,188,148,40,0,0,4416.0,0.0,24,0,0,Not run
+Two more staff,30,Hybrid,53,53,0,0,0,0,404,212,140,72,0,0,5168.0,0.0,16,7,7,Feasible
+Two more staff,30,Greedy,53,53,0,0,0,0,404,212,144,68,0,0,5140.0,0.0,12,3,3,Not run
+Two more staff,30,Regular-first,53,53,0,0,0,0,404,212,164,48,0,0,5000.0,0.0,24,2,2,Not run
+Two more staff,31,Hybrid,51,51,0,0,0,0,404,204,128,76,0,0,5020.0,0.0,8,1,1,Feasible
+Two more staff,31,Greedy,51,51,0,0,0,0,404,204,132,72,0,0,4992.0,0.0,16,1,1,Not run
+Two more staff,31,Regular-first,51,51,0,0,0,0,404,204,160,44,0,0,4796.0,0.0,24,0,0,Not run
+Two more staff,32,Hybrid,53,53,0,0,0,0,404,212,136,76,0,0,5196.0,0.0,12,1,1,Feasible
+Two more staff,32,Greedy,53,53,0,0,0,0,404,212,144,68,0,0,5140.0,0.0,20,4,4,Not run
+Two more staff,32,Regular-first,53,53,0,0,0,0,404,212,172,40,0,0,4944.0,0.0,24,2,2,Not run
+Two more staff,33,Hybrid,51,51,0,0,0,0,392,204,136,68,0,0,4964.0,0.0,12,3,3,Feasible
+Two more staff,33,Greedy,51,51,0,0,0,0,392,204,128,76,0,0,5020.0,0.0,12,4,4,Not run
+Two more staff,33,Regular-first,51,51,0,0,0,0,392,204,160,44,0,0,4796.0,0.0,24,3,3,Not run
+Two more staff,34,Hybrid,54,54,0,0,0,0,384,216,140,76,0,0,5284.0,0.0,16,6,6,Feasible
+Two more staff,34,Greedy,54,54,0,0,0,0,384,216,140,76,0,0,5284.0,0.0,16,6,6,Not run
+Two more staff,34,Regular-first,54,54,0,0,0,0,384,216,172,44,0,0,5060.0,0.0,24,4,4,Not run
+Two more staff,35,Hybrid,51,51,0,0,0,0,416,204,140,64,0,0,4936.0,0.0,8,2,2,Feasible
+Two more staff,35,Greedy,51,51,0,0,0,0,416,204,132,72,0,0,4992.0,0.0,12,2,2,Not run
+Two more staff,35,Regular-first,51,51,0,0,0,0,416,204,160,44,0,0,4796.0,0.0,24,1,1,Not run
+Two more staff,36,Hybrid,53,53,0,0,0,0,416,212,148,64,0,0,5112.0,0.0,16,2,2,Feasible
+Two more staff,36,Greedy,53,53,0,0,0,0,416,212,144,68,0,0,5140.0,0.0,16,3,3,Not run
+Two more staff,36,Regular-first,53,53,0,0,0,0,416,212,172,36,0,4,5002.0,174.0,28,3,3,Not run
+Two more staff,37,Hybrid,51,51,0,0,0,0,412,204,144,60,0,0,4908.0,0.0,8,2,2,Feasible
+Two more staff,37,Greedy,51,51,0,0,0,0,412,204,136,68,0,0,4964.0,0.0,12,3,3,Not run
+Two more staff,37,Regular-first,51,51,0,0,0,0,412,204,164,40,0,0,4768.0,0.0,24,4,4,Not run
+Two more staff,38,Hybrid,50,50,0,0,0,0,384,200,136,64,0,0,4848.0,0.0,12,2,2,Feasible
+Two more staff,38,Greedy,50,50,0,0,0,0,384,200,132,68,0,0,4876.0,0.0,12,2,2,Not run
+Two more staff,38,Regular-first,50,50,0,0,0,0,384,200,160,40,0,0,4680.0,0.0,24,2,2,Not run
+Two more staff,39,Hybrid,52,52,0,0,0,0,400,208,132,76,0,0,5108.0,0.0,12,2,2,Feasible
+Two more staff,39,Greedy,52,52,0,0,0,0,400,208,140,68,0,0,5052.0,0.0,16,3,3,Not run
+Two more staff,39,Regular-first,52,52,0,0,0,0,400,208,160,48,0,0,4912.0,0.0,24,4,4,Not run
+Two more staff,40,Hybrid,52,52,0,0,0,0,412,208,132,76,0,0,5108.0,0.0,16,3,3,Feasible
+Two more staff,40,Greedy,52,52,0,0,0,0,412,208,140,68,0,0,5052.0,0.0,8,3,3,Not run
+Two more staff,40,Regular-first,52,52,0,0,0,0,412,208,168,40,0,0,4856.0,0.0,24,4,4,Not run
+Two more staff,41,Hybrid,50,49,1,0,1,1,372,196,128,68,0,0,4788.0,0.0,12,6,5,Feasible
+Two more staff,41,Greedy,50,48,2,0,2,2,372,192,128,64,0,0,4672.0,0.0,12,5,3,Not run
+Two more staff,41,Regular-first,50,49,1,0,1,1,372,196,156,36,4,0,4608.0,132.0,28,6,5,Not run
+Two more staff,42,Hybrid,49,49,0,0,0,0,400,196,132,64,0,0,4760.0,0.0,16,5,5,Feasible
+Two more staff,42,Greedy,49,49,0,0,0,0,400,196,128,68,0,0,4788.0,0.0,12,1,1,Not run
+Two more staff,42,Regular-first,49,49,0,0,0,0,400,196,156,40,0,0,4592.0,0.0,24,2,2,Not run
+Two more staff,43,Hybrid,50,50,0,0,0,0,400,200,132,68,0,0,4876.0,0.0,12,5,5,Feasible
+Two more staff,43,Greedy,50,50,0,0,0,0,400,200,136,64,0,0,4848.0,0.0,16,6,6,Not run
+Two more staff,43,Regular-first,50,50,0,0,0,0,400,200,156,44,0,0,4708.0,0.0,24,1,1,Not run
+Two more staff,44,Hybrid,50,50,0,0,0,0,352,200,136,64,0,0,4848.0,0.0,20,4,4,Feasible
+Two more staff,44,Greedy,50,50,0,0,0,0,352,200,128,72,0,0,4904.0,0.0,16,10,10,Not run
+Two more staff,44,Regular-first,50,50,0,0,0,0,352,200,156,44,0,0,4708.0,0.0,24,9,9,Not run
+Two more staff,45,Hybrid,52,52,0,0,0,0,412,208,132,76,0,0,5108.0,0.0,16,3,3,Feasible
+Two more staff,45,Greedy,52,52,0,0,0,0,412,208,132,76,0,0,5108.0,0.0,16,4,4,Not run
+Two more staff,45,Regular-first,52,52,0,0,0,0,412,208,148,60,0,0,4996.0,0.0,20,3,3,Not run
+Two more staff,46,Hybrid,49,49,0,0,0,0,352,196,140,56,0,0,4704.0,0.0,20,7,7,Feasible
+Two more staff,46,Greedy,49,49,0,0,0,0,352,196,140,56,0,0,4704.0,0.0,20,7,7,Not run
+Two more staff,46,Regular-first,49,49,0,0,0,0,352,196,156,40,0,0,4592.0,0.0,24,5,5,Not run
+Two more staff,47,Hybrid,52,52,0,0,0,0,396,208,144,64,0,0,5024.0,0.0,20,4,4,Feasible
+Two more staff,47,Greedy,52,52,0,0,0,0,396,208,148,60,0,0,4996.0,0.0,20,6,6,Not run
+Two more staff,47,Regular-first,52,52,0,0,0,0,396,208,160,48,0,0,4912.0,0.0,24,8,8,Not run
+Two more staff,48,Hybrid,49,49,0,0,0,0,420,196,124,72,0,0,4816.0,0.0,12,4,4,Feasible
+Two more staff,48,Greedy,49,49,0,0,0,0,420,196,132,64,0,0,4760.0,0.0,8,1,1,Not run
+Two more staff,48,Regular-first,49,49,0,0,0,0,420,196,152,44,0,0,4620.0,0.0,24,3,3,Not run
+Two more staff,49,Hybrid,48,48,0,0,0,0,408,192,128,64,0,0,4672.0,0.0,8,4,4,Feasible
+Two more staff,49,Greedy,48,48,0,0,0,0,408,192,124,68,0,0,4700.0,0.0,16,4,4,Not run
+Two more staff,49,Regular-first,48,48,0,0,0,0,408,192,152,40,0,0,4504.0,0.0,24,2,2,Not run
+Two more staff,50,Hybrid,49,49,0,0,0,0,400,196,128,68,0,0,4788.0,0.0,12,3,3,Feasible
+Two more staff,50,Greedy,49,49,0,0,0,0,400,196,124,72,0,0,4816.0,0.0,12,3,3,Not run
+Two more staff,50,Regular-first,49,49,0,0,0,0,400,196,156,40,0,0,4592.0,0.0,24,2,2,Not run
+Two more staff,51,Hybrid,52,52,0,0,0,0,412,208,136,72,0,0,5080.0,0.0,12,1,1,Feasible
+Two more staff,51,Greedy,52,52,0,0,0,0,412,208,140,68,0,0,5052.0,0.0,16,1,1,Not run
+Two more staff,51,Regular-first,52,52,0,0,0,0,412,208,156,52,0,0,4940.0,0.0,20,0,0,Not run
+Two more staff,52,Hybrid,49,49,0,0,0,0,412,196,124,72,0,0,4816.0,0.0,16,4,4,Feasible
+Two more staff,52,Greedy,49,49,0,0,0,0,412,196,132,64,0,0,4760.0,0.0,12,1,1,Not run
+Two more staff,52,Regular-first,49,49,0,0,0,0,412,196,152,44,0,0,4620.0,0.0,24,3,3,Not run
+Two more staff,53,Hybrid,52,52,0,0,0,0,380,208,136,72,0,0,5080.0,0.0,16,3,3,Feasible
+Two more staff,53,Greedy,52,52,0,0,0,0,380,208,136,72,0,0,5080.0,0.0,16,5,5,Not run
+Two more staff,53,Regular-first,52,52,0,0,0,0,380,208,152,56,0,0,4968.0,0.0,20,7,7,Not run
+Two more staff,54,Hybrid,52,52,0,0,0,0,396,208,136,72,0,0,5080.0,0.0,12,3,3,Feasible
+Two more staff,54,Greedy,52,52,0,0,0,0,396,208,140,68,0,0,5052.0,0.0,12,4,4,Not run
+Two more staff,54,Regular-first,52,52,0,0,0,0,396,208,164,44,0,0,4884.0,0.0,24,5,5,Not run
+Two more staff,55,Hybrid,50,50,0,0,0,0,392,200,136,64,0,0,4848.0,0.0,16,4,4,Feasible
+Two more staff,55,Greedy,50,50,0,0,0,0,392,200,132,68,0,0,4876.0,0.0,16,4,4,Not run
+Two more staff,55,Regular-first,50,50,0,0,0,0,392,200,160,40,0,0,4680.0,0.0,24,5,5,Not run
+Two more staff,56,Hybrid,49,49,0,0,0,0,412,196,124,72,0,0,4816.0,0.0,16,4,4,Feasible
+Two more staff,56,Greedy,49,49,0,0,0,0,412,196,128,68,0,0,4788.0,0.0,12,3,3,Not run
+Two more staff,56,Regular-first,49,49,0,0,0,0,412,196,152,44,0,0,4620.0,0.0,24,2,2,Not run
+Two more staff,57,Hybrid,51,51,0,0,0,0,412,204,132,72,0,0,4992.0,0.0,12,3,3,Feasible
+Two more staff,57,Greedy,51,51,0,0,0,0,412,204,132,72,0,0,4992.0,0.0,12,3,3,Not run
+Two more staff,57,Regular-first,51,51,0,0,0,0,412,204,160,44,0,0,4796.0,0.0,24,3,3,Not run
+Two more staff,58,Hybrid,51,51,0,0,0,0,416,204,132,72,0,0,4992.0,0.0,12,2,2,Feasible
+Two more staff,58,Greedy,51,51,0,0,0,0,416,204,132,72,0,0,4992.0,0.0,8,0,0,Not run
+Two more staff,58,Regular-first,51,51,0,0,0,0,416,204,164,40,0,0,4768.0,0.0,24,2,2,Not run
+Two more staff,59,Hybrid,52,52,0,0,0,0,400,208,136,72,0,0,5080.0,0.0,8,1,1,Feasible
+Two more staff,59,Greedy,52,52,0,0,0,0,400,208,136,72,0,0,5080.0,0.0,8,1,1,Not run
+Two more staff,59,Regular-first,52,52,0,0,0,0,400,208,164,44,0,0,4884.0,0.0,24,2,2,Not run
+Two more staff,60,Hybrid,52,52,0,0,0,0,396,208,132,76,0,0,5108.0,0.0,16,5,5,Feasible
+Two more staff,60,Greedy,52,52,0,0,0,0,396,208,148,60,0,0,4996.0,0.0,16,4,4,Not run
+Two more staff,60,Regular-first,52,52,0,0,0,0,396,208,160,40,4,4,4986.0,306.0,28,6,6,Not run
+Two more staff,61,Hybrid,52,51,1,0,1,1,404,204,140,64,0,0,4936.0,0.0,12,3,2,Feasible
+Two more staff,61,Greedy,52,52,0,0,0,0,404,208,136,72,0,0,5080.0,0.0,8,2,2,Not run
+Two more staff,61,Regular-first,52,52,0,0,0,0,404,208,160,48,0,0,4912.0,0.0,20,1,1,Not run
+Two more staff,62,Hybrid,48,48,0,0,0,0,388,192,124,68,0,0,4700.0,0.0,16,5,5,Optimal
+Two more staff,62,Greedy,48,48,0,0,0,0,388,192,128,64,0,0,4672.0,0.0,12,2,2,Not run
+Two more staff,62,Regular-first,48,48,0,0,0,0,388,192,152,40,0,0,4504.0,0.0,24,6,6,Not run
+Two more staff,63,Hybrid,50,50,0,0,0,0,420,200,128,72,0,0,4904.0,0.0,12,4,4,Feasible
+Two more staff,63,Greedy,50,50,0,0,0,0,420,200,128,72,0,0,4904.0,0.0,12,4,4,Not run
+Two more staff,63,Regular-first,50,50,0,0,0,0,420,200,160,40,0,0,4680.0,0.0,24,3,3,Not run
+Two more staff,64,Hybrid,52,52,0,0,0,0,408,208,140,68,0,0,5052.0,0.0,16,6,6,Feasible
+Two more staff,64,Greedy,52,52,0,0,0,0,408,208,140,68,0,0,5052.0,0.0,16,3,3,Not run
+Two more staff,64,Regular-first,52,52,0,0,0,0,408,208,168,40,0,0,4856.0,0.0,24,6,6,Not run
+Two more staff,65,Hybrid,50,50,0,0,0,0,416,200,132,68,0,0,4876.0,0.0,8,2,2,Feasible
+Two more staff,65,Greedy,50,50,0,0,0,0,416,200,128,72,0,0,4904.0,0.0,8,2,2,Not run
+Two more staff,65,Regular-first,50,50,0,0,0,0,416,200,156,44,0,0,4708.0,0.0,24,3,3,Not run
+Two more staff,66,Hybrid,52,52,0,0,0,0,404,208,136,72,0,0,5080.0,0.0,16,6,6,Feasible
+Two more staff,66,Greedy,52,52,0,0,0,0,404,208,140,68,0,0,5052.0,0.0,16,6,6,Not run
+Two more staff,66,Regular-first,52,52,0,0,0,0,404,208,164,44,0,0,4884.0,0.0,24,7,7,Not run
+Two more staff,67,Hybrid,52,52,0,0,0,0,388,208,136,72,0,0,5080.0,0.0,20,5,5,Feasible
+Two more staff,67,Greedy,52,52,0,0,0,0,388,208,136,72,0,0,5080.0,0.0,20,5,5,Not run
+Two more staff,67,Regular-first,52,52,0,0,0,0,388,208,160,48,0,0,4912.0,0.0,24,8,8,Not run
+Two more staff,68,Hybrid,49,49,0,0,0,0,400,196,128,68,0,0,4788.0,0.0,20,9,9,Feasible
+Two more staff,68,Greedy,49,49,0,0,0,0,400,196,124,72,0,0,4816.0,0.0,20,8,8,Not run
+Two more staff,68,Regular-first,49,49,0,0,0,0,400,196,148,48,0,0,4648.0,0.0,24,6,6,Not run
+Two more staff,69,Hybrid,52,52,0,0,0,0,388,208,140,68,0,0,5052.0,0.0,16,8,8,Feasible
+Two more staff,69,Greedy,52,52,0,0,0,0,388,208,140,68,0,0,5052.0,0.0,16,8,8,Not run
+Two more staff,69,Regular-first,52,52,0,0,0,0,388,208,160,48,0,0,4912.0,0.0,24,7,7,Not run
+Two more staff,70,Hybrid,49,49,0,0,0,0,396,196,120,76,0,0,4844.0,0.0,16,2,2,Feasible
+Two more staff,70,Greedy,49,49,0,0,0,0,396,196,132,64,0,0,4760.0,0.0,12,2,2,Not run
+Two more staff,70,Regular-first,49,49,0,0,0,0,396,196,148,48,0,0,4648.0,0.0,24,3,3,Not run
+Two more staff,71,Hybrid,49,49,0,0,0,0,388,196,136,60,0,0,4732.0,0.0,16,3,3,Feasible
+Two more staff,71,Greedy,49,49,0,0,0,0,388,196,132,64,0,0,4760.0,0.0,16,3,3,Not run
+Two more staff,71,Regular-first,49,49,0,0,0,0,388,196,156,40,0,0,4592.0,0.0,24,4,4,Not run
+Two more staff,72,Hybrid,51,51,0,0,0,0,408,204,132,72,0,0,4992.0,0.0,16,3,3,Feasible
+Two more staff,72,Greedy,51,51,0,0,0,0,408,204,128,76,0,0,5020.0,0.0,16,4,4,Not run
+Two more staff,72,Regular-first,51,51,0,0,0,0,408,204,160,44,0,0,4796.0,0.0,24,4,4,Not run
+Two more staff,73,Hybrid,49,49,0,0,0,0,408,196,132,64,0,0,4760.0,0.0,16,3,3,Feasible
+Two more staff,73,Greedy,49,49,0,0,0,0,408,196,132,64,0,0,4760.0,0.0,16,3,3,Not run
+Two more staff,73,Regular-first,49,49,0,0,0,0,408,196,156,40,0,0,4592.0,0.0,24,1,1,Not run
+Two more staff,74,Hybrid,51,51,0,0,0,0,400,204,136,68,0,0,4964.0,0.0,12,2,2,Feasible
+Two more staff,74,Greedy,51,51,0,0,0,0,400,204,132,72,0,0,4992.0,0.0,12,3,3,Not run
+Two more staff,74,Regular-first,51,51,0,0,0,0,400,204,164,40,0,0,4768.0,0.0,24,3,3,Not run
+Two more staff,75,Hybrid,53,53,0,0,0,0,392,212,136,76,0,0,5196.0,0.0,16,3,3,Feasible
+Two more staff,75,Greedy,53,53,0,0,0,0,392,212,136,76,0,0,5196.0,0.0,8,1,1,Not run
+Two more staff,75,Regular-first,53,53,0,0,0,0,392,212,168,44,0,0,4972.0,0.0,24,0,0,Not run
+Two more staff,76,Hybrid,49,49,0,0,0,0,420,196,124,72,0,0,4816.0,0.0,8,3,3,Feasible
+Two more staff,76,Greedy,49,49,0,0,0,0,420,196,128,68,0,0,4788.0,0.0,20,5,5,Not run
+Two more staff,76,Regular-first,49,49,0,0,0,0,420,196,152,44,0,0,4620.0,0.0,24,1,1,Not run
+Two more staff,77,Hybrid,49,49,0,0,0,0,388,196,128,68,0,0,4788.0,0.0,16,3,3,Feasible
+Two more staff,77,Greedy,49,49,0,0,0,0,388,196,132,64,0,0,4760.0,0.0,12,3,3,Not run
+Two more staff,77,Regular-first,49,49,0,0,0,0,388,196,152,44,0,0,4620.0,0.0,24,2,2,Not run
+Two more staff,78,Hybrid,47,47,0,0,0,0,412,188,120,68,0,0,4612.0,0.0,12,4,4,Feasible
+Two more staff,78,Greedy,47,47,0,0,0,0,412,188,120,68,0,0,4612.0,0.0,16,3,3,Not run
+Two more staff,78,Regular-first,47,47,0,0,0,0,412,188,148,40,0,0,4416.0,0.0,24,4,4,Not run
+Two more staff,79,Hybrid,51,51,0,0,0,0,396,204,140,64,0,0,4936.0,0.0,8,1,1,Feasible
+Two more staff,79,Greedy,51,51,0,0,0,0,396,204,136,68,0,0,4964.0,0.0,4,0,0,Not run
+Two more staff,79,Regular-first,51,51,0,0,0,0,396,204,160,44,0,0,4796.0,0.0,24,2,2,Not run
+Two more staff,80,Hybrid,53,53,0,0,0,0,412,212,140,72,0,0,5168.0,0.0,16,4,4,Feasible
+Two more staff,80,Greedy,53,53,0,0,0,0,412,212,144,68,0,0,5140.0,0.0,12,3,3,Not run
+Two more staff,80,Regular-first,53,53,0,0,0,0,412,212,172,40,0,0,4944.0,0.0,24,7,7,Not run
+No overtime,1,Hybrid,50,50,0,0,0,0,284,200,132,68,0,0,4876.0,0.0,16,5,5,Feasible
+No overtime,1,Greedy,50,50,0,0,0,0,284,200,140,60,0,0,4820.0,0.0,12,3,3,Not run
+No overtime,1,Regular-first,50,50,0,0,0,0,284,200,156,44,0,0,4708.0,0.0,24,1,1,Not run
+No overtime,2,Hybrid,49,48,1,0,1,1,276,192,136,56,0,0,4616.0,0.0,12,6,5,Optimal
+No overtime,2,Greedy,49,49,0,0,0,0,276,196,128,68,0,0,4788.0,0.0,8,3,3,Not run
+No overtime,2,Regular-first,49,49,0,0,0,0,276,196,144,52,0,0,4676.0,0.0,20,2,2,Not run
+No overtime,3,Hybrid,49,49,0,0,0,0,280,196,132,64,0,0,4760.0,0.0,12,5,5,Feasible
+No overtime,3,Greedy,49,49,0,0,0,0,280,196,132,64,0,0,4760.0,0.0,12,3,3,Not run
+No overtime,3,Regular-first,49,49,0,0,0,0,280,196,152,44,0,0,4620.0,0.0,20,5,5,Not run
+No overtime,4,Hybrid,48,48,0,0,0,0,272,192,124,68,0,0,4700.0,0.0,16,5,5,Feasible
+No overtime,4,Greedy,48,48,0,0,0,0,272,192,124,68,0,0,4700.0,0.0,16,4,4,Not run
+No overtime,4,Regular-first,48,48,0,0,0,0,272,192,144,48,0,0,4560.0,0.0,24,3,3,Not run
+No overtime,5,Hybrid,54,53,1,0,1,1,268,212,144,68,0,0,5140.0,0.0,16,7,6,Feasible
+No overtime,5,Greedy,54,54,0,0,0,0,268,216,152,64,0,0,5200.0,0.0,16,5,5,Not run
+No overtime,5,Regular-first,54,53,1,0,1,1,268,212,156,56,0,0,5056.0,0.0,24,4,4,Not run
+No overtime,6,Hybrid,50,49,1,0,1,1,272,196,136,60,0,0,4732.0,0.0,12,5,4,Optimal
+No overtime,6,Greedy,50,49,1,0,1,1,272,196,136,60,0,0,4732.0,0.0,16,6,5,Not run
+No overtime,6,Regular-first,50,49,1,0,1,1,272,196,152,44,0,0,4620.0,0.0,24,5,4,Not run
+No overtime,7,Hybrid,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,12,1,1,Optimal
+No overtime,7,Greedy,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,12,2,2,Not run
+No overtime,7,Regular-first,49,49,0,0,0,0,288,196,152,44,0,0,4620.0,0.0,20,2,2,Not run
+No overtime,8,Hybrid,49,49,0,0,0,0,284,196,132,64,0,0,4760.0,0.0,8,2,2,Feasible
+No overtime,8,Greedy,49,49,0,0,0,0,284,196,128,68,0,0,4788.0,0.0,16,4,4,Not run
+No overtime,8,Regular-first,49,49,0,0,0,0,284,196,156,40,0,0,4592.0,0.0,24,1,1,Not run
+No overtime,9,Hybrid,49,49,0,0,0,0,276,196,128,68,0,0,4788.0,0.0,16,6,6,Feasible
+No overtime,9,Greedy,49,49,0,0,0,0,276,196,140,56,0,0,4704.0,0.0,16,5,5,Not run
+No overtime,9,Regular-first,49,48,1,1,0,1,276,192,140,52,0,0,4588.0,0.0,20,7,6,Not run
+No overtime,10,Hybrid,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,8,1,1,Feasible
+No overtime,10,Greedy,49,49,0,0,0,0,288,196,128,68,0,0,4788.0,0.0,4,0,0,Not run
+No overtime,10,Regular-first,49,49,0,0,0,0,288,196,148,48,0,0,4648.0,0.0,20,0,0,Not run
+No overtime,11,Hybrid,51,51,0,0,0,0,288,204,136,68,0,0,4964.0,0.0,4,1,1,Optimal
+No overtime,11,Greedy,51,51,0,0,0,0,288,204,136,68,0,0,4964.0,0.0,4,0,0,Not run
+No overtime,11,Regular-first,51,51,0,0,0,0,288,204,156,48,0,0,4824.0,0.0,24,0,0,Not run
+No overtime,12,Hybrid,50,50,0,0,0,0,284,200,136,64,0,0,4848.0,0.0,12,1,1,Optimal
+No overtime,12,Greedy,50,50,0,0,0,0,284,200,136,64,0,0,4848.0,0.0,12,5,5,Not run
+No overtime,12,Regular-first,50,50,0,0,0,0,284,200,156,44,0,0,4708.0,0.0,24,2,2,Not run
+No overtime,13,Hybrid,53,53,0,0,0,0,288,212,144,68,0,0,5140.0,0.0,12,1,1,Feasible
+No overtime,13,Greedy,53,53,0,0,0,0,288,212,144,68,0,0,5140.0,0.0,12,3,3,Not run
+No overtime,13,Regular-first,53,53,0,0,0,0,288,212,164,48,0,0,5000.0,0.0,24,3,3,Not run
+No overtime,14,Hybrid,50,50,0,0,0,0,280,200,136,64,0,0,4848.0,0.0,12,3,3,Feasible
+No overtime,14,Greedy,50,50,0,0,0,0,280,200,132,68,0,0,4876.0,0.0,12,3,3,Not run
+No overtime,14,Regular-first,50,49,1,1,0,1,280,196,148,48,0,0,4648.0,0.0,24,5,5,Not run
+No overtime,15,Hybrid,53,52,1,1,0,1,276,208,144,64,0,0,5024.0,0.0,16,4,4,Feasible
+No overtime,15,Greedy,53,52,1,1,0,1,276,208,144,64,0,0,5024.0,0.0,8,3,3,Not run
+No overtime,15,Regular-first,53,52,1,1,0,1,276,208,164,44,0,0,4884.0,0.0,20,4,4,Not run
+No overtime,16,Hybrid,51,50,1,0,1,1,268,200,136,64,0,0,4848.0,0.0,8,5,5,Optimal
+No overtime,16,Greedy,51,50,1,0,1,1,268,200,148,52,0,0,4764.0,0.0,16,5,5,Not run
+No overtime,16,Regular-first,51,48,3,2,1,1,268,192,152,40,0,0,4504.0,0.0,24,6,6,Not run
+No overtime,17,Hybrid,50,49,1,0,1,1,288,196,132,64,0,0,4760.0,0.0,8,2,1,Feasible
+No overtime,17,Greedy,50,49,1,0,1,1,288,196,132,64,0,0,4760.0,0.0,8,2,1,Not run
+No overtime,17,Regular-first,50,50,0,0,0,0,288,200,160,40,0,0,4680.0,0.0,20,2,2,Not run
+No overtime,18,Hybrid,49,49,0,0,0,0,288,196,136,60,0,0,4732.0,0.0,12,2,2,Feasible
+No overtime,18,Greedy,49,49,0,0,0,0,288,196,140,56,0,0,4704.0,0.0,12,4,4,Not run
+No overtime,18,Regular-first,49,49,0,0,0,0,288,196,152,44,0,0,4620.0,0.0,24,1,1,Not run
+No overtime,19,Hybrid,52,52,0,0,0,0,280,208,140,68,0,0,5052.0,0.0,16,2,2,Feasible
+No overtime,19,Greedy,52,52,0,0,0,0,280,208,132,76,0,0,5108.0,0.0,12,5,5,Not run
+No overtime,19,Regular-first,52,52,0,0,0,0,280,208,144,64,0,0,5024.0,0.0,24,4,4,Not run
+No overtime,20,Hybrid,51,51,0,0,0,0,288,204,140,64,0,0,4936.0,0.0,12,4,4,Optimal
+No overtime,20,Greedy,51,51,0,0,0,0,288,204,144,60,0,0,4908.0,0.0,16,4,4,Not run
+No overtime,20,Regular-first,51,48,3,2,1,2,288,192,148,44,0,0,4532.0,0.0,20,2,1,Not run
+No overtime,21,Hybrid,52,52,0,0,0,0,288,208,148,60,0,0,4996.0,0.0,12,1,1,Optimal
+No overtime,21,Greedy,52,52,0,0,0,0,288,208,144,64,0,0,5024.0,0.0,4,0,0,Not run
+No overtime,21,Regular-first,52,51,1,1,0,1,288,204,160,44,0,0,4796.0,0.0,24,0,0,Not run
+No overtime,22,Hybrid,52,52,0,0,0,0,284,208,140,68,0,0,5052.0,0.0,16,9,9,Feasible
+No overtime,22,Greedy,52,52,0,0,0,0,284,208,140,68,0,0,5052.0,0.0,12,6,6,Not run
+No overtime,22,Regular-first,52,52,0,0,0,0,284,208,164,44,0,0,4884.0,0.0,20,5,5,Not run
+No overtime,23,Hybrid,53,53,0,0,0,0,288,212,144,68,0,0,5140.0,0.0,12,4,4,Feasible
+No overtime,23,Greedy,53,53,0,0,0,0,288,212,144,68,0,0,5140.0,0.0,12,4,4,Not run
+No overtime,23,Regular-first,53,53,0,0,0,0,288,212,164,48,0,0,5000.0,0.0,24,3,3,Not run
+No overtime,24,Hybrid,49,49,0,0,0,0,284,196,132,64,0,0,4760.0,0.0,16,3,3,Optimal
+No overtime,24,Greedy,49,49,0,0,0,0,284,196,132,64,0,0,4760.0,0.0,16,4,4,Not run
+No overtime,24,Regular-first,49,47,2,1,1,1,284,188,148,40,0,0,4416.0,0.0,24,3,2,Not run
+No overtime,25,Hybrid,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,8,1,1,Optimal
+No overtime,25,Greedy,49,49,0,0,0,0,288,196,136,60,0,0,4732.0,0.0,16,2,2,Not run
+No overtime,25,Regular-first,49,49,0,0,0,0,288,196,152,44,0,0,4620.0,0.0,24,0,0,Not run
+No overtime,26,Hybrid,48,48,0,0,0,0,276,192,128,64,0,0,4672.0,0.0,8,1,1,Optimal
+No overtime,26,Greedy,48,48,0,0,0,0,276,192,128,64,0,0,4672.0,0.0,12,2,2,Not run
+No overtime,26,Regular-first,48,48,0,0,0,0,276,192,136,56,0,0,4616.0,0.0,20,4,4,Not run
+No overtime,27,Hybrid,52,52,0,0,0,0,284,208,140,68,0,0,5052.0,0.0,12,6,6,Feasible
+No overtime,27,Greedy,52,52,0,0,0,0,284,208,136,72,0,0,5080.0,0.0,12,5,5,Not run
+No overtime,27,Regular-first,52,52,0,0,0,0,284,208,160,48,0,0,4912.0,0.0,24,10,10,Not run
+No overtime,28,Hybrid,51,49,2,2,0,2,276,196,124,72,0,0,4816.0,0.0,16,5,4,Feasible
+No overtime,28,Greedy,51,50,1,1,0,1,276,200,128,72,0,0,4904.0,0.0,12,3,3,Not run
+No overtime,28,Regular-first,51,50,1,1,0,1,276,200,148,52,0,0,4764.0,0.0,16,4,4,Not run
+No overtime,29,Hybrid,47,47,0,0,0,0,288,188,124,64,0,0,4584.0,0.0,12,1,1,Feasible
+No overtime,29,Greedy,47,47,0,0,0,0,288,188,124,64,0,0,4584.0,0.0,8,1,1,Not run
+No overtime,29,Regular-first,47,47,0,0,0,0,288,188,144,44,0,0,4444.0,0.0,24,0,0,Not run
+No overtime,30,Hybrid,53,53,0,0,0,0,288,212,144,68,0,0,5140.0,0.0,12,3,3,Feasible
+No overtime,30,Greedy,53,53,0,0,0,0,288,212,144,68,0,0,5140.0,0.0,12,3,3,Not run
+No overtime,30,Regular-first,53,53,0,0,0,0,288,212,160,52,0,0,5028.0,0.0,20,2,2,Not run
+No overtime,31,Hybrid,51,51,0,0,0,0,280,204,136,68,0,0,4964.0,0.0,12,1,1,Feasible
+No overtime,31,Greedy,51,51,0,0,0,0,280,204,140,64,0,0,4936.0,0.0,16,2,2,Not run
+No overtime,31,Regular-first,51,51,0,0,0,0,280,204,152,52,0,0,4852.0,0.0,24,0,0,Not run
+No overtime,32,Hybrid,53,53,0,0,0,0,280,212,140,72,0,0,5168.0,0.0,12,2,2,Feasible
+No overtime,32,Greedy,53,53,0,0,0,0,280,212,140,72,0,0,5168.0,0.0,4,0,0,Not run
+No overtime,32,Regular-first,53,53,0,0,0,0,280,212,168,44,0,0,4972.0,0.0,24,2,2,Not run
+No overtime,33,Hybrid,51,51,0,0,0,0,288,204,136,68,0,0,4964.0,0.0,12,2,2,Feasible
+No overtime,33,Greedy,51,51,0,0,0,0,288,204,140,64,0,0,4936.0,0.0,12,4,4,Not run
+No overtime,33,Regular-first,51,51,0,0,0,0,288,204,160,44,0,0,4796.0,0.0,24,3,3,Not run
+No overtime,34,Hybrid,54,53,1,0,1,1,276,212,148,64,0,0,5112.0,0.0,12,4,3,Feasible
+No overtime,34,Greedy,54,53,1,0,1,1,276,212,148,64,0,0,5112.0,0.0,8,3,2,Not run
+No overtime,34,Regular-first,54,53,1,0,1,1,276,212,168,44,0,0,4972.0,0.0,24,4,3,Not run
+No overtime,35,Hybrid,51,51,0,0,0,0,284,204,136,68,0,0,4964.0,0.0,12,2,2,Feasible
+No overtime,35,Greedy,51,51,0,0,0,0,284,204,140,64,0,0,4936.0,0.0,12,2,2,Not run
+No overtime,35,Regular-first,51,50,1,1,0,1,284,200,160,40,0,0,4680.0,0.0,24,1,1,Not run
+No overtime,36,Hybrid,53,53,0,0,0,0,284,212,144,68,0,0,5140.0,0.0,16,3,3,Feasible
+No overtime,36,Greedy,53,53,0,0,0,0,284,212,152,60,0,0,5084.0,0.0,16,5,5,Not run
+No overtime,36,Regular-first,53,52,1,0,1,1,284,208,172,36,0,0,4828.0,0.0,24,3,2,Not run
+No overtime,37,Hybrid,51,51,0,0,0,0,288,204,132,72,0,0,4992.0,0.0,8,1,1,Feasible
+No overtime,37,Greedy,51,51,0,0,0,0,288,204,136,68,0,0,4964.0,0.0,12,2,2,Not run
+No overtime,37,Regular-first,51,51,0,0,0,0,288,204,164,40,0,0,4768.0,0.0,24,4,4,Not run
+No overtime,38,Hybrid,50,50,0,0,0,0,280,200,136,64,0,0,4848.0,0.0,16,3,3,Feasible
+No overtime,38,Greedy,50,50,0,0,0,0,280,200,140,60,0,0,4820.0,0.0,12,3,3,Not run
+No overtime,38,Regular-first,50,50,0,0,0,0,280,200,156,44,0,0,4708.0,0.0,24,2,2,Not run
+No overtime,39,Hybrid,52,52,0,0,0,0,288,208,136,72,0,0,5080.0,0.0,12,4,4,Feasible
+No overtime,39,Greedy,52,52,0,0,0,0,288,208,136,72,0,0,5080.0,0.0,12,4,4,Not run
+No overtime,39,Regular-first,52,51,1,0,1,1,288,204,160,44,0,0,4796.0,0.0,20,4,3,Not run
+No overtime,40,Hybrid,52,52,0,0,0,0,288,208,144,64,0,0,5024.0,0.0,8,2,2,Feasible
+No overtime,40,Greedy,52,51,1,0,1,1,288,204,144,60,0,0,4908.0,0.0,12,4,3,Not run
+No overtime,40,Regular-first,52,52,0,0,0,0,288,208,160,48,0,0,4912.0,0.0,20,4,4,Not run
+No overtime,41,Hybrid,50,49,1,0,1,1,284,196,128,68,0,0,4788.0,0.0,16,6,5,Feasible
+No overtime,41,Greedy,50,48,2,0,2,2,284,192,128,64,0,0,4672.0,0.0,8,5,3,Not run
+No overtime,41,Regular-first,50,48,2,1,1,2,284,192,152,40,0,0,4504.0,0.0,20,5,4,Not run
+No overtime,42,Hybrid,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,8,1,1,Optimal
+No overtime,42,Greedy,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,8,1,1,Not run
+No overtime,42,Regular-first,49,49,0,0,0,0,288,196,148,48,0,0,4648.0,0.0,20,2,2,Not run
+No overtime,43,Hybrid,50,49,1,0,1,1,288,196,136,60,0,0,4732.0,0.0,12,3,2,Feasible
+No overtime,43,Greedy,50,50,0,0,0,0,288,200,136,64,0,0,4848.0,0.0,16,6,6,Not run
+No overtime,43,Regular-first,50,49,1,1,0,1,288,196,148,48,0,0,4648.0,0.0,20,2,1,Not run
+No overtime,44,Hybrid,50,50,0,0,0,0,264,200,136,64,0,0,4848.0,0.0,12,3,3,Feasible
+No overtime,44,Greedy,50,50,0,0,0,0,264,200,128,72,0,0,4904.0,0.0,16,7,7,Not run
+No overtime,44,Regular-first,50,50,0,0,0,0,264,200,148,52,0,0,4764.0,0.0,20,8,8,Not run
+No overtime,45,Hybrid,52,52,0,0,0,0,284,208,136,72,0,0,5080.0,0.0,12,7,7,Feasible
+No overtime,45,Greedy,52,52,0,0,0,0,284,208,136,72,0,0,5080.0,0.0,12,4,4,Not run
+No overtime,45,Regular-first,52,50,2,2,0,2,284,200,144,56,0,0,4792.0,0.0,20,3,3,Not run
+No overtime,46,Hybrid,49,49,0,0,0,0,260,196,132,64,0,0,4760.0,0.0,16,5,5,Feasible
+No overtime,46,Greedy,49,49,0,0,0,0,260,196,136,60,0,0,4732.0,0.0,16,5,5,Not run
+No overtime,46,Regular-first,49,49,0,0,0,0,260,196,148,48,0,0,4648.0,0.0,20,6,6,Not run
+No overtime,47,Hybrid,52,52,0,0,0,0,276,208,148,60,0,0,4996.0,0.0,16,5,5,Feasible
+No overtime,47,Greedy,52,52,0,0,0,0,276,208,148,60,0,0,4996.0,0.0,20,5,5,Not run
+No overtime,47,Regular-first,52,51,1,0,1,1,276,204,164,40,0,0,4768.0,0.0,24,8,7,Not run
+No overtime,48,Hybrid,49,49,0,0,0,0,284,196,132,64,0,0,4760.0,0.0,16,4,4,Optimal
+No overtime,48,Greedy,49,49,0,0,0,0,284,196,136,60,0,0,4732.0,0.0,8,3,3,Not run
+No overtime,48,Regular-first,49,49,0,0,0,0,284,196,152,44,0,0,4620.0,0.0,24,3,3,Not run
+No overtime,49,Hybrid,48,47,1,0,1,1,288,188,140,48,0,0,4472.0,0.0,16,8,7,Feasible
+No overtime,49,Greedy,48,48,0,0,0,0,288,192,132,60,0,0,4644.0,0.0,12,3,3,Not run
+No overtime,49,Regular-first,48,48,0,0,0,0,288,192,148,44,0,0,4532.0,0.0,24,2,2,Not run
+No overtime,50,Hybrid,49,49,0,0,0,0,288,196,136,60,0,0,4732.0,0.0,12,2,2,Feasible
+No overtime,50,Greedy,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,8,1,1,Not run
+No overtime,50,Regular-first,49,49,0,0,0,0,288,196,156,40,0,0,4592.0,0.0,24,2,2,Not run
+No overtime,51,Hybrid,52,52,0,0,0,0,284,208,144,64,0,0,5024.0,0.0,16,2,2,Feasible
+No overtime,51,Greedy,52,52,0,0,0,0,284,208,140,68,0,0,5052.0,0.0,16,2,2,Not run
+No overtime,51,Regular-first,52,50,2,2,0,1,284,200,152,48,0,0,4736.0,0.0,20,0,0,Not run
+No overtime,52,Hybrid,49,49,0,0,0,0,284,196,136,60,0,0,4732.0,0.0,12,1,1,Feasible
+No overtime,52,Greedy,49,49,0,0,0,0,284,196,132,64,0,0,4760.0,0.0,8,2,2,Not run
+No overtime,52,Regular-first,49,49,0,0,0,0,284,196,144,52,0,0,4676.0,0.0,20,3,3,Not run
+No overtime,53,Hybrid,52,51,1,0,1,1,284,204,128,76,0,0,5020.0,0.0,20,6,5,Feasible
+No overtime,53,Greedy,52,51,1,0,1,1,284,204,140,64,0,0,4936.0,0.0,16,7,6,Not run
+No overtime,53,Regular-first,52,52,0,0,0,0,284,208,152,56,0,0,4968.0,0.0,20,7,7,Not run
+No overtime,54,Hybrid,52,51,1,0,1,1,280,204,144,60,0,0,4908.0,0.0,8,3,2,Feasible
+No overtime,54,Greedy,52,52,0,0,0,0,280,208,144,64,0,0,5024.0,0.0,12,3,3,Not run
+No overtime,54,Regular-first,52,52,0,0,0,0,280,208,156,52,0,0,4940.0,0.0,16,5,5,Not run
+No overtime,55,Hybrid,50,50,0,0,0,0,276,200,132,68,0,0,4876.0,0.0,16,3,3,Feasible
+No overtime,55,Greedy,50,50,0,0,0,0,276,200,140,60,0,0,4820.0,0.0,20,5,5,Not run
+No overtime,55,Regular-first,50,50,0,0,0,0,276,200,152,48,0,0,4736.0,0.0,24,5,5,Not run
+No overtime,56,Hybrid,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,12,2,2,Optimal
+No overtime,56,Greedy,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,8,1,1,Not run
+No overtime,56,Regular-first,49,49,0,0,0,0,288,196,148,48,0,0,4648.0,0.0,20,2,2,Not run
+No overtime,57,Hybrid,51,51,0,0,0,0,280,204,136,68,0,0,4964.0,0.0,8,2,2,Feasible
+No overtime,57,Greedy,51,51,0,0,0,0,280,204,136,68,0,0,4964.0,0.0,12,3,3,Not run
+No overtime,57,Regular-first,51,51,0,0,0,0,280,204,156,48,0,0,4824.0,0.0,20,3,3,Not run
+No overtime,58,Hybrid,51,51,0,0,0,0,284,204,132,72,0,0,4992.0,0.0,12,3,3,Feasible
+No overtime,58,Greedy,51,51,0,0,0,0,284,204,136,68,0,0,4964.0,0.0,12,2,2,Not run
+No overtime,58,Regular-first,51,51,0,0,0,0,284,204,164,40,0,0,4768.0,0.0,24,2,2,Not run
+No overtime,59,Hybrid,52,52,0,0,0,0,284,208,144,64,0,0,5024.0,0.0,12,1,1,Feasible
+No overtime,59,Greedy,52,52,0,0,0,0,284,208,144,64,0,0,5024.0,0.0,12,2,2,Not run
+No overtime,59,Regular-first,52,52,0,0,0,0,284,208,164,44,0,0,4884.0,0.0,20,2,2,Not run
+No overtime,60,Hybrid,52,52,0,0,0,0,284,208,140,68,0,0,5052.0,0.0,12,3,3,Feasible
+No overtime,60,Greedy,52,51,1,0,1,1,284,204,144,60,0,0,4908.0,0.0,12,5,4,Not run
+No overtime,60,Regular-first,52,48,4,2,2,2,284,192,152,40,0,0,4504.0,0.0,20,7,3,Not run
+No overtime,61,Hybrid,52,51,1,1,0,1,288,204,148,56,0,0,4880.0,0.0,16,4,3,Feasible
+No overtime,61,Greedy,52,51,1,1,0,1,288,204,136,68,0,0,4964.0,0.0,12,1,0,Not run
+No overtime,61,Regular-first,52,50,2,2,0,2,288,200,156,44,0,0,4708.0,0.0,20,1,0,Not run
+No overtime,62,Hybrid,48,48,0,0,0,0,272,192,132,60,0,0,4644.0,0.0,16,3,3,Feasible
+No overtime,62,Greedy,48,48,0,0,0,0,272,192,128,64,0,0,4672.0,0.0,12,3,3,Not run
+No overtime,62,Regular-first,48,46,2,2,0,2,272,184,140,44,0,0,4356.0,0.0,24,6,6,Not run
+No overtime,63,Hybrid,50,50,0,0,0,0,284,200,140,60,0,0,4820.0,0.0,12,1,1,Feasible
+No overtime,63,Greedy,50,50,0,0,0,0,284,200,140,60,0,0,4820.0,0.0,12,3,3,Not run
+No overtime,63,Regular-first,50,50,0,0,0,0,284,200,152,48,0,0,4736.0,0.0,24,3,3,Not run
+No overtime,64,Hybrid,52,52,0,0,0,0,280,208,136,72,0,0,5080.0,0.0,12,5,5,Feasible
+No overtime,64,Greedy,52,52,0,0,0,0,280,208,140,68,0,0,5052.0,0.0,12,3,3,Not run
+No overtime,64,Regular-first,52,52,0,0,0,0,280,208,160,48,0,0,4912.0,0.0,20,6,6,Not run
+No overtime,65,Hybrid,50,50,0,0,0,0,288,200,136,64,0,0,4848.0,0.0,8,3,3,Feasible
+No overtime,65,Greedy,50,50,0,0,0,0,288,200,136,64,0,0,4848.0,0.0,16,3,3,Not run
+No overtime,65,Regular-first,50,50,0,0,0,0,288,200,152,48,0,0,4736.0,0.0,20,3,3,Not run
+No overtime,66,Hybrid,52,52,0,0,0,0,288,208,136,72,0,0,5080.0,0.0,16,10,10,Feasible
+No overtime,66,Greedy,52,52,0,0,0,0,288,208,136,72,0,0,5080.0,0.0,12,5,5,Not run
+No overtime,66,Regular-first,52,52,0,0,0,0,288,208,152,56,0,0,4968.0,0.0,16,7,7,Not run
+No overtime,67,Hybrid,52,52,0,0,0,0,276,208,148,60,0,0,4996.0,0.0,12,5,5,Feasible
+No overtime,67,Greedy,52,52,0,0,0,0,276,208,136,72,0,0,5080.0,0.0,16,7,7,Not run
+No overtime,67,Regular-first,52,52,0,0,0,0,276,208,152,56,0,0,4968.0,0.0,20,8,8,Not run
+No overtime,68,Hybrid,49,48,1,1,0,1,284,192,128,64,0,0,4672.0,0.0,16,6,5,Optimal
+No overtime,68,Greedy,49,48,1,1,0,1,284,192,128,64,0,0,4672.0,0.0,20,7,6,Not run
+No overtime,68,Regular-first,49,48,1,1,0,1,284,192,140,52,0,0,4588.0,0.0,24,6,5,Not run
+No overtime,69,Hybrid,52,52,0,0,0,0,284,208,136,72,0,0,5080.0,0.0,12,5,5,Optimal
+No overtime,69,Greedy,52,52,0,0,0,0,284,208,132,76,0,0,5108.0,0.0,12,5,5,Not run
+No overtime,69,Regular-first,52,52,0,0,0,0,284,208,152,56,0,0,4968.0,0.0,20,7,7,Not run
+No overtime,70,Hybrid,49,49,0,0,0,0,280,196,132,64,0,0,4760.0,0.0,8,2,2,Feasible
+No overtime,70,Greedy,49,49,0,0,0,0,280,196,128,68,0,0,4788.0,0.0,8,2,2,Not run
+No overtime,70,Regular-first,49,49,0,0,0,0,280,196,148,48,0,0,4648.0,0.0,24,3,3,Not run
+No overtime,71,Hybrid,49,49,0,0,0,0,272,196,140,56,0,0,4704.0,0.0,20,4,4,Feasible
+No overtime,71,Greedy,49,49,0,0,0,0,272,196,136,60,0,0,4732.0,0.0,20,4,4,Not run
+No overtime,71,Regular-first,49,49,0,0,0,0,272,196,152,44,0,0,4620.0,0.0,20,4,4,Not run
+No overtime,72,Hybrid,51,51,0,0,0,0,284,204,140,64,0,0,4936.0,0.0,12,3,3,Feasible
+No overtime,72,Greedy,51,51,0,0,0,0,284,204,140,64,0,0,4936.0,0.0,12,3,3,Not run
+No overtime,72,Regular-first,51,51,0,0,0,0,284,204,160,44,0,0,4796.0,0.0,24,3,3,Not run
+No overtime,73,Hybrid,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,4,0,0,Optimal
+No overtime,73,Greedy,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,4,1,1,Not run
+No overtime,73,Regular-first,49,49,0,0,0,0,288,196,156,40,0,0,4592.0,0.0,24,1,1,Not run
+No overtime,74,Hybrid,51,51,0,0,0,0,280,204,140,64,0,0,4936.0,0.0,12,3,3,Feasible
+No overtime,74,Greedy,51,51,0,0,0,0,280,204,140,64,0,0,4936.0,0.0,12,2,2,Not run
+No overtime,74,Regular-first,51,51,0,0,0,0,280,204,156,48,0,0,4824.0,0.0,24,3,3,Not run
+No overtime,75,Hybrid,53,53,0,0,0,0,288,212,144,68,0,0,5140.0,0.0,16,2,2,Feasible
+No overtime,75,Greedy,53,53,0,0,0,0,288,212,144,68,0,0,5140.0,0.0,8,0,0,Not run
+No overtime,75,Regular-first,53,53,0,0,0,0,288,212,160,52,0,0,5028.0,0.0,24,0,0,Not run
+No overtime,76,Hybrid,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,8,2,2,Optimal
+No overtime,76,Greedy,49,49,0,0,0,0,288,196,132,64,0,0,4760.0,0.0,12,1,1,Not run
+No overtime,76,Regular-first,49,49,0,0,0,0,288,196,148,48,0,0,4648.0,0.0,20,1,1,Not run
+No overtime,77,Hybrid,49,48,1,1,0,1,280,192,132,60,0,0,4644.0,0.0,8,1,1,Feasible
+No overtime,77,Greedy,49,47,2,1,1,2,280,188,128,60,0,0,4556.0,0.0,8,3,2,Not run
+No overtime,77,Regular-first,49,48,1,0,1,1,280,192,148,44,0,0,4532.0,0.0,24,2,2,Not run
+No overtime,78,Hybrid,47,47,0,0,0,0,280,188,128,60,0,0,4556.0,0.0,16,6,6,Feasible
+No overtime,78,Greedy,47,47,0,0,0,0,280,188,124,64,0,0,4584.0,0.0,12,4,4,Not run
+No overtime,78,Regular-first,47,47,0,0,0,0,280,188,148,40,0,0,4416.0,0.0,24,4,4,Not run
+No overtime,79,Hybrid,51,51,0,0,0,0,280,204,140,64,0,0,4936.0,0.0,8,1,1,Feasible
+No overtime,79,Greedy,51,50,1,0,1,1,280,200,140,60,0,0,4820.0,0.0,8,1,0,Not run
+No overtime,79,Regular-first,51,51,0,0,0,0,280,204,160,44,0,0,4796.0,0.0,24,2,2,Not run
+No overtime,80,Hybrid,53,53,0,0,0,0,284,212,144,68,0,0,5140.0,0.0,16,6,6,Optimal
+No overtime,80,Greedy,53,53,0,0,0,0,284,212,136,76,0,0,5196.0,0.0,12,3,3,Not run
+No overtime,80,Regular-first,53,53,0,0,0,0,284,212,172,40,0,0,4944.0,0.0,24,7,7,Not run
+Absence surge,1,Hybrid,50,49,1,0,1,1,276,196,136,60,0,0,4732.0,0.0,16,10,9,Feasible
+Absence surge,1,Greedy,50,50,0,0,0,0,276,200,144,56,0,0,4792.0,0.0,16,10,10,Not run
+Absence surge,1,Regular-first,50,50,0,0,0,0,276,200,148,52,0,0,4764.0,0.0,24,8,8,Not run
+Absence surge,2,Hybrid,49,46,3,1,2,3,288,184,128,56,0,0,4440.0,0.0,24,12,10,Optimal
+Absence surge,2,Greedy,49,47,2,1,1,2,288,188,124,64,0,0,4584.0,0.0,12,6,5,Not run
+Absence surge,2,Regular-first,49,47,2,1,1,2,288,188,140,48,0,0,4472.0,0.0,20,8,7,Not run
+Absence surge,3,Hybrid,49,47,2,1,1,2,260,188,132,56,0,0,4528.0,0.0,16,15,13,Feasible
+Absence surge,3,Greedy,49,48,1,1,0,1,260,192,140,52,0,0,4588.0,0.0,20,13,12,Not run
+Absence surge,3,Regular-first,49,48,1,0,1,1,260,192,152,40,0,0,4504.0,0.0,20,15,14,Not run
+Absence surge,4,Hybrid,48,48,0,0,0,0,276,192,128,64,0,0,4672.0,0.0,16,14,14,Optimal
+Absence surge,4,Greedy,48,48,0,0,0,0,276,192,120,68,0,4,4786.0,174.0,24,17,17,Not run
+Absence surge,4,Regular-first,48,48,0,0,0,0,276,192,136,56,0,0,4616.0,0.0,20,11,11,Not run
+Absence surge,5,Hybrid,54,53,1,0,1,1,268,212,140,64,8,0,5200.0,264.0,24,16,15,Feasible
+Absence surge,5,Greedy,54,53,1,0,1,1,268,212,140,68,4,0,5184.0,132.0,24,16,15,Not run
+Absence surge,5,Regular-first,54,53,1,0,1,1,268,212,140,68,4,0,5184.0,132.0,24,10,9,Not run
+Absence surge,6,Hybrid,50,48,2,0,2,2,268,192,136,56,0,0,4616.0,0.0,20,17,15,Optimal
+Absence surge,6,Greedy,50,48,2,0,2,2,268,192,140,52,0,0,4588.0,0.0,20,15,13,Not run
+Absence surge,6,Regular-first,50,48,2,0,2,2,268,192,144,48,0,0,4560.0,0.0,20,13,11,Not run
+Absence surge,7,Hybrid,49,48,1,0,1,1,300,192,128,64,0,0,4672.0,0.0,16,11,10,Optimal
+Absence surge,7,Greedy,49,48,1,0,1,1,300,192,120,68,0,4,4786.0,174.0,24,12,11,Not run
+Absence surge,7,Regular-first,49,48,1,0,1,1,300,192,144,44,0,4,4618.0,174.0,24,10,9,Not run
+Absence surge,8,Hybrid,49,47,2,0,2,2,272,188,132,56,0,0,4528.0,0.0,16,13,11,Optimal
+Absence surge,8,Greedy,49,47,2,0,2,2,272,188,124,64,0,0,4584.0,0.0,16,15,13,Not run
+Absence surge,8,Regular-first,49,47,2,1,1,2,272,188,144,40,4,0,4460.0,132.0,28,10,8,Not run
+Absence surge,9,Hybrid,49,49,0,0,0,0,240,196,128,52,12,4,4894.0,570.0,28,21,21,Feasible
+Absence surge,9,Greedy,49,48,1,0,1,1,240,192,136,44,12,0,4664.0,396.0,32,23,22,Not run
+Absence surge,9,Regular-first,49,48,1,0,1,1,240,192,136,44,12,0,4664.0,396.0,32,15,14,Not run
+Absence surge,10,Hybrid,49,49,0,0,0,0,308,196,132,64,0,0,4760.0,0.0,20,11,11,Feasible
+Absence surge,10,Greedy,49,49,0,0,0,0,308,196,132,64,0,0,4760.0,0.0,20,11,11,Not run
+Absence surge,10,Regular-first,49,49,0,0,0,0,308,196,148,48,0,0,4648.0,0.0,20,9,9,Not run
+Absence surge,11,Hybrid,51,51,0,0,0,0,340,204,136,68,0,0,4964.0,0.0,16,7,7,Optimal
+Absence surge,11,Greedy,51,51,0,0,0,0,340,204,128,76,0,0,5020.0,0.0,20,5,5,Not run
+Absence surge,11,Regular-first,51,51,0,0,0,0,340,204,148,56,0,0,4880.0,0.0,24,9,9,Not run
+Absence surge,12,Hybrid,50,49,1,0,1,1,272,196,144,52,0,0,4676.0,0.0,16,14,13,Feasible
+Absence surge,12,Greedy,50,50,0,0,0,0,272,200,132,68,0,0,4876.0,0.0,16,16,16,Not run
+Absence surge,12,Regular-first,50,50,0,0,0,0,272,200,144,56,0,0,4792.0,0.0,16,12,12,Not run
+Absence surge,13,Hybrid,53,51,2,2,0,1,292,204,144,60,0,0,4908.0,0.0,16,15,13,Feasible
+Absence surge,13,Greedy,53,51,2,2,0,1,292,204,140,64,0,0,4936.0,0.0,20,15,13,Not run
+Absence surge,13,Regular-first,53,51,2,2,0,1,292,204,156,48,0,0,4824.0,0.0,20,12,10,Not run
+Absence surge,14,Hybrid,50,50,0,0,0,0,300,200,140,60,0,0,4820.0,0.0,16,9,9,Feasible
+Absence surge,14,Greedy,50,50,0,0,0,0,300,200,136,64,0,0,4848.0,0.0,16,13,13,Not run
+Absence surge,14,Regular-first,50,50,0,0,0,0,300,200,148,48,4,0,4780.0,132.0,28,6,6,Not run
+Absence surge,15,Hybrid,53,50,3,2,1,2,296,200,148,52,0,0,4764.0,0.0,20,12,10,Feasible
+Absence surge,15,Greedy,53,50,3,2,1,2,296,200,140,52,0,8,4936.0,348.0,28,10,8,Not run
+Absence surge,15,Regular-first,53,50,3,3,0,2,296,200,156,40,0,4,4766.0,174.0,24,10,8,Not run
+Absence surge,16,Hybrid,51,47,4,3,1,1,276,188,124,64,0,0,4584.0,0.0,20,11,8,Optimal
+Absence surge,16,Greedy,51,47,4,3,1,1,276,188,136,52,0,0,4500.0,0.0,24,14,11,Not run
+Absence surge,16,Regular-first,51,47,4,3,1,1,276,188,144,44,0,0,4444.0,0.0,24,12,9,Not run
+Absence surge,17,Hybrid,50,49,1,1,0,1,332,196,128,68,0,0,4788.0,0.0,12,7,7,Feasible
+Absence surge,17,Greedy,50,48,2,1,1,2,332,192,124,68,0,0,4700.0,0.0,16,9,8,Not run
+Absence surge,17,Regular-first,50,49,1,1,0,1,332,196,152,44,0,0,4620.0,0.0,20,13,13,Not run
+Absence surge,18,Hybrid,49,45,4,2,2,3,276,180,116,64,0,0,4408.0,0.0,24,19,15,Feasible
+Absence surge,18,Greedy,49,45,4,3,1,3,276,180,112,68,0,0,4436.0,0.0,20,16,12,Not run
+Absence surge,18,Regular-first,49,45,4,4,0,3,276,180,124,56,0,0,4352.0,0.0,24,12,8,Not run
+Absence surge,19,Hybrid,52,51,1,1,0,1,284,204,136,68,0,0,4964.0,0.0,12,14,13,Feasible
+Absence surge,19,Greedy,52,51,1,1,0,1,284,204,120,84,0,0,5076.0,0.0,16,12,11,Not run
+Absence surge,19,Regular-first,52,51,1,1,0,1,284,204,132,72,0,0,4992.0,0.0,16,14,13,Not run
+Absence surge,20,Hybrid,51,49,2,2,0,1,288,196,136,60,0,0,4732.0,0.0,16,11,10,Optimal
+Absence surge,20,Greedy,51,49,2,1,1,1,288,196,132,64,0,0,4760.0,0.0,16,15,14,Not run
+Absence surge,20,Regular-first,51,49,2,1,1,1,288,196,140,44,8,4,4794.0,438.0,28,10,9,Not run
+Absence surge,21,Hybrid,52,50,2,2,0,2,272,200,140,60,0,0,4820.0,0.0,16,11,11,Optimal
+Absence surge,21,Greedy,52,49,3,1,2,3,272,196,128,68,0,0,4788.0,0.0,16,15,13,Not run
+Absence surge,21,Regular-first,52,50,2,1,1,2,272,200,144,52,4,0,4808.0,132.0,24,17,16,Not run
+Absence surge,22,Hybrid,52,51,1,1,0,1,252,204,140,64,0,0,4936.0,0.0,16,14,13,Feasible
+Absence surge,22,Greedy,52,51,1,1,0,1,252,204,148,56,0,0,4880.0,0.0,24,18,17,Not run
+Absence surge,22,Regular-first,52,51,1,0,1,1,252,204,148,52,4,0,4896.0,132.0,28,19,18,Not run
+Absence surge,23,Hybrid,53,52,1,0,1,1,312,208,152,56,0,0,4968.0,0.0,12,12,11,Feasible
+Absence surge,23,Greedy,53,53,0,0,0,0,312,212,156,56,0,0,5056.0,0.0,16,13,13,Not run
+Absence surge,23,Regular-first,53,53,0,0,0,0,312,212,156,56,0,0,5056.0,0.0,20,12,12,Not run
+Absence surge,24,Hybrid,49,48,1,1,0,1,304,192,128,60,4,0,4688.0,132.0,20,12,12,Optimal
+Absence surge,24,Greedy,49,48,1,1,0,1,304,192,124,68,0,0,4700.0,0.0,20,12,12,Not run
+Absence surge,24,Regular-first,49,48,1,0,1,1,304,192,136,48,8,0,4648.0,264.0,28,13,12,Not run
+Absence surge,25,Hybrid,49,49,0,0,0,0,316,196,136,60,0,0,4732.0,0.0,8,7,7,Optimal
+Absence surge,25,Greedy,49,49,0,0,0,0,316,196,136,60,0,0,4732.0,0.0,16,8,8,Not run
+Absence surge,25,Regular-first,49,49,0,0,0,0,316,196,148,48,0,0,4648.0,0.0,20,11,11,Not run
+Absence surge,26,Hybrid,48,46,2,2,0,1,256,184,116,68,0,0,4524.0,0.0,20,14,12,Optimal
+Absence surge,26,Greedy,48,46,2,2,0,1,256,184,116,68,0,0,4524.0,0.0,20,16,14,Not run
+Absence surge,26,Regular-first,48,46,2,2,0,1,256,184,124,60,0,0,4468.0,0.0,20,21,19,Not run
+Absence surge,27,Hybrid,52,52,0,0,0,0,312,208,132,76,0,0,5108.0,0.0,12,13,13,Feasible
+Absence surge,27,Greedy,52,52,0,0,0,0,312,208,128,80,0,0,5136.0,0.0,12,9,9,Not run
+Absence surge,27,Regular-first,52,52,0,0,0,0,312,208,148,60,0,0,4996.0,0.0,20,16,16,Not run
+Absence surge,28,Hybrid,51,46,5,4,1,2,276,184,120,64,0,0,4496.0,0.0,12,12,8,Feasible
+Absence surge,28,Greedy,51,46,5,4,1,2,276,184,120,64,0,0,4496.0,0.0,8,12,8,Not run
+Absence surge,28,Regular-first,51,46,5,5,0,2,276,184,136,48,0,0,4384.0,0.0,20,13,9,Not run
+Absence surge,29,Hybrid,47,47,0,0,0,0,312,188,132,56,0,0,4528.0,0.0,20,11,11,Feasible
+Absence surge,29,Greedy,47,47,0,0,0,0,312,188,132,56,0,0,4528.0,0.0,16,11,11,Not run
+Absence surge,29,Regular-first,47,47,0,0,0,0,312,188,140,48,0,0,4472.0,0.0,24,11,11,Not run
+Absence surge,30,Hybrid,53,51,2,2,0,1,264,204,120,84,0,0,5076.0,0.0,16,12,10,Feasible
+Absence surge,30,Greedy,53,51,2,2,0,1,264,204,128,72,0,4,5078.0,174.0,20,14,12,Not run
+Absence surge,30,Regular-first,53,51,2,2,0,1,264,204,132,72,0,0,4992.0,0.0,20,17,15,Not run
+Absence surge,31,Hybrid,51,50,1,0,1,1,300,200,140,60,0,0,4820.0,0.0,16,7,6,Feasible
+Absence surge,31,Greedy,51,50,1,0,1,1,300,200,140,60,0,0,4820.0,0.0,16,12,11,Not run
+Absence surge,31,Regular-first,51,50,1,1,0,1,300,200,156,44,0,0,4708.0,0.0,24,7,6,Not run
+Absence surge,32,Hybrid,53,45,8,6,2,3,248,180,124,56,0,0,4352.0,0.0,20,19,12,Feasible
+Absence surge,32,Greedy,53,45,8,6,2,3,248,180,124,56,0,0,4352.0,0.0,20,16,9,Not run
+Absence surge,32,Regular-first,53,45,8,6,2,3,248,180,136,44,0,0,4268.0,0.0,24,21,14,Not run
+Absence surge,33,Hybrid,51,51,0,0,0,0,316,204,140,64,0,0,4936.0,0.0,16,8,8,Feasible
+Absence surge,33,Greedy,51,51,0,0,0,0,316,204,140,64,0,0,4936.0,0.0,16,9,9,Not run
+Absence surge,33,Regular-first,51,51,0,0,0,0,316,204,156,48,0,0,4824.0,0.0,20,6,6,Not run
+Absence surge,34,Hybrid,54,52,2,0,2,2,284,208,156,52,0,0,4940.0,0.0,16,14,12,Feasible
+Absence surge,34,Greedy,54,51,3,1,2,3,284,204,152,52,0,0,4852.0,0.0,20,8,6,Not run
+Absence surge,34,Regular-first,54,52,2,1,1,2,284,208,168,40,0,0,4856.0,0.0,24,12,11,Not run
+Absence surge,35,Hybrid,51,49,2,0,2,2,296,196,144,52,0,0,4676.0,0.0,16,10,8,Feasible
+Absence surge,35,Greedy,51,49,2,0,2,2,296,196,136,60,0,0,4732.0,0.0,8,8,6,Not run
+Absence surge,35,Regular-first,51,50,1,0,1,1,296,200,152,48,0,0,4736.0,0.0,16,10,9,Not run
+Absence surge,36,Hybrid,53,50,3,1,2,2,300,200,148,48,0,4,4822.0,174.0,24,15,12,Feasible
+Absence surge,36,Greedy,53,51,2,1,1,1,300,204,152,52,0,0,4852.0,0.0,16,16,14,Not run
+Absence surge,36,Regular-first,53,51,2,1,1,1,300,204,164,36,0,4,4826.0,174.0,28,11,9,Not run
+Absence surge,37,Hybrid,51,50,1,1,0,1,284,200,128,72,0,0,4904.0,0.0,16,13,12,Feasible
+Absence surge,37,Greedy,51,50,1,1,0,1,284,200,128,72,0,0,4904.0,0.0,16,13,12,Not run
+Absence surge,37,Regular-first,51,50,1,1,0,1,284,200,148,52,0,0,4764.0,0.0,20,13,12,Not run
+Absence surge,38,Hybrid,50,47,3,1,2,2,296,188,132,56,0,0,4528.0,0.0,24,9,6,Feasible
+Absence surge,38,Greedy,50,48,2,1,1,1,296,192,132,60,0,0,4644.0,0.0,16,10,8,Not run
+Absence surge,38,Regular-first,50,48,2,1,1,1,296,192,148,44,0,0,4532.0,0.0,20,10,8,Not run
+Absence surge,39,Hybrid,52,51,1,1,0,1,276,204,136,60,8,0,4996.0,264.0,24,19,18,Feasible
+Absence surge,39,Greedy,52,50,2,1,1,2,276,200,132,64,4,0,4892.0,132.0,24,14,12,Not run
+Absence surge,39,Regular-first,52,51,1,1,0,1,276,204,148,44,8,4,4970.0,438.0,28,11,10,Not run
+Absence surge,40,Hybrid,52,51,1,0,1,1,296,204,140,64,0,0,4936.0,0.0,16,12,11,Feasible
+Absence surge,40,Greedy,52,51,1,0,1,1,296,204,144,60,0,0,4908.0,0.0,20,15,14,Not run
+Absence surge,40,Regular-first,52,51,1,0,1,1,296,204,148,52,4,0,4896.0,132.0,20,11,10,Not run
+Absence surge,41,Hybrid,50,47,3,1,2,3,260,188,124,64,0,0,4584.0,0.0,20,17,14,Feasible
+Absence surge,41,Greedy,50,47,3,1,2,3,260,188,132,56,0,0,4528.0,0.0,24,12,9,Not run
+Absence surge,41,Regular-first,50,48,2,1,1,2,260,192,132,44,12,4,4750.0,570.0,32,14,12,Not run
+Absence surge,42,Hybrid,49,47,2,0,2,2,268,188,120,68,0,0,4612.0,0.0,16,14,12,Optimal
+Absence surge,42,Greedy,49,47,2,0,2,2,268,188,112,76,0,0,4668.0,0.0,16,14,12,Not run
+Absence surge,42,Regular-first,49,48,1,0,1,1,268,192,128,64,0,0,4672.0,0.0,16,17,16,Not run
+Absence surge,43,Hybrid,50,48,2,1,1,2,280,192,128,64,0,0,4672.0,0.0,20,13,11,Feasible
+Absence surge,43,Greedy,50,48,2,1,1,2,280,192,140,52,0,0,4588.0,0.0,20,13,11,Not run
+Absence surge,43,Regular-first,50,48,2,1,1,2,280,192,144,44,4,0,4576.0,132.0,24,9,7,Not run
+Absence surge,44,Hybrid,50,47,3,1,2,2,260,188,124,64,0,0,4584.0,0.0,12,13,11,Feasible
+Absence surge,44,Greedy,50,48,2,1,1,1,260,192,120,72,0,0,4728.0,0.0,16,15,14,Not run
+Absence surge,44,Regular-first,50,48,2,1,1,1,260,192,136,56,0,0,4616.0,0.0,12,18,17,Not run
+Absence surge,45,Hybrid,52,49,3,0,3,3,276,196,136,60,0,0,4732.0,0.0,20,16,13,Feasible
+Absence surge,45,Greedy,52,50,2,1,1,2,276,200,136,60,4,0,4864.0,132.0,24,15,14,Not run
+Absence surge,45,Regular-first,52,50,2,0,2,2,276,200,140,52,8,0,4852.0,264.0,28,9,7,Not run
+Absence surge,46,Hybrid,49,47,2,0,2,2,256,188,136,44,8,0,4532.0,264.0,24,17,15,Feasible
+Absence surge,46,Greedy,49,47,2,0,2,2,256,188,132,52,4,0,4544.0,132.0,24,18,16,Not run
+Absence surge,46,Regular-first,49,47,2,0,2,2,256,188,140,48,0,0,4472.0,0.0,20,18,16,Not run
+Absence surge,47,Hybrid,52,52,0,0,0,0,284,208,152,52,4,0,4984.0,132.0,20,14,14,Feasible
+Absence surge,47,Greedy,52,51,1,0,1,1,284,204,144,60,0,0,4908.0,0.0,16,13,12,Not run
+Absence surge,47,Regular-first,52,52,0,0,0,0,284,208,148,56,0,4,5054.0,174.0,24,12,12,Not run
+Absence surge,48,Hybrid,49,48,1,1,0,1,288,192,132,60,0,0,4644.0,0.0,16,15,14,Optimal
+Absence surge,48,Greedy,49,48,1,1,0,1,288,192,136,56,0,0,4616.0,0.0,16,16,15,Not run
+Absence surge,48,Regular-first,49,48,1,1,0,1,288,192,148,44,0,0,4532.0,0.0,24,10,9,Not run
+Absence surge,49,Hybrid,48,48,0,0,0,0,284,192,140,52,0,0,4588.0,0.0,20,15,15,Feasible
+Absence surge,49,Greedy,48,48,0,0,0,0,284,192,132,60,0,0,4644.0,0.0,20,10,10,Not run
+Absence surge,49,Regular-first,48,48,0,0,0,0,284,192,148,44,0,0,4532.0,0.0,20,12,12,Not run
+Absence surge,50,Hybrid,49,49,0,0,0,0,296,196,140,56,0,0,4704.0,0.0,16,10,10,Feasible
+Absence surge,50,Greedy,49,48,1,0,1,1,296,192,136,56,0,0,4616.0,0.0,16,10,9,Not run
+Absence surge,50,Regular-first,49,49,0,0,0,0,296,196,156,40,0,0,4592.0,0.0,24,8,8,Not run
+Absence surge,51,Hybrid,52,51,1,1,0,1,320,204,132,72,0,0,4992.0,0.0,12,6,6,Feasible
+Absence surge,51,Greedy,52,51,1,1,0,1,320,204,132,72,0,0,4992.0,0.0,8,5,5,Not run
+Absence surge,51,Regular-first,52,51,1,1,0,1,320,204,144,52,8,0,4940.0,264.0,24,6,6,Not run
+Absence surge,52,Hybrid,49,48,1,1,0,1,296,192,128,64,0,0,4672.0,0.0,20,9,9,Feasible
+Absence surge,52,Greedy,49,48,1,1,0,1,296,192,132,60,0,0,4644.0,0.0,12,9,9,Not run
+Absence surge,52,Regular-first,49,48,1,1,0,1,296,192,140,52,0,0,4588.0,0.0,16,7,7,Not run
+Absence surge,53,Hybrid,52,47,5,3,2,2,256,188,132,52,4,0,4544.0,132.0,20,18,14,Feasible
+Absence surge,53,Greedy,52,46,6,4,2,3,256,184,128,52,4,0,4456.0,132.0,20,17,12,Not run
+Absence surge,53,Regular-first,52,47,5,4,1,2,256,188,140,36,8,4,4562.0,438.0,28,18,14,Not run
+Absence surge,54,Hybrid,52,51,1,1,0,1,260,204,140,64,0,0,4936.0,0.0,20,14,14,Feasible
+Absence surge,54,Greedy,52,50,2,1,1,2,260,200,132,68,0,0,4876.0,0.0,24,15,14,Not run
+Absence surge,54,Regular-first,52,51,1,0,1,1,260,204,140,64,0,0,4936.0,0.0,24,15,14,Not run
+Absence surge,55,Hybrid,50,50,0,0,0,0,256,200,136,60,4,0,4864.0,132.0,20,14,14,Feasible
+Absence surge,55,Greedy,50,49,1,0,1,1,256,196,132,60,4,0,4776.0,132.0,24,17,16,Not run
+Absence surge,55,Regular-first,50,50,0,0,0,0,256,200,136,52,12,0,4896.0,396.0,32,17,17,Not run
+Absence surge,56,Hybrid,49,49,0,0,0,0,300,196,136,60,0,0,4732.0,0.0,16,11,11,Optimal
+Absence surge,56,Greedy,49,49,0,0,0,0,300,196,136,56,0,4,4790.0,174.0,24,15,15,Not run
+Absence surge,56,Regular-first,49,49,0,0,0,0,300,196,144,48,0,4,4734.0,174.0,28,14,14,Not run
+Absence surge,57,Hybrid,51,51,0,0,0,0,320,204,136,68,0,0,4964.0,0.0,16,9,9,Feasible
+Absence surge,57,Greedy,51,51,0,0,0,0,320,204,140,64,0,0,4936.0,0.0,20,9,9,Not run
+Absence surge,57,Regular-first,51,51,0,0,0,0,320,204,156,48,0,0,4824.0,0.0,20,8,8,Not run
+Absence surge,58,Hybrid,51,51,0,0,0,0,292,204,132,68,0,4,5050.0,174.0,20,10,10,Feasible
+Absence surge,58,Greedy,51,51,0,0,0,0,292,204,132,72,0,0,4992.0,0.0,16,13,13,Not run
+Absence surge,58,Regular-first,51,51,0,0,0,0,292,204,152,52,0,0,4852.0,0.0,24,14,14,Not run
+Absence surge,59,Hybrid,52,52,0,0,0,0,316,208,144,64,0,0,5024.0,0.0,20,8,8,Feasible
+Absence surge,59,Greedy,52,52,0,0,0,0,316,208,140,68,0,0,5052.0,0.0,24,11,11,Not run
+Absence surge,59,Regular-first,52,52,0,0,0,0,316,208,156,52,0,0,4940.0,0.0,24,8,8,Not run
+Absence surge,60,Hybrid,52,52,0,0,0,0,300,208,140,68,0,0,5052.0,0.0,16,10,10,Feasible
+Absence surge,60,Greedy,52,52,0,0,0,0,300,208,136,68,4,0,5096.0,132.0,16,9,9,Not run
+Absence surge,60,Regular-first,52,52,0,0,0,0,300,208,148,44,8,8,5144.0,612.0,28,16,16,Not run
+Absence surge,61,Hybrid,52,49,3,2,1,2,296,196,136,60,0,0,4732.0,0.0,12,10,7,Feasible
+Absence surge,61,Greedy,52,49,3,2,1,2,296,196,132,64,0,0,4760.0,0.0,20,9,6,Not run
+Absence surge,61,Regular-first,52,49,3,2,1,2,296,196,148,40,8,0,4680.0,264.0,28,9,6,Not run
+Absence surge,62,Hybrid,48,48,0,0,0,0,304,192,124,64,0,4,4758.0,174.0,24,9,9,Optimal
+Absence surge,62,Greedy,48,48,0,0,0,0,304,192,124,68,0,0,4700.0,0.0,16,7,7,Not run
+Absence surge,62,Regular-first,48,48,0,0,0,0,304,192,136,48,4,4,4690.0,306.0,28,9,9,Not run
+Absence surge,63,Hybrid,50,47,3,2,1,1,280,188,140,48,0,0,4472.0,0.0,24,15,12,Feasible
+Absence surge,63,Greedy,50,47,3,2,1,1,280,188,132,56,0,0,4528.0,0.0,16,10,7,Not run
+Absence surge,63,Regular-first,50,47,3,3,0,1,280,188,144,44,0,0,4444.0,0.0,24,17,14,Not run
+Absence surge,64,Hybrid,52,52,0,0,0,0,312,208,144,64,0,0,5024.0,0.0,16,12,12,Feasible
+Absence surge,64,Greedy,52,52,0,0,0,0,312,208,148,60,0,0,4996.0,0.0,20,11,11,Not run
+Absence surge,64,Regular-first,52,52,0,0,0,0,312,208,164,44,0,0,4884.0,0.0,20,11,11,Not run
+Absence surge,65,Hybrid,50,48,2,1,1,1,300,192,128,64,0,0,4672.0,0.0,16,14,12,Feasible
+Absence surge,65,Greedy,50,48,2,2,0,1,300,192,128,64,0,0,4672.0,0.0,16,11,9,Not run
+Absence surge,65,Regular-first,50,48,2,2,0,1,300,192,140,52,0,0,4588.0,0.0,20,17,15,Not run
+Absence surge,66,Hybrid,52,51,1,1,0,1,280,204,136,68,0,0,4964.0,0.0,12,11,11,Feasible
+Absence surge,66,Greedy,52,51,1,1,0,1,280,204,124,80,0,0,5048.0,0.0,16,12,12,Not run
+Absence surge,66,Regular-first,52,51,1,0,1,1,280,204,132,72,0,0,4992.0,0.0,12,12,11,Not run
+Absence surge,67,Hybrid,52,51,1,0,1,1,288,204,128,72,0,4,5078.0,174.0,24,10,9,Feasible
+Absence surge,67,Greedy,52,51,1,0,1,1,288,204,124,76,0,4,5106.0,174.0,24,14,13,Not run
+Absence surge,67,Regular-first,52,51,1,0,1,1,288,204,140,60,4,0,4952.0,132.0,24,14,13,Not run
+Absence surge,68,Hybrid,49,46,3,2,1,2,296,184,124,60,0,0,4468.0,0.0,20,13,10,Optimal
+Absence surge,68,Greedy,49,46,3,1,2,2,296,184,120,64,0,0,4496.0,0.0,20,13,10,Not run
+Absence surge,68,Regular-first,49,46,3,1,2,2,296,184,140,44,0,0,4356.0,0.0,20,13,10,Not run
+Absence surge,69,Hybrid,52,50,2,1,1,1,284,200,128,68,0,4,4962.0,174.0,24,13,12,Feasible
+Absence surge,69,Greedy,52,49,3,2,1,2,284,196,120,76,0,0,4844.0,0.0,20,12,10,Not run
+Absence surge,69,Regular-first,52,50,2,1,1,1,284,200,140,60,0,0,4820.0,0.0,24,14,13,Not run
+Absence surge,70,Hybrid,49,48,1,0,1,1,296,192,136,56,0,0,4616.0,0.0,20,12,11,Feasible
+Absence surge,70,Greedy,49,48,1,0,1,1,296,192,132,60,0,0,4644.0,0.0,16,11,10,Not run
+Absence surge,70,Regular-first,49,48,1,0,1,1,296,192,148,44,0,0,4532.0,0.0,24,11,10,Not run
+Absence surge,71,Hybrid,49,49,0,0,0,0,284,196,132,64,0,0,4760.0,0.0,20,10,10,Feasible
+Absence surge,71,Greedy,49,49,0,0,0,0,284,196,140,56,0,0,4704.0,0.0,20,9,9,Not run
+Absence surge,71,Regular-first,49,49,0,0,0,0,284,196,148,48,0,0,4648.0,0.0,20,6,6,Not run
+Absence surge,72,Hybrid,51,49,2,2,0,1,268,196,120,76,0,0,4844.0,0.0,24,19,17,Feasible
+Absence surge,72,Greedy,51,49,2,2,0,1,268,196,116,80,0,0,4872.0,0.0,16,15,13,Not run
+Absence surge,72,Regular-first,51,49,2,2,0,1,268,196,124,72,0,0,4816.0,0.0,20,19,17,Not run
+Absence surge,73,Hybrid,49,48,1,0,1,1,264,192,132,56,4,0,4660.0,132.0,16,16,15,Optimal
+Absence surge,73,Greedy,49,47,2,0,2,2,264,188,132,56,0,0,4528.0,0.0,16,13,11,Not run
+Absence surge,73,Regular-first,49,49,0,0,0,0,264,196,148,40,8,0,4680.0,264.0,28,13,13,Not run
+Absence surge,74,Hybrid,51,49,2,2,0,2,276,196,136,56,4,0,4748.0,132.0,20,13,11,Feasible
+Absence surge,74,Greedy,51,48,3,1,2,3,276,192,132,56,0,4,4702.0,174.0,20,12,9,Not run
+Absence surge,74,Regular-first,51,49,2,1,1,2,276,196,144,48,0,4,4734.0,174.0,28,11,9,Not run
+Absence surge,75,Hybrid,53,52,1,0,1,1,308,208,148,60,0,0,4996.0,0.0,20,9,8,Feasible
+Absence surge,75,Greedy,53,51,2,0,2,2,308,204,144,60,0,0,4908.0,0.0,20,8,6,Not run
+Absence surge,75,Regular-first,53,52,1,0,1,1,308,208,160,48,0,0,4912.0,0.0,20,4,3,Not run
+Absence surge,76,Hybrid,49,48,1,0,1,1,340,192,136,56,0,0,4616.0,0.0,16,12,11,Optimal
+Absence surge,76,Greedy,49,49,0,0,0,0,340,196,132,64,0,0,4760.0,0.0,16,9,9,Not run
+Absence surge,76,Regular-first,49,49,0,0,0,0,340,196,144,52,0,0,4676.0,0.0,20,10,10,Not run
+Absence surge,77,Hybrid,49,46,3,3,0,1,260,184,116,68,0,0,4524.0,0.0,20,10,8,Optimal
+Absence surge,77,Greedy,49,45,4,3,1,2,260,180,120,60,0,0,4380.0,0.0,24,16,13,Not run
+Absence surge,77,Regular-first,49,46,3,2,1,1,260,184,120,60,4,0,4512.0,132.0,24,13,11,Not run
+Absence surge,78,Hybrid,47,47,0,0,0,0,308,188,132,56,0,0,4528.0,0.0,16,11,11,Feasible
+Absence surge,78,Greedy,47,47,0,0,0,0,308,188,132,56,0,0,4528.0,0.0,20,9,9,Not run
+Absence surge,78,Regular-first,47,47,0,0,0,0,308,188,148,40,0,0,4416.0,0.0,24,7,7,Not run
+Absence surge,79,Hybrid,51,49,2,0,2,2,276,196,148,48,0,0,4648.0,0.0,20,13,11,Feasible
+Absence surge,79,Greedy,51,49,2,0,2,2,276,196,148,48,0,0,4648.0,0.0,20,13,11,Not run
+Absence surge,79,Regular-first,51,51,0,0,0,0,276,204,156,48,0,0,4824.0,0.0,16,9,9,Not run
+Absence surge,80,Hybrid,53,53,0,0,0,0,272,212,144,68,0,0,5140.0,0.0,16,19,19,Feasible
+Absence surge,80,Greedy,53,53,0,0,0,0,272,212,132,80,0,0,5224.0,0.0,20,15,15,Not run
+Absence surge,80,Regular-first,53,53,0,0,0,0,272,212,152,60,0,0,5084.0,0.0,20,13,13,Not run
