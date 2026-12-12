@@ -4,7 +4,7 @@ Collect volunteer availability, fill shifts fairly, and publish a weekly schedul
 
 ![The organizer's weekly calendar with filled shifts, publication status, and each volunteer's workload](docs/images/desktop.png)
 
-[Watch the demo](https://github.com/atharvj/shift-scheduler/releases/download/v1.1.0/shift-scheduler-demo.mp4) · [Member availability](docs/images/member-availability.png) · [Published shifts on mobile](docs/images/mobile.png)
+[Watch the demo](docs/demo.mp4) · [Member availability](docs/images/member-availability.png) · [Published shifts on mobile](docs/images/mobile.png)
 
 ## Run locally
 
